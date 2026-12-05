@@ -1,16 +1,17 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
-import { mountCanvasResize } from './canvas-resize.js?cache=te483';
+import { mountCanvasResize } from './canvas-resize.js?cache=te484';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te483';
-import { mountMWBranching } from './mw-branching.js?cache=te483';
-import { APP_RELEASE } from './release.js?cache=te483';
-import { mountNSlitQuiz } from './quiz.js?cache=te483';
-import { mountClassicalMode } from './classical-mode.js?cache=te483';
+import { mountPacketEngine } from './packet-engine.js?cache=te484';
+import { mountMWBranching } from './mw-branching.js?cache=te484';
+import { APP_RELEASE } from './release.js?cache=te484';
+import { mountNSlitQuiz } from './quiz.js?cache=te484';
+import { mountClassicalMode } from './classical-mode.js?cache=te484';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te483';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te484';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
+import { mountClassLock } from '../../../../shared/qontic-class-lock.js?v=1';
 
 // Adapt the existing controls in place so their listeners and physics stay intact.
 $(function () {
@@ -542,6 +543,35 @@ $(function () {
   // Marbles and water have their own quiz questions.
   window.addEventListener('qontic:classical-mode', (e) => quizApi?.setKind?.(e.detail?.mode === 'quantum' ? 'quantum' : 'classical'));
   if (window.qonticClassical && window.qonticClassical.mode !== 'quantum') quizApi?.setKind?.('classical');
+  // Class lock (4.13): with ?class=… the app opens locked and the instructor gives a code per
+  // stage. Water wave (with Marbles) first, then Electrons (with Physics and Views), then the Quiz.
+  window.qonticClassLock = mountClassLock({
+    title: 'N-Slits',
+    stages: [
+      { id: 'water', label: 'Water wave', hash: '2bc6d18129854324d31abc19f995c079751d53b694b9c929acab6e1fa8baff09' },
+      { id: 'electrons', label: 'Electrons', hash: 'ceb9e20a20219bebe3f44919085799ff01d06c1c38d3f6103411e5b284e7be24' },
+      { id: 'quiz', label: 'Quiz', hash: '43de688c46d90d28d077592bd2f04153d9d51eaa50eb3b083b54eeb9b43dddd0' },
+    ],
+    apply(open) {
+      const lockBtn = (b, locked, why) => { if (!b) return; b.disabled = locked; b.style.display = locked ? 'none' : ''; if (locked) b.title = why; };
+      const electrons = open.has('electrons'), quiz = open.has('quiz');
+      const opt = document.querySelector('#classical-source option[value="quantum"]');
+      if (opt) { opt.disabled = !electrons; opt.hidden = !electrons; }
+      const firstOpen = !electrons && window.qonticClassical?.mode === 'quantum';
+      if (firstOpen) window.qonticClassical.setMode('water', { save: false });
+      // A saved or linked choice must not bring Electrons back while it is locked.
+      if (!electrons && !window.qonticClassLockGuard) {
+        window.qonticClassLockGuard = true;
+        window.addEventListener('qontic:classical-mode', (e) => {
+          if (e.detail?.mode === 'quantum' && !window.qonticClassLock?.isOpen('electrons')) setTimeout(() => window.qonticClassical.setMode('water', { save: false }), 0);
+        });
+      }
+      shell.querySelectorAll('[data-page="2"], [data-page="3"]').forEach(b => lockBtn(b, !electrons, 'Opens later in class'));
+      lockBtn(shell.querySelector('[data-view="quiz"]'), !quiz, 'Opens later in class');
+      const active = $('#superContainer').tabs('option', 'active');
+      if ((active === 1 && !quiz) || (active >= 2 && !electrons)) showPage(0);
+    },
+  });
   // Level of detail: Basic (first visit) · Standard · Expert. ?level= sets it; the choice is
   // remembered. Changing level only shows or hides controls (hidden expert options of the
   // numerical engine take their defaults; Basic uses the analytical engine).

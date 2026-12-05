@@ -3,6 +3,12 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.13.0 — 2026-12-05
+- Class lock (Pablo: students should get each part of the app when the class reaches it, not before). A class link, `index.html?class=<any name>`, opens on "Wait for your instructor" with a code box. Three stages, each opened by a code the instructor shows: Water wave (with Marbles), then Electrons (with the Physics and Views tabs), then the Quiz tab. A code opens its stage and every earlier one; a small "Next: …" box at the bottom right takes the next code. The stage reached is kept for the browser tab (sessionStorage), so a reload does not lock again.
+- Codes for now: RIPPLE, DOTS, SCORE (stored as SHA-256 hashes in qontic-template.js). Not a security feature: the page without `?class` is open as before. It keeps a room in step.
+- Shared module `shared/qontic-class-lock.js` (stages and what they lock are given by the app), so other apps can adopt it.
+- Checked: headless Chrome at 1440 and 390 px: locked start; wrong code refused; RIPPLE opens water with Electrons disabled in Send and Quiz, Physics, Views hidden; setting Electrons by script is bounced back to water; reload keeps the stage; DOTS and SCORE open the rest; a later code skips ahead; without `?class` nothing changes; no console errors. Node tests unchanged (source-packet.mjs fails as before 4.13).
+
 ## 4.12.1 — 2026-12-03
 - "Add detectors" deleted, not hidden (Pablo). The button, its label and tooltip code and its sync function are gone. Best settings, which removed detectors by clicking that button, now calls clearAllDetectors() (double-slit.js) directly.
 - The canvas can now be stretched to the window's right edge (Pablo: it stopped short). The page column is capped at 1758 px and centred; with a custom size the cap is lifted with the panel kept in place, and the canvas sits at the left of its column so its right edge follows the mouse. Double-click the grip restores the default layout.

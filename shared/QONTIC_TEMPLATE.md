@@ -129,3 +129,19 @@ Use it when one app offers two models of the same experiment that students shoul
 - Keep the choice out of Core: the app opens with one engine (usually the simpler, faster one); a one-time hint (for example in the caption after the first complete run, until the Engine tab has been opened) points to the other. Engine-specific options live in the Engine tab, model parameters shared by both engines stay in Advanced.
 - The introduction should say what each engine is, that both are models, what the second one adds and what it costs (speed). Show the active engine on the canvas as well.
 - Demo: `templates/qontic-app/index.html?engine=1`.
+
+
+## Optional class lock
+
+`shared/qontic-class-lock.js` lets an instructor open an app in stages during a class. With `?class=<name>` in the URL the app starts behind a "Wait for your instructor" screen; each stage opens with a code. Without `?class` it does nothing.
+
+```js
+import { mountClassLock } from '../../../../shared/qontic-class-lock.js?v=1';
+mountClassLock({
+  title: 'N-Slits',
+  stages: [{ id: 'water', label: 'Water wave', hash: '<sha256 of "qontic:water:CODE">' }, …],
+  apply(open) { /* open is a Set of stage ids: enable or disable the app's own controls */ },
+});
+```
+
+Stages are in class order; a code opens its stage and all earlier ones. Reference: N-Slits 4.13 (`js/qontic-template.js`). It keeps a room in step; it is not access control.
