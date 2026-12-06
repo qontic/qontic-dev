@@ -1,0 +1,105 @@
+# Changelog
+
+## 2.0.2 — 2026-12-05
+
+- **One molecule at a time.** When a molecule sent alone is stopped by G2 (64 % are) or enters too near the edge of the window, the status line says so and suggests sending another or pressing Start; before, it only said "Done". Molecules recorded but not shown are counted when the run ends.
+- **Quiz.** "Watch it in the simulation" for the Pilot Wave and Many Worlds questions starts one molecule after another, so a struck molecule is soon on the stage; before, it could show a single molecule that G2 stopped, and nothing to watch.
+- **Help links.** Below Expert level, "More on the Physics page" and the status line's link open the Physics section that covers the same idea; before, links to sections of the Expert notes opened the top of the page.
+- **New settings.** When a new pressure, gas or other setting clears the screen, the status line says so and points to the faint outline of the previous run. The guide's step 3 says the same.
+
+## 2.0.1 — 2026-12-04
+
+- **Physics, Standard level.** Rewritten for a student who knows the double slit and the wave function but not density matrices: one idea per paragraph, each new term defined where it first appears, each formula followed by a sentence in words. New: the fringe visibility defined, the chance that a molecule meets no gas (49 % at 0.5 × 10⁻⁶ mbar methane), entanglement and decoherence named, and a section on what decoherence does not do (it removes no molecules and picks no outcome). The Expert derivations are unchanged.
+- **Quiz.** Ten questions instead of six: predict an outcome, read a number off the screen, explain why sorting brings the fringes back, compare the three views on the same clicks, and two common misconceptions. Each answer says why the right option is right and why each other option is tempting. Every number comes from the model.
+- **How to use this app**, in the Rationale tab: six steps, each with what to look for and why it matters.
+- **Detector views.** "No collision" and "At least one collision" show their own fringe visibility (57 % and 6 % at 0.5 × 10⁻⁶ mbar methane).
+
+## 2.0.0 — 2026-11-30
+
+A simpler page with the controls, tabs and themes of the other Q-Ontic apps. The physics is unchanged: the page shows the same numbers as 1.3.0 (V₀ 56.5 %, V 30.5 % at 0.5 × 10⁻⁶ mbar methane, p₀ 0.81 × 10⁻⁶ mbar), pinned by `tests/recorded-numbers.test.mjs`; the one addition is a readout, the branching entropy split (below).
+
+**Controls and tabs.**
+- Three levels (Basic, Standard, Expert). Basic shows four controls: pressure, gas, Send and "Sort clicks by gas record". Model parameters are in Advanced (from Standard; the apparatus at Expert), appearance in Display. Restore default settings returns the page to its first visit, level and panel sizes included. Keyboard shortcuts.
+- Tabs Simulation, Physics, Rationale and Quiz. The Physics tab holds a Standard summary (the experiment, the gratings, every exaggeration with its factor, collisions and records, the fraction of collisions that wash the fringes out, the three views) and the full derivations at Expert. Readouts, worked examples and the glossary are in `NOTES.md`. The Rationale tab says what the experiment decides, what it can test (spontaneous-collapse theories such as GRW and CSL) and why there are three views. The Quiz tab asks six predictions, each with a picture drawn from the model; answering a question leaves the run as it is, and "Watch it in the simulation" sets up the question's run.
+- The share link carries the model (pressure, gas, temperature, rate model, apparatus), the seed, the scale, the level and the view; a link opens at the level that shows its settings, and values out of range are clamped.
+- Light and dark themes, canvas included: the stage, the screen, the plots, Under the hood and the 3D view all follow the theme. In the light theme the wave's crests stay deep teal, and the 3D view has a light background, floor and grid with dark ink for the particle, trails and labels; the wave's colour map and the 3D screen plate are the same in both themes.
+- A "2D | 3D" switch, first in Display at every level and in Core from Standard; while three.js loads it reads "3D loading…".
+
+**Removed.** The 20,000 earlier molecules on the screen and the three side-by-side screens (they were separate random draws, not molecules of the run); the pressure ladder (the visibility plot shows the same); Custom number, Next molecule, Clear the screen, More labels and the magnified window; the opening caption, the About card, the walk-through card and the buttons on the stage. Every count on the page now comes from molecules of the run. The page no longer sends a request to an analytics site.
+
+**Layout.** The sentence line, the screen, the gas line, the model row and the legend are in the column right of the stage; nothing is drawn over the stage. Under the hood runs the full height right of the screen, and from 1360 px the screen stays in view beside it. The bottom panel's buttons wrap on a phone; slider values and the Pilot Wave screen headings fit a narrow panel.
+
+**Physics and wording.**
+- Orthodox is "the standard formalism": it gives the probability of each click and makes no claim about what happens in between. Pilot Wave names the conditional wave; Many Worlds the joint wave of molecule and gas.
+- "gas molecule" for CH₄, N₂, H₂, D₂ and "gas atom" for He, Ne, Ar, Kr, Xe; "gas particle" where the gas is not known. The gas is amber everywhere.
+- "fringes" and "fringe visibility V" everywhere a student reads; one format for a visibility (V₀ = 57 %).
+- The Physics tab gives the fraction of collisions that wash the fringes out (0.86 at 0.5 × 10⁻⁶ mbar methane).
+- Many Worlds: the branching entropy is split into the gas records (the decoherence) and G2 plus the screen (present without gas as well). After a batch Send the Branching panel shows the rings and the entropy of the last molecules recorded.
+- Pilot Wave: the twin screen says the twin is the same molecule from the same start without collisions, and why there are fewer of them.
+- "Skip the animation" replaces "fast-forward"; the first such Send says that these clicks are molecules of this run computed without drawing each flight.
+- After "Sort clicks by gas record" is turned off, the status line gives the visibility of all clicks together.
+- Every formula a student reads is typeset, in the quiz and the Under the hood captions too.
+
+**Fixed.** The default mass 840.77 u was snapped to 840 u at a level change (V₀ showed 56 %); Under the hood threw an error at Expert; its headings now run 1 to 4; text overlapped in the right column and the Core panel.
+
+## 1.3.0 — 2026-11-30
+
+- **Walk-through:** six steps, each with a one-click prediction: no gas, some gas, four times the gas, sorting by the gas record, Pilot Wave, Many Worlds.
+- **Opening:** a two-line caption on the stage that fades at the first collision or click; "About this app" under Display.
+- **"?" help** on every control and on the stage's words a first-year student may not know (Talbot ratio, γ): one sentence, one formula and a link to the Physics page.
+- **Model against measurement**, under the screens: with no gas, the model's 57 % against the 39 % measured in 2003, because the experiment read the fringes through G3's mask.
+- **Softened kicks:** at the first collision the status line says the kick is drawn 30–50 times softer than a real one, and why.
+- "Clear the screen" beside Temperature; the current point of the plots is ringed in gold.
+- **Fixed:** the title in the header no longer spills out of its box; the opening caption gives way to any action; select rows keep their width beside their "?".
+
+## 1.2.1 — 2026-11-17
+
+- **Text and layout.** No sentence, heading or legend is cut at any size: the box under the stage holds three to five whole lines, long sentences are split, and short variants are used where space is tight. Under the hood takes the screens' column on a wide page and opens under the stage on a phone. The stage keeps at least 55 % of the workspace. Plot legends wrap.
+- **Fixed.** The Physics tab no longer fails without a network: KaTeX is kept with the app, and without it the page shows the TeX source and says why. The footer shows the version and date. Every file is loaded with the version in its URL, so a returning visitor never mixes old and new files.
+- **The 2D wave.** One smooth packet with a soft front and back, no vertical bands; this molecule's carpet fades in behind it; a kick no longer leaves a dark column in the packet.
+- **Pilot Wave.** Guidance arrows show what the wave adds to free flight; a magnified window on the last part of the flight shows the paths bending into the bright fringes. In 3D the particle is a bead on a pin with a short trail.
+- **3D.** The screen plate glows with the clicks' density; the G2 shot waits for the molecule at G2; the camera stays above the floor. γ is named in the 3D caption with its value; labels keep one readable size and are drawn only where they fit.
+- **Many Worlds.** Each molecule is a ring of the same thickness, the newest outside, each the followed branch of the one before scaled up to the whole circle. The entropy is given with its resolution (16 screen bins, 5 kick bins).
+- **Under the hood.** ρ(x, x′) just before and just after the latest collision, side by side with the path ridges marked; the γ gauge shows only collisions that have happened.
+- **Words.** "the two recoils overlap 5 %" instead of "recoils alike: 0.05"; "841 clicks" instead of "N 841"; a struck molecule that greys in the phase colouring is explained.
+- **Pace.** The first molecule of a run flies slowly (about 12 s); the later ones about 2.4 times faster, slowed only at G2 and at their collisions.
+
+## 1.2.0 — 2026-11-16
+
+- **3D works offline.** three.js is kept with the app, so 3D no longer needs the network; without WebGL the page says why and stays in 2D.
+- **3D tells the same story** as the 2D stage: one seed gives the same molecule, collisions and clicks; the wave as a surface of height |ψ|, the gratings, the screen filling with clicks, the gas, the γ ribbon; the Pilot Wave particle, Many Worlds branch layers and the Orthodox state update. Camera shots and free orbit.
+- **Orthodox:** colour modes for the wave (crests, phase as hue, interference over the G2 openings).
+- **Pilot Wave:** velocity arrows of the guidance field and the whole paths of the possible positions, bunching in the bright fringes after G2.
+- **Many Worlds:** the branch stopped at G2 stays with its weight; the bottom panel shows the growing branches and the entropy account, the record tree one click away.
+- **Under the hood:** the joint state Ψ(x, q) at the last collision, ρ(x, x′) losing its off-diagonal ridges at each collision, γ and the visibility V₀γ, and the Wigner function at Expert.
+- **Plots:** hover readouts, a faint grid, new plots of γ after k collisions and of the branching entropy. The 2003 data are grey squares.
+- **Physics page:** new sections on the colouring, the 3D stage, Pilot Wave, Under the hood, the branches and the limits of the grid.
+
+## 1.1.1 — 2026-11-16
+
+- A line over the screens gives their units: gas pressure and fringe visibility.
+- The sort button states its result before it is pressed ("→ fringes 54 %") and is disabled without gas; each sorted group shows, dashed, the no-gas pattern shifted by its quarter period.
+- Pilot Wave: the two screens carry their visibilities, "no gas (twins) · 57 %" and "with gas · 30 %".
+- Sentences that must be read stay up for 4 to 6 s; the opening says what C₇₀ is, the G2 sentence why fringes form; Reset says how many clicks it cleared; a temperature change says why the fringes change.
+- Many Worlds: the count of branches fits on one line and is given once; the note beside the rings is never cut off.
+
+## 1.1.0 — 2026-11-16
+
+- **One molecule at a time:** the molecule leaves the oven, enters one G1 slit and travels as a packet with moving crests, in slow motion near G1, G2, the screen and its collisions.
+- **Collisions you see:** the gas particle arrives at the computed time and place, crosses the two paths that make one fringe and leaves as two packets whose overlap is the computed η.
+- **Each view draws what it takes to be real:** Orthodox greys to the reduced density; Pilot Wave shows the particle, its possible positions and its vacuum twin; Many Worlds fans into kicked branches with the entropy of this molecule's records.
+- **Screen:** prediction with and without gas, and "Sort clicks by gas record".
+- **Gas:** temperature as a main control, collisions per molecule, gas particles in number ∝ p/k_BT and with their true speed ratio. Amber is the gas and its records, and nothing else.
+- **Status line** under the stage: what the view takes to be real, and one sentence per event linked to the Physics page.
+
+## 1.0.0 — 2026-11-10
+
+First release as a Q-Ontic app, running in the browser with no server.
+
+- **One history per molecule:** entry place, Pilot Wave position, collisions and kicks, G2 pass and click are fixed by the seed, so a seed gives the same clicks in every view.
+- **Three views:** Orthodox (reduced state, path coherence γ), Pilot Wave (guiding wave, trajectory, no-gas path), Many Worlds (kick branches and a record tree).
+- **Screen** in the G3 plane with its histogram and the prediction, and the subsets with no collision and with at least one.
+- **Plots:** nine plots, among them the localisation rate Γ(Δx) and the 2003 data.
+- **Two-body collision model (1-D):** a molecule and a gas particle as one wave, with the molecule's reduced density matrix, γ, purity and entropy.
+- **3D view**, picture and video recording, replay files, and a video render mode (`?renderer=video`) that gives the same frames for the same seed.
+- **Many Worlds record tree:** the last molecules' histories as a growing stem with side branches, and the number of branches at the tree's resolution, with the note that Born weights, not counts, give the probabilities.

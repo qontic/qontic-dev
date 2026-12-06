@@ -1,0 +1,416 @@
+/* Gas Decoherence: layout on top of shared/qontic-shell.css and qontic-app.css (the Q-Ontic app skeleton). */
+:root {
+  --bg-primary: #06111b;
+  --bg-panel: #0b1926;
+  --bg-secondary: #0f2230;
+  --border-color: #294b60;
+  --text-primary: #d9edf7;
+  --text-secondary: #9db4c2;
+  --left-w: 300px;
+  --right-w: 280px;
+  --bottom-h: 260px;
+  --dock-w: 340px;
+  --gd-canvas: #07131d; --gd-field: #0d202e; --gd-field-hi: #12394b; --gd-overlay-rgb: 7, 19, 29; --gd-amber-bg: #3a2a14;
+  --gd-border-hi: #4c7488; --gd-accent-line: #55d8e6; --gd-amber-line: #f0a24a;
+  --gd-text-hi: #e3f2f8; --gd-text: #c7dbe5; --gd-text-dim: #8fb6c8; --gd-accent: #7cecff; --gd-amber: #f7cf9a; --gd-green: #9fe6b8;
+}
+/* Light theme: the shared controls put qontic-light on html and body; text colours keep at least 4.5:1 on their ground */
+html.qontic-light {
+  --bg-primary: #f5f9fc; --bg-panel: #ffffff; --bg-secondary: #eef4f6; --border-color: #aec2cb; --text-primary: #17303d; --text-secondary: #46606e;
+  --gd-canvas: #fbfdfe; --gd-field: #eef4f6; --gd-field-hi: #dff4f7; --gd-overlay-rgb: 245, 249, 252; --gd-amber-bg: #fbe9cf;
+  --gd-border-hi: #7d97a4; --gd-accent-line: #1594a8; --gd-amber-line: #c77818;
+  --gd-text-hi: #0f2531; --gd-text: #203746; --gd-text-dim: #46606e; --gd-accent: #075c69; --gd-amber: #7a4300; --gd-green: #1d6b3a;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg-primary); color: var(--text-primary); }
+body.qapp-body { font: 400 14px/1.4 Inter, system-ui, Arial, sans-serif; }
+.qapp.qontic-template { max-width: none; padding: 0 12px 8px; }
+.qapp-page[hidden] { display: none; }
+
+/* Simulation page: controls | stage (wave + detector) | dock, and the bottom panel under the stage */
+.qapp-workspace {
+  display: grid;
+  grid-template-columns: var(--left-w) 8px minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: calc(100dvh - var(--header-h, 113px) - 12px);
+  min-height: 520px;
+}
+.qapp-controls { grid-row: 1 / span 2; grid-column: 1; overflow-y: auto; padding: 10px 10px 12px; min-width: 0; }
+#splitLeft { grid-row: 1 / span 2; grid-column: 2; }
+.qapp-stage { grid-row: 1; grid-column: 3; display: grid; grid-template-columns: minmax(0, 1fr) 8px var(--right-w); min-width: 0; min-height: 0; }
+.qapp-dock { grid-row: 1; grid-column: 4; width: max(var(--right-w), var(--dock-w)); margin-left: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.qapp-dock[hidden] { display: none; }
+.qapp-bottom { grid-row: 2; grid-column: 3 / span 2; height: var(--bottom-h); margin-top: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.qapp-bottom.collapsed { height: auto; }
+.qapp-bottom.collapsed > .plots-body, .qapp-bottom.collapsed .plot-tools, .qapp-bottom.collapsed #splitBottom { display: none; }
+.qapp-bottom > .plots-body[hidden], .plot-tools[hidden] { display: none; }
+
+body.presenting .qapp-workspace { grid-template-columns: 0 0 minmax(0, 1fr) 0; }
+body.presenting .qapp-controls, body.presenting #splitLeft, body.presenting .qapp-bottom, body.presenting .qapp-dock { display: none; }
+
+/* Splitters */
+.splitter { position: relative; background: transparent; touch-action: none; z-index: 2; }
+.splitter::after { content: ""; position: absolute; border-radius: 2px; background: var(--gd-field-hi); transition: background .15s; }
+.splitter-v { cursor: col-resize; }
+.splitter-v::after { top: 0; bottom: 0; left: 3px; width: 2px; }
+.splitter-h { cursor: row-resize; height: 8px; flex: 0 0 8px; }
+.splitter-h::after { left: 0; right: 0; top: 3px; height: 2px; }
+.splitter:hover::after, .splitter:focus-visible::after, .splitter.dragging::after { background: var(--qontic-accent, #55d8e6); }
+.splitter:focus-visible { outline: none; }
+body.dragging-split { user-select: none; cursor: col-resize; }
+
+/* Controls */
+.qapp-controls qontic-controls { display: block; margin-bottom: 8px; }
+.qapp-tab[hidden] { display: none; }
+.ctl-block { padding: 8px 0 10px; border-bottom: 1px solid var(--border-color); }
+.ctl-block:last-child { border-bottom: 0; }
+.advanced > summary { cursor: pointer; margin: 0; padding: 2px 0; font: 600 13px/1.2 Inter, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--gd-text-dim); }
+.advanced[open] > summary { margin-bottom: 8px; }
+.qapp-controls .qontic-app-toggle { font-size: 14px; padding: 6px 9px; }
+.run-row { display: flex; gap: 6px; margin-top: 8px; }
+.run-row > * { flex: 1 1 0; min-width: 0; }
+.sizes { flex-wrap: nowrap; gap: 4px; }
+.sizes .qontic-app-toggle { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
+.custom-row, .ctl-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+.custom-row label, .ctl-row label { flex: 0 0 auto; min-width: 64px; font-size: 13px; color: var(--text-secondary); }
+.ctl-row.slider label { flex: 0 0 104px; min-width: 0; white-space: normal; line-height: 1.2; overflow-wrap: break-word; }
+.ctl-row input[type=range] { flex: 1 1 auto; min-width: 50px; accent-color: #55d8e6; }
+.ctl-row output { flex: 0 0 74px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctl-row select, .custom-row input, .ctl-row input[type=number] {
+  min-width: 0; flex: 1 1 auto; font: 400 14px Inter, Arial, sans-serif; color: var(--text-primary);
+  background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 6px;
+}
+.custom-row input { width: 90px; }
+.check { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+.ctl-note, .ctl-status, .readout { margin: 8px 0 0; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.readout { font-variant-numeric: tabular-nums; color: var(--gd-text); white-space: pre-line; }
+.ctl-status:empty { display: none; }
+
+/* Stage: the wave canvas and the detector column, nothing else */
+.stage-cell { position: relative; min-width: 0; min-height: 0; }
+.stage-box { position: absolute; inset: 0; }
+.stage-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 8px; background: var(--gd-canvas); }
+.detector-cell { position: relative; min-width: 0; min-height: 0; }
+.detector-cell canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.qapp-stage:fullscreen { background: var(--bg-primary); padding: 10px; }
+.fps-chip { font: 500 13px ui-monospace, Menlo, monospace; color: var(--gd-green); }
+
+/* Dock */
+.dock-head { display: flex; align-items: center; justify-content: space-between; }
+.dock-head h2 { margin: 0; font: 600 13px Inter, Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--gd-text-dim); }
+.qapp-dock{overflow-y:auto;overflow-x:hidden}.qapp-dock h3{font-size:13px;margin:4px 0}.qapp-dock #pointerCanvas{height:82px;flex-shrink:0}
+.qapp-dock canvas { width: 100%; height: 160px; display: block; }
+
+/* Bottom panel */
+.plots-head { display: flex; align-items: center; gap: 10px; padding: 6px 10px; flex-wrap: wrap; }
+.bottom-tabs { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.bottom-tabs .qontic-app-toggle, .plot-tools .qontic-app-toggle { font-size: 14px; padding: 3px 9px; }
+.bottom-tabs .qontic-app-toggle[aria-pressed="true"] { border-color: var(--gd-accent-line); color: var(--gd-text-hi); }
+.plot-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.plot-tools select { min-width: 0; font: 400 14px Inter, Arial, sans-serif; color: var(--text-primary); background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 6px; max-width: 300px; }
+.plots-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 10px; padding: 4px 10px 8px; overflow-x: hidden; overflow-y: auto; }
+#plotsBody { flex-wrap: wrap; align-content: flex-start; }
+.plot-card { margin: 0; flex: 0 0 min(460px, 100%); min-height: 0; display: flex; flex-direction: column; }
+.plot-card figcaption { font-size: 13px; color: var(--gd-text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plot-card > canvas { flex: 1 1 auto; min-height: 0; height: 0; width: 100%; }
+.plot-card.managed { flex: 1 1 300px; min-width: min(280px, 100%); max-width: 640px; height: 100%; min-height: 0; }
+.plot-card.managed.folded { height: auto; min-height: 0; }
+.plot-card.managed.folded { flex: 0 0 auto; }
+.plot-card.managed.folded > canvas { display: none; }
+.card-head { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; min-width: 0; }
+.plots-body .card-head figcaption { flex: 1 1 auto; min-width: 0; margin: 0; white-space: normal; overflow: visible; line-height: 1.25; }
+.card-btn { font: 400 14px Inter, Arial, sans-serif; color: var(--gd-text); background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 5px; padding: 1px 7px; cursor: pointer; }
+.card-btn:hover { border-color: var(--gd-accent-line); color: var(--gd-text-hi); }
+.card-btn[aria-pressed="true"] { border-color: var(--gd-accent-line); color: var(--gd-text-hi); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Many Worlds: growing branches */
+.plots-body.tree-pane { flex-direction: column; gap: 6px; overflow: hidden; }
+.mw-bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+.mw-bar .qontic-app-toggle { font-size: 14px; padding: 3px 8px; }
+.tree-tools { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.tree-tools select { font: 400 14px Inter, Arial, sans-serif; color: var(--text-primary); background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 6px; padding: 2px 4px; }
+.plots-body .plot-card.branch-card { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.plot-card[hidden] { display: none !important; }
+.branch-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.15fr); grid-template-rows: minmax(0, 1fr); gap: 16px; }
+.branch-body canvas { width: 100%; height: 100%; min-height: 0; display: block; }
+.branch-account { font-size: 13px; line-height: 1.45; color: var(--gd-text); overflow-y: auto; min-height: 0; }
+.branch-account .big { font: 600 22px/1.15 Inter, Arial, sans-serif; color: var(--gd-text-hi); }
+.branch-account .big sup { font-size: 0.6em; }
+.branch-account sup { font-size: 12px; }
+.branch-account p { margin: 0 0 7px; }
+.branch-account .dim { color: var(--gd-text-dim); font-size: 12px; }
+.branch-account .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px -1px 0; }
+@media (max-width: 760px) { .branch-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 240px auto; } }
+
+/* Record tree */
+.plots-body .plot-card.tree-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+.tree-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+.tree-head strong { color: var(--text-primary); font-size: 13px; }
+.tree-head .qontic-app-toggle { font-size: 14px; padding: 3px 8px; }
+.tree-head select { font: 400 14px Inter, Arial, sans-serif; color: var(--text-primary); background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 6px; padding: 2px 4px; }
+.tree-crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 4px 0; font-size: 13px; min-height: 20px; }
+.tree-crumbs[hidden] { display: none; }
+.tree-crumbs button { font: 400 14px Inter, Arial, sans-serif; color: var(--gd-text); background: none; border: 0; padding: 0 2px; cursor: pointer; }
+.tree-crumbs button[aria-current] { color: var(--text-primary); font-weight: 600; cursor: default; }
+.tree-crumbs span { color: var(--text-secondary); }
+.tree-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(300px, 1.7fr) minmax(220px, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; }
+.tree-side { min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.tree-count { min-width: 0; font-size: 13px; color: var(--text-secondary); }
+.tree-count-num { font: 500 13px/1.2 Inter, Arial, sans-serif; color: var(--text-secondary); }
+.tree-more summary { cursor: pointer; color: var(--gd-text); font-size: 12.5px; }
+.tree-more p { margin: 4px 0 0; }
+.tree-count-num b { font: 600 17px/1.1 Inter, Arial, sans-serif; color: var(--text-primary); margin-right: 4px; }
+.tree-count-num sup { font-size: 0.6em; }
+.tree-count-note { font-size: 12px; line-height: 1.3; color: var(--text-secondary); }
+.tree-body canvas { width: 100%; height: 100%; min-height: 0; display: block; cursor: pointer; }
+.branch-panel { flex: 0 0 auto; font-size: 12px; line-height: 1.35; color: var(--text-secondary); }
+.branch-panel h3 { margin: 0 0 4px; font: 600 13px Inter, Arial, sans-serif; color: var(--text-primary); }
+.branch-panel p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.branch-panel b { color: var(--text-primary); font-weight: 600; }
+.tree-foot { margin: 0; font-size: 12px; line-height: 1.35; color: var(--text-secondary); }
+
+/* Collision lab */
+.plots-body .plot-card.lab-card { flex: 0 0 min(760px, 100%); }
+.lab-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(170px, 1fr); gap: 8px; }
+.lab-main canvas { width: 100%; height: 100%; min-height: 0; display: block; }
+.lab-side { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.lab-presets { display: flex; gap: 4px; flex-wrap: wrap; }
+.lab-side input { width: 100%; accent-color: #55d8e6; }
+.lab-readout { margin: 0; font-size: 12px; line-height: 1.35; color: var(--text-secondary); white-space: pre-line; }
+
+/* Physics and Views pages */
+.qapp-page .theory { max-width: 940px; margin: 0 auto; padding: 4px 4px 30px; font-size: 16px; line-height: 1.6; }
+.theory a { color: var(--gd-accent); }
+.theory h2 { font-size: 22px; line-height: 1.3; margin: 34px 0 10px; padding-top: 6px; border-top: 1px solid var(--border-color); }
+.theory h3 { font-size: 17px; margin: 22px 0 6px; }
+.theory p, .theory li { overflow-wrap: break-word; }
+.theory .lead { font-size: 17px; }
+.theory .toc { margin: 18px 0; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); font-size: 14px; }
+.theory .toc > b { display: block; margin-bottom: 6px; }
+.theory .toc div { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0; }
+.theory .toc span { flex: 0 0 100%; color: var(--text-secondary); font-weight: 600; font-size: 13px; }
+.theory .tex.d { display: block; margin: 10px 0; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.theory .table-wrap { overflow-x: auto; margin: 10px 0; }
+.theory table.nt { border-collapse: collapse; width: 100%; font-size: 14px; }
+.theory table.nt th, .theory table.nt td { border: 1px solid var(--border-color); padding: 6px 8px; text-align: left; vertical-align: top; }
+.theory table.nt th { background: var(--bg-panel); color: var(--text-secondary); font-weight: 600; }
+.theory details.deriv { margin: 12px 0; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); }
+.theory details.deriv summary { cursor: pointer; font-weight: 600; }
+.views-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1100px; margin: 8px auto 30px; }
+.views-grid article { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-panel); font-size: 15px; line-height: 1.5; }
+.views-grid h2 { margin: 0 0 8px; font-size: 18px; }
+
+/* Narrow screens: stack the panels and let the page scroll. */
+@media (max-width: 900px) {
+  .qapp-workspace { display: flex; flex-direction: column; height: auto; min-height: 0; gap: 10px; }
+  .splitter { display: none; }
+  .qapp-stage { order: 1; display: flex; flex-direction: column; gap: 8px; }
+  .stage-cell { height: 62vw; min-height: 240px; }
+  .detector-cell { height: 300px; }
+  .qapp-controls { order: 2; overflow: visible; }
+  .qapp-dock { order: 3; width: auto; margin: 0; }
+  .qapp-bottom { order: 4; height: auto; }
+  .plots-body { flex-direction: column; }
+  .plot-card > canvas { flex: none; height: 160px; }
+  .tree-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 220px auto; }
+  .lab-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: 170px auto; }
+  .lab-side { grid-column: 1 / -1; }
+  .views-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Header: section tabs, view label and tool menu as in double-slit-analytical */
+.qapp .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.qapp .tabs button { background: var(--gd-field); color: var(--gd-text); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; font-family: inherit; }
+.qapp .tabs button.active { background: var(--gd-field-hi); color: var(--gd-accent); border-color: var(--gd-accent-line); }
+.qontic-header-tools > .qontic-stage-label { font: 500 16px Inter, Arial, sans-serif; color: var(--gd-text-dim); white-space: nowrap; }
+.qontic-media-menu-toggle { display: none; }
+.qapp-record { max-width: min(420px, 92vw); }
+.qapp-record label { display: flex; justify-content: space-between; gap: 10px; margin: 8px 0; font-size: 14px; }
+.qapp-record select { font: 400 14px Inter, Arial, sans-serif; color: var(--text-primary); background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 6px; }
+.qapp.qontic-template > header.qontic-app-header { margin-left: -12px; margin-right: -12px; }
+.qapp [hidden] { display: none !important; }
+
+/* Expanded view (shared toolbar): the toolbar moves into the stage element while expanded and gets its own row */
+.qapp-stage > .stage-cell { grid-column: 1; }
+.qapp-stage > #splitRight { grid-column: 2; }
+.qapp-stage > .detector-cell { grid-column: 3; }
+.qapp-stage > .qontic-media-toolbar { grid-column: 1 / -1; grid-row: 1; margin-bottom: 6px; }
+.qontic-expanded-dialog .qapp-stage { width: 100%; height: calc(100dvh - 96px); grid-template-rows: auto minmax(0, 1fr); }
+.qontic-expanded-dialog .qapp-stage > :not(.qontic-media-toolbar) { grid-row: 2; }
+@media (max-width: 900px) { .qapp-stage > .stage-cell, .qapp-stage > #splitRight, .qapp-stage > .detector-cell { grid-column: 1; } }
+.stage-box .stage-3d { position: absolute; inset: 0 0 calc(var(--status-h, 59px) + 4px) 0; width: 100%; height: calc(100% - var(--status-h, 59px) - 4px); display: block; border-radius: 8px 8px 0 0; }
+.stage-box .stage-3d[hidden] { display: none; }
+.dim-toggle { position: absolute; z-index: 4; left: 6px; top: 3px; display: flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: rgba(var(--gd-overlay-rgb), 0.85); }
+.dim-toggle button, .shot-bar button { font: 600 11.5px/1 Inter, sans-serif; color: var(--gd-text); background: transparent; border: 0; padding: 4px 8px; cursor: pointer; }
+.dim-toggle button[aria-pressed="true"], .shot-bar button[aria-pressed="true"] { color: #07131d; background: #8fe0d0; }
+.dim-toggle.loading button[data-dim="3d"] { animation: dimPulse 0.9s ease-in-out infinite alternate; }
+@keyframes dimPulse { from { opacity: 0.45; } to { opacity: 1; } }
+.shot-bar { position: absolute; z-index: 4; right: 8px; bottom: calc(var(--status-h, 59px) + 8px); display: flex; gap: 1px; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: rgba(var(--gd-overlay-rgb), 0.85); }
+.shot-bar[hidden] { display: none; }
+.note-3d { position: absolute; z-index: 5; left: 50%; top: 40%; transform: translateX(-50%); max-width: min(520px, 80%); margin: 0; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(var(--gd-overlay-rgb), 0.94); color: var(--gd-text-hi); font-size: 13px; line-height: 1.45; }
+.note-3d[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .dim-toggle.loading button[data-dim="3d"] { animation: none; } }
+.stage-caption { position: absolute; z-index: 2; left: 10px; bottom: calc(var(--status-h, 59px) + 9px); white-space: nowrap; padding: 2px 8px; border-radius: 6px; background: rgba(var(--gd-overlay-rgb), 0.85); color: var(--gd-text); font-size: 12px; pointer-events: none; }
+
+.tree-side #kickTree{width:100%;height:62px;display:block}.tree-side h3{margin:6px 0;font-size:13px}
+
+.stage-box #positionHistogram {
+  position: absolute; inset: 8px auto auto 8px; z-index: 2;
+  width: min(262px, calc(100% - 16px)); height: 76px;
+  pointer-events: none; border-radius: 4px;
+}
+.stage-box #positionHistogram[hidden] { display: none; }
+/* the gas block (always visible): temperature, the pressure ladder, one readout */
+.gas-block { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(120, 160, 180, 0.18); }
+.gas-block #ladder { width: 100%; height: 132px; display: block; margin-top: 6px; }
+/* under the flight region: what this view takes to be real, and the sentence of the moment */
+/* (no line clamp: main.js sizes the box for 3 to 5 whole lines and shows a long caption in pieces of whole sentences) */
+.stage-box .stage-status { position: absolute; left: 84px; right: 10px; bottom: 2px; height: 59px; margin: 0; pointer-events: none; font-size: 12.5px; line-height: 19px; color: var(--gd-text); overflow: hidden; }
+.stage-box .stage-status.narrow { font-size: 11.5px; line-height: 17px; }
+.stage-status p { margin: 0; }
+.stage-status b { color: var(--gd-text-hi); font-weight: 600; }
+.stage-status #eventText { color: var(--gd-text-hi); }
+.stage-status #eventText.fresh { animation: qfresh 1.2s ease-out; }
+@keyframes qfresh { from { color: var(--gd-amber); } to { color: var(--gd-text-hi); } }
+.stage-status .info-btn { pointer-events: auto; width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 1px solid var(--gd-border-hi); background: transparent; color: var(--gd-text); font: 600 11px Inter, sans-serif; cursor: pointer; vertical-align: 1px; }
+.stage-status #eventText:empty + .info-btn { display: none; }
+.tree-side .burst-row { display: flex; align-items: center; gap: 10px; }
+.tree-side #burst { width: 140px; height: 140px; flex: 0 0 140px; display: block; cursor: default; }
+.tree-side #burstNote { font-size: 12px; line-height: 1.35; margin: 2px 0 0; }
+.detector-cell { position: relative; }
+.detector-cell .det-btn { position: absolute; left: 6px; right: 6px; bottom: 44px; height: 26px; border-radius: 6px; border: 1px solid var(--gd-border-hi); background: var(--gd-field); color: var(--gd-text-hi); font: 500 12px Inter, sans-serif; cursor: pointer; }
+.detector-cell .det-head { position: absolute; left: 6px; right: 4px; top: 2px; font: 400 12px/15px Inter, sans-serif; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.detector-cell .det-btn[aria-pressed="true"] { background: var(--gd-amber-bg); border-color: var(--gd-amber-line); color: var(--gd-amber); }
+.gas-block #scaleCard { width: 100%; height: 96px; display: block; margin-top: 10px; }
+@media (max-width: 900px) {
+  .qapp-stage > .stage-cell { height: 112vw; }
+  .detector-cell .det-btn { bottom: 2px; }
+}
+.gas-block #legend { width: 100%; height: 150px; display: block; margin-top: 8px; }
+body:not([data-view="pilot"]) [data-only="pilot"] { display: none !important; }
+
+#gasLine { text-wrap: balance; }
+
+.detector-cell .det-btn.pulse { animation: det-pulse 1.2s ease-in-out 3; }
+@keyframes det-pulse { 50% { border-color: var(--gd-amber-line); color: var(--gd-amber); } }
+@media (prefers-reduced-motion: reduce) { .detector-cell .det-btn.pulse { animation: none; border-color: var(--gd-amber-line); } }
+@media (max-width: 559px) { .detector-cell .det-head { top: 0; font-size: 12px; line-height: 15px; } }
+
+/* Under the hood */
+.qapp-dock h3 { margin: 6px 0 2px; font: 600 13px Inter, Arial, sans-serif; color: var(--gd-text-hi); }
+.hood-lede { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--gd-text); }
+.hood-cap { margin: 0; font-size: 12px; line-height: 1.4; color: var(--gd-text); }
+.qapp-dock #hoodJoint { height: 120px; } .qapp-dock #hoodRhoPair { height: 190px; } .qapp-dock #hoodRho { height: 168px; } .qapp-dock #hoodGauge { height: 92px; } .qapp-dock #hoodWignerCv { height: 140px; }
+.qapp-dock canvas[hidden], .hood-cap[hidden] { display: none; }
+.hood-btn { position: absolute; z-index: 4; right: 8px; top: 3px; font: 600 11.5px/1 Inter, sans-serif; color: var(--gd-text); background: rgba(var(--gd-overlay-rgb), 0.85); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+.hood-btn[aria-pressed="true"] { color: #07131d; background: #8fe0d0; }
+@media (max-width: 760px) {
+  .shot-bar { right: auto; left: 50%; transform: translateX(-50%); max-width: calc(100% - 12px); flex-wrap: nowrap; }
+  .shot-bar button { padding: 4px 5px; }
+  .stage-caption { bottom: calc(var(--status-h, 59px) + 36px); font-size: 12px; }
+}
+
+.lab-cap { margin: 0 0 4px; font-size: 12px; color: var(--gd-text); }
+
+.branch-account details summary { cursor: pointer; color: var(--gd-text); font-size: 12.5px; margin: 2px 0 6px; }
+
+/* Under the hood: a column right of the screen, full height (the bottom panel stays under the stage and never covers it). From
+   1360 px the screen stays in view beside it; between 901 and 1359 px it takes the screen's column so the stage keeps its width;
+   on a narrow page it sits under the stage. */
+@media (min-width: 901px) {
+  body.hood-open .qapp-dock { grid-row: 1 / span 2; }
+  body.hood-open .qapp-bottom { grid-column: 3; }
+}
+@media (min-width: 901px) and (max-width: 1359px) {
+  body.hood-open .qapp-stage { grid-template-columns: minmax(0, 1fr) 0 0; }
+  body.hood-open #detectorCell, body.hood-open #splitRight { display: none; }
+}
+@media (max-width: 900px) { .qapp-dock { order: 1; } }   /* a phone: right under the stage, scrolled into view when opened */
+.detector-cell .det-head { z-index: 1; }
+.theory .math-note { margin: 8px 0 14px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); font-size: 14px; color: var(--text-secondary); }
+
+/* ---- "?" help pop-ups, the model row (model against measurement) ---- */
+.help { flex: 0 0 auto; display: inline-block; width: 18px; height: 18px; padding: 0; margin-left: 4px; border-radius: 50%; border: 1px solid var(--gd-border-hi); background: transparent; color: var(--gd-text); font: 600 11.5px/16px Inter, sans-serif; text-align: center; cursor: pointer; vertical-align: middle; }
+.help::before { content: '?'; }   /* an icon, as the toolbar's: not a word of the page */
+.help:hover, .help:focus-visible { border-color: var(--gd-accent-line); color: var(--gd-text-hi); }
+label .help { margin-left: 6px; }
+.check + .help { margin-left: auto; }
+.help-host { display: flex; justify-content: flex-end; height: 0; position: relative; z-index: 1; }
+.help-host .help { position: relative; top: 2px; }
+.stage-help { position: absolute; z-index: 4; width: 16px; height: 16px; font-size: 10.5px; line-height: 14px; background: rgba(var(--gd-overlay-rgb), 0.8); }
+.help-pop { position: fixed; z-index: 50; max-width: min(340px, calc(100vw - 20px)); padding: 10px 12px; border: 1px solid var(--gd-border-hi); border-radius: 9px; background: var(--gd-field); color: var(--gd-text-hi); font-size: 13.5px; line-height: 1.45; box-shadow: 0 8px 26px rgba(0,0,0,.5); }
+.help-pop p { margin: 0 0 6px; }
+.help-pop .help-eq { color: var(--gd-text-hi); font-size: 14px; overflow-x: auto; }
+.help-pop a { color: var(--gd-accent); font-size: 12.5px; }
+.detector-cell .model-row { position: absolute; left: 6px; right: 4px; bottom: 2px; margin: 0; font: 400 11.5px/1.3 Inter, sans-serif; color: var(--gd-text); }
+@media (max-width: 900px) { .detector-cell { margin-bottom: 34px; } .detector-cell .model-row { bottom: -32px; } }
+.model-row .help { width: 16px; height: 16px; font-size: 10.5px; line-height: 14px; }
+#clearRow { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.help-host.ladder-help { height: 18px; margin-top: 4px; }
+.help-host.ladder-help .help { top: 0; }
+/* the shared header's title: room for the glyphs (Inter at 26 px reaches 31 px; at line-height 1.1 its box is 29 px) */
+.qontic-compact-header .qontic-app-title h1, .qontic-app-title h1 { line-height: 1.2; }
+/* a select row with its "?" (Advanced, Display): the label on its own line, the select and the "?" under it, so the select keeps its width */
+.ctl-row:has(> select):has(> button.help) { flex-wrap: wrap; row-gap: 3px; }
+.ctl-row:has(> select):has(> button.help) > label { flex: 1 0 calc(100% - 10px); }
+.ctl-row:has(> select):has(> button.help) > select { flex: 1 1 0; min-width: 0; }
+
+/* The column right of the stage holds the sentence line, the screen, the model row, the gas line and the legend; nothing sits on the stage */
+.detector-cell { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.detector-cell .det-head { position: static; order: 1; flex: 0 0 auto; }
+.detector-cell canvas#detector { position: relative; inset: auto; order: 2; flex: 1 1 auto; min-height: 180px; height: auto; }
+.rc-status { order: 0; flex: 0 0 auto; font-size: 13px; line-height: 18px; color: var(--gd-text); margin: 0; }
+.rc-status p { margin: 0 0 2px; }
+.rc-status .info-btn { width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 1px solid var(--gd-border-hi); background: transparent; color: var(--gd-text); font: 600 11px Inter, sans-serif; cursor: pointer; }
+.rc-cap3d, .detector-cell .note-3d { order: 0; margin: 0; font-size: 12px; line-height: 16px; color: var(--gd-text); }
+.detector-cell .model-row, .detector-cell .help-host, .detector-cell .rc-legend { order: 3; flex: 0 0 auto; margin: 0; font-size: 12.5px; line-height: 17px; }
+.detector-cell .help-host { display: flex; align-items: flex-start; gap: 4px; }
+.detector-cell .help-host .readout { margin: 0; }
+.rc-legend summary { cursor: pointer; color: var(--gd-text-dim); font-size: 12.5px; }
+.rc-legend canvas { position: static !important; width: 100% !important; height: 120px !important; }
+.check-row { display: contents; }
+.send-row { display: flex; gap: 6px; align-items: center; }
+#sortBtn[aria-pressed="true"] { background: var(--gd-amber-bg); border-color: var(--gd-amber-line); color: var(--gd-amber); }
+@media (max-width: 900px) { .detector-cell { height: auto; min-height: 420px; } }
+.detector-cell .note-3d { position: static; transform: none; max-width: none; padding: 4px 6px; }
+
+/* The quiz card: centred, at most 1100 px wide */
+.qapp #quiz { max-width: 1100px; margin: 15px auto; }
+#quiz .qontic-quiz-detail { white-space: pre-line; }   /* the explanation: why the answer is right, then one line per other option */
+/* The rows under the screen are in the column's flow, so the model row never covers the legend */
+.detector-cell .model-row { position: static; font: 400 12px/1.35 Inter, sans-serif; }
+.detector-cell .help-host { height: auto; position: static; }
+@media (max-width: 900px) { .detector-cell { margin-bottom: 0; } .detector-cell .model-row { bottom: auto; } }
+.send-row { flex-wrap: wrap; }
+.send-row > button { flex: 1 1 auto; min-width: 0; white-space: normal; }
+.send-row > select { flex: 0 0 auto; max-width: 100%; }
+.detector-cell .gas-row { order: 0; display: flex; align-items: flex-start; gap: 4px; flex: 0 0 auto; }
+.detector-cell .gas-row .readout { margin: 0; flex: 1 1 auto; font-size: 12.5px; line-height: 17px; }
+.detector-cell .gas-row .help { flex: 0 0 auto; position: static; }
+#sendCount { font: 400 14px Inter, Arial, sans-serif; color: var(--text-primary); background: var(--gd-field); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 6px; }
+/* the shared footer keeps its dark-theme grey (#829dad, 2.7:1 on a light page); use the light colour of shared/qontic-notebook.css */
+html.qontic-light .qontic-footer, html.qontic-light .qontic-footer span, html.qontic-light .qontic-footer [class*="contact"] { color: #4a6272; border-top-color: #aec2cb; }
+html.qontic-light .qontic-footer a { color: #0b5f73; }
+/* the shared header stays navy in both themes, so its view label keeps the light text colour */
+.qontic-header-tools > .qontic-stage-label { color: #a9c4d2; }
+/* Send is the primary action (filled), Sort and Restore secondary (outlined, quieter), in both themes */
+#send.qontic-app-toggle { background: #55d8e6; border-color: #55d8e6; color: #04121b; font-weight: 600; }
+#send.qontic-app-toggle:hover { background: #7cecff; border-color: #7cecff; color: #04121b; }
+html.qontic-light #send.qontic-app-toggle { background: #0b6f7f; border-color: #0b6f7f; color: #ffffff; }
+html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-color: #075c69; color: #ffffff; }
+.qapp-controls .qontic-defaults { color: var(--gd-text-dim); border-color: var(--border-color); font-weight: 400; }
+/* a slider row that does not fit the panel (about 900-1280 px wide) puts its value on a second line instead of past the panel's edge */
+.ctl-row.slider { flex-wrap: wrap; row-gap: 2px; }
+.ctl-row.slider output { margin-left: auto; }
+.dim-row { justify-content: space-between; }
+.dim-row .dim-label { font-size: 13px; color: var(--text-secondary); }
+.dim-switch { display: inline-flex; gap: 0; }
+.dim-switch .qontic-app-toggle { min-width: 56px; padding: 4px 12px; }
+.dim-switch .qontic-app-toggle:first-child { border-radius: 6px 0 0 6px; }
+.dim-switch .qontic-app-toggle:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.dim-switch .qontic-app-toggle:disabled { opacity: 1; cursor: progress; }
+.ctl-row.slider input[type=range] { flex: 1 1 0; }   /* wrap only when the minimum widths do not fit */
+.ctl-row.slider { column-gap: 6px; }
+.ctl-row.slider input[type=range] { margin: 0; }
+.rationale .guide li { margin: 8px 0; }   /* the How to use steps */

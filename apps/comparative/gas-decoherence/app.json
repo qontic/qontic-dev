@@ -1,0 +1,32 @@
+{
+  "id": "gas-decoherence-simulation",
+  "title": "Decoherence by Gas Collisions",
+  "type": "app",
+  "category": "comparative",
+  "module": "measurement",
+  "additionalModules": [
+    "double-slit"
+  ],
+  "topics": [
+    "decoherence",
+    "interference",
+    "measurement",
+    "entanglement"
+  ],
+  "interpretations": [
+    "orthodox",
+    "pilot-wave",
+    "many-worlds"
+  ],
+  "level": "intermediate",
+  "description": "C₇₀ molecules in a Talbot–Lau interferometer lose their fringes as a dilute gas collides with them. See where each collision stores path information, why the visibility falls as exp(−p/p₀), and how Orthodox, Pilot Wave and Many Worlds draw the same clicks differently.",
+  "tags": [
+    "Multiview",
+    "Decoherence",
+    "Talbot–Lau",
+    "Environment",
+    "Born rule"
+  ],
+  "entry": "index.html",
+  "status": "draft"
+}
