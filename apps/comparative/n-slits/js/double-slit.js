@@ -1588,6 +1588,8 @@ function applyUrlHash() {
    }
    // Apply slit config
    if (params.slits && /^[01d]{1,16}$/.test(params.slits)) {
+      // links from versions with up to 16 slits: keep the first MAX_SLITS (now 8)
+      if (params.slits.length > MAX_SLITS) params.slits = params.slits.slice(0, MAX_SLITS);
       numSlits = params.slits.length;
       slitOpen = Array.from({ length: MAX_SLITS }, (_, k) => k >= numSlits || params.slits[k] !== '0');
       slitDetector = Array.from({ length: MAX_SLITS }, (_, k) => k < numSlits && params.slits[k] === 'd');

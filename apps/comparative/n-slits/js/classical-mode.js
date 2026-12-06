@@ -10,9 +10,10 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te485';
+} from './classical-engine.js?cache=te486';
 
-const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
+// Okabe–Ito order, as the slit colours of the electron mode (colour-blind safe)
+const SLIT_COLORS = ['#56b4e9', '#e69f00', '#009e73', '#f0e442', '#cc79a7', '#d55e00', '#8f9bff', '#e0e0a0'];
 
 export function mountClassicalMode({ engine }) {
   const host = document.getElementById('canvas-container');
@@ -38,8 +39,7 @@ export function mountClassicalMode({ engine }) {
   panel.innerHTML = '<label class="cl-only-marbles" title="Colour each marble, and its part of the pile, by the slit it went through."><input type="checkbox" id="cl-by-slit"> Colour by slit</label>'
     + '<label class="cl-only-water" title="Draw the crest lines: straight before the wall, circles from each slit after it. Bright bands are where crests from different slits cross."><input type="checkbox" id="cl-crests"> Show crests</label>'
     + '<label class="cl-only-water cl-row" title="Which curve to draw on the right: the time-averaged intensity |ψ|² (what pairs with counts of marbles or electrons) or the amplitude |ψ| (the largest height the water reaches)."><span>Curve</span> <select id="cl-curve"><option value="int">Intensity |ψ|²</option><option value="amp">Amplitude |ψ|</option></select></label>'
-    + '<label class="cl-only-water cl-row" title="Height of the incoming wave\'s crests above still water. The pattern does not move: the waves add, so doubling the height doubles |ψ| everywhere and multiplies |ψ|² by four."><span>Wave height</span> <input type="range" id="cl-height" min="0.1" max="0.8" step="0.05" value="0.5"> <output id="cl-height-val">0.50 cm</output></label>'
-    + '<span class="cl-only-water cl-hint">Wavelength: the Wavelength λ slider.</span>';
+    + '<label class="cl-only-water cl-row" title="Height of the incoming wave\'s crests above still water. The pattern does not move: the waves add, so doubling the height doubles |ψ| everywhere and multiplies |ψ|² by four."><span>Wave height</span> <input type="range" id="cl-height" min="0.1" max="0.8" step="0.05" value="0.5"> <output id="cl-height-val">0.50 cm</output></label>';
   (document.getElementById('slit-count-bar') || bar).after(panel);
   const bySlit = panel.querySelector('#cl-by-slit');
   const crests = panel.querySelector('#cl-crests');
@@ -445,7 +445,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te485').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te486').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }
@@ -543,7 +543,7 @@ export function mountClassicalMode({ engine }) {
   function updateCaption() {
     if (mode === 'marbles') {
       const n = hits.length;
-      caption.textContent = `Marbles (1 cm) fly in straight lines. Those that do not fit through a slit fall into the trench in front of the wall; the others go on to the screen and drop into the bins there; the bars count the marbles in each bin. Each open slit makes its own pile; with two slits open the bins show the two piles added together. ${n ? n + ' marble' + (n === 1 ? '' : 's') + ' in the bins.' : 'Press Start.'}`;
+      caption.textContent = `Marbles (1 cm) fly in straight lines. Those that do not fit through a slit fall into the trench in front of the wall; the others go on to the screen and drop into the bins there; the bars count the marbles in each bin. Each open slit makes its own pile; ${slitIds.length > 1 ? `with ${slitIds.length} slits open the bins show the ${slitIds.length === 2 ? 'two' : slitIds.length} piles added together. ` : ''}${n ? n + ' marble' + (n === 1 ? '' : 's') + ' in the bins.' : running ? '' : 'Press Start.'}`;
     } else {
       caption.textContent = 'A water wave goes through each slit and spreads out in circles; where it reaches the wall or the screen it spills into a gutter, so nothing comes back. Where crest meets crest the floats bob hard (bright bands on the right); where crest meets trough they stay still (dark bands). Change the wavelength or the slit separation and watch the bands move.';
     }

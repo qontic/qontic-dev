@@ -1,15 +1,15 @@
-import {mountFlowOverlay} from './flow-overlay.js?cache=te485';
-import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te485';
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te485';
-import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te485';
-import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te485';
-import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te485';
-import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te485';
-import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te485';
-import {createNumericalEngine} from './numerical-engine.js?cache=te485';
-import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te485';
-import {paintPhaseLegend} from './phase-legend-classic.js?cache=te485';
-import {classifySlitSide} from './source-packet-model.js?cache=te485';
+import {mountFlowOverlay} from './flow-overlay.js?cache=te486';
+import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te486';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te486';
+import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te486';
+import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te486';
+import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te486';
+import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te486';
+import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te486';
+import {createNumericalEngine} from './numerical-engine.js?cache=te486';
+import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te486';
+import {paintPhaseLegend} from './phase-legend-classic.js?cache=te486';
+import {classifySlitSide} from './source-packet-model.js?cache=te486';
 export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  physicsEquations.mask='\\phi(y,L^+)=T(y)\\phi(y,L^-),\\qquad T(y)=\\frac1C\\sum_{j\\,\\mathrm{open}}a_j e^{-(y-y_j)^2/(4\\sigma_a^2)},\\quad 0\\le a_j\\le1';
  const panel=document.createElement('div');panel.className='packet-settings';
@@ -101,7 +101,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   slitSeparation=+separationRange.value;
   screenHeight=+screenRange.value;
   syncPacketInput(width);syncPacketInput(extent);slitWidthHelp();
-  directedRow.title='Show only particles that get through the wall (on by default; adds no force). Analytical engine: exact samples conditioned on transmission within ±3σₐ of an open slit. Numerical engine: trial particles of the previous packet that got through, started again from the same place (the first packet after a start or change is shown in full).';
+  directedRow.title='Show only particles that get through the wall (off by default; adds no force). Analytical engine: exact samples conditioned on transmission within ±3σₐ of an open slit. Numerical engine: trial particles of the previous packet that got through, started again from the same place (the first packet after a start or change is shown in full).';
   separationRange.title=level==='basic'?'Distance between neighbouring slits (up to '+dynamicSeparationMax+' nm here).':'Maximum '+dynamicSeparationMax+' nm: slit cores stay on the wall and the analytical transmitted probability remains concentrated in the drawn openings.';
   separationNumber.title=separationRange.title;
  }
@@ -606,7 +606,8 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
    if(st(n2)!==st(p))return false;
    if(!replay.applying&&num.steps>0&&numOpt.replay){if(!replay.start)replay.start=replay.packetStart;replay.events.push({t:num.modelTime,state:slitSnapshot(),opt:{blade:numOpt.blade,tau:numOpt.tau,bladeW:numOpt.bladeW}});}
    if(!num.setGeometry(n2.geometry))return false;
-   transition={profile:numProfile&&numProfile.fraction>0.002?numProfile:profile,until:t+(p.screen-p.wall)/p.k};
+   // before the run starts no part of the wave has crossed the wall: no earlier pattern to keep
+   transition=t>0?{profile:numProfile&&numProfile.fraction>0.002?numProfile:profile,until:t+(p.screen-p.wall)/p.k}:null;
    n2.particles=p.particles;p=n2;coeff=sourceCoefficients(p);fingerprint=configFingerprint(p);
    profile=sourceProfile(p,-yOffset,screenHeight/100-yOffset,2049);law=detectorLaw(p,profile,-yOffset,screenHeight/100-yOffset);screenBands=null;if(!isAnimating)draw();return true;
   }
@@ -615,7 +616,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   const previous=p;
   // Keep the previous prediction until the slices that crossed the wall before this
   // click have reached the screen: (screen − wall)/v later.
-  transition={profile,until:t+(previous.screen-previous.wall)/previous.k};
+  transition=t>0?{profile,until:t+(previous.screen-previous.wall)/previous.k}:null;
   p=next;p.particles=previous.particles;coeff=sourceCoefficients(p);fingerprint=configFingerprint(p);
   profile=sourceProfile(p,-yOffset,screenHeight/100-yOffset,2049);law=detectorLaw(p,profile,-yOffset,screenHeight/100-yOffset);
   // Bands are display only: compute them after this click, not inside it.
@@ -840,7 +841,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function drawWave(){ensure();drawSourceWave();}
  async function ensureSurface3D(){
   if(surface3D)return surface3D;
-  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te485').then(({mountPacketSurface3D})=>{
+  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te486').then(({mountPacketSurface3D})=>{
    surface3D=mountPacketSurface3D({host:document.getElementById('canvas-container')});configureSurfaceEditor();surface3D.configureHeight(surfaceHeightMode,mode=>{surfaceHeightMode=mode;localStorage.setItem('qontic-double-slit-surface-height',mode);draw();});surface3D.setVisible(surfaceView);surface3D.setEditing(geometryEditing);draw();return surface3D;
   }).catch(error=>{surface3DLoad=null;surfaceView=false;syncSurfaceView();console.error('Unable to start the 3D renderer',error);});
   return surface3DLoad;
@@ -1348,7 +1349,11 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
     if(recordMode&&level==='basic'){
      // Basic: one bar per pixel, split by record (the slit whose detector fired, or the undetected slits).
      const top=i*binH+Math.min(.5,binH*.1),h=Math.max(1,binH-2*Math.min(.5,binH*.1));let x0=histo,rest=n;
-     for(const g of slitGroups()){const c=slitHits[g]?.[i]||0;if(!c)continue;context.fillStyle=slitColorOf(g);context.fillRect(x0,top,c*hitScale,h);x0+=c*hitScale;rest-=c;}
+     // Hits kept from a Pilot Wave run carry their slit, not their record: count each under the
+     // record of its slit (the colour of that record's first slit, as in the legend).
+     const map=branchOf(p),toRecord={};p.slitIds.forEach((id,slot)=>{toRecord['k'+id]='k'+p.slitIds[map.indexOf(map[slot])];});
+     const byRecord={};for(const g of slitGroups()){const c=slitHits[g]?.[i]||0;if(c){const r=toRecord[g]||g;byRecord[r]=(byRecord[r]||0)+c;}}
+     for(const [g,c] of Object.entries(byRecord)){context.fillStyle=slitColorOf(g);context.fillRect(x0,top,c*hitScale,h);x0+=c*hitScale;rest-=c;}
      if(rest>0){context.fillStyle=colorHit;context.fillRect(x0,top,rest*hitScale,h);}
      return;
     }
@@ -1357,7 +1362,10 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
      // Orthodox views therefore inherit the PW display color of their screen
      // band when the user returns to the By-slit view. Draw one marker for the
      // complete retained count so mixed histories never produce black overlays.
-     const markerColor=slitColorOf(binSlitGroup(i,n));
+     let group=binSlitGroup(i,n);
+     // With detectors (Orthodox, Many Worlds) a bin shows its record: map a slit kept from Pilot Wave to its record.
+     if(recordMode&&group&&group[0]==='k'){const map=branchOf(p),slot=p.slitIds.indexOf(+group.slice(1));if(slot>=0)group='k'+p.slitIds[map.indexOf(map[slot])];}
+     const markerColor=slitColorOf(group);
      // Dark edge so pale slit colours (yellow, pink) stay visible on the white histogram.
      mark(markerColor,x,y,error,i,n,true);
     }else{let markerColor=colorHit;if(pwColors&&particleColorMode.value==='uniform')markerColor=colorHit;else if(pwColors&&particleColorMode.value==='spectrum'){const spectrum=spectrumHitCounts[i]?Math.round(spectrumHitSums[i]/spectrumHitCounts[i]):Math.round((i+.5)/p.bins*(spectrumSteps-1));markerColor=spectrumColor(spectrum);}mark(markerColor,x,y,error,i,n,false);}
@@ -1397,7 +1405,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
    // separate slit images when the beams do not overlap).
    const cs=[...c].sort((a,b)=>a-b),dn=Math.min(...cs.slice(1).map((x,i)=>x-cs[i]))*100,formula=lambda*D/dn;
    let m=niceInfo&&niceInfo.fp===fingerprint&&niceInfo.spacing?niceInfo.spacing:measuredFringeSpacing();if(m&&Math.abs(m/formula-1)>.5)m=null;
-   const meas=(m?`spacing ≈ ${Math.round(m)} nm`:'no fringes: the slit beams barely overlap')+(numericalActive()&&m?' (analytical curve)':'');
+   const meas=(m?`spacing ≈ ${Math.round(m)} nm`:(level==='basic'?'no regular fringe spacing to measure':`no regular fringe spacing to measure (λ(D−L)/d = ${Math.round(formula)} nm)`))+(numericalActive()&&m?' (analytical curve)':'');
    if(c.length===2){const d=Math.abs(c[1]-c[0])*100;text=level==='basic'||!m?meas:`${meas} (λ(D−L)/d = ${Math.round(lambda*D/d)} nm)`;}
    else{const W=(Math.max(...c)-Math.min(...c))*100,far=W*W/lambda,field=D>=10*far?'far field':`near field (far field ≫ ${far>=1000?(far/1000).toFixed(far>=10000?0:1)+' µm':Math.round(far)+' nm'})`;text=level==='basic'?meas:`${meas} · ${field}`;}
   }
@@ -1440,8 +1448,8 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   if(niceInfo&&niceInfo.fp===fingerprint)lines.push('<b>Best settings:</b> '+niceInfo.text);
   else if(niceInfo){niceInfo=null;const el=document.getElementById('nice-fringes-status');if(el&&el.textContent.includes('details below'))el.textContent='';}
   const colours=lines.map(l=>`<p class="cap-legend">${l}</p>`).join('');
-  const hitText=pwMode==='slit'?'dots = hits per pixel (coloured by slit) with ±√n error bars':pwMode==='spectrum'?'dots = hits per pixel (coloured by wall position) with ±√n error bars':swatch(pwMode==='uniform'?colorPart:colorHit,'dots = hits per pixel with ±√n error bars');
-  const legend=level==='basic'?'Screen: '+swatch(colorProb,'curve = where hits are expected')+' · '+swatch(colorHit,'bars = hits so far at each place')+' · '+swatch(colorSensor,'flash on the screen = an electron arriving')+((p?.particles||30)===1?'. Each packet you see stands for one particle; it makes one hit.':'. Each packet you see stands for '+(p?.particles||30)+' particles sent one at a time; each particle makes one hit.'):'Screen: '+(numericalActive()?(numCurveShown?swatch(colorProb,'solid curve = numerical prediction (computed flux)')+' · '+swatch(ANA_COMPARE,'dashed = analytical prediction, for comparison'):swatch(colorProb,'curve = analytical prediction until the first numerical packet reaches the screen')):swatch(colorProb,'curve = predicted distribution'))+(transition&&t<transition.until?' (dashed: the earlier slit setting, for the part of the wave already past the wall)':'')+' · '+hitText+' · strip at the screen = the same counts as a bar chart. One packet = '+(p?.particles??'')+(interpretation!=='bohmian'&&!numericalActive()?((p?.particles===1?' hit':' hits')+(level==='basic'?' (Particles per packet).':' (Particles per packet, Core).')):((p?.particles===1?' particle':' particles')+(level==='basic'?'.':' ('+((document.querySelector('#MaxPart-group label')?.textContent||'Part./packet').replace(/:\s*$/,'').trim())+', Core).')));
+  const hitText=pwMode==='slit'?'dots = hits per pixel (coloured by slit) with ±√n error bars':pwMode==='spectrum'?'dots = hits per pixel (coloured by wall position) with ±√n error bars':swatch(colorHit,'dots = hits per pixel with ±√n error bars');
+  const legend=level==='basic'?'Screen: '+swatch(colorProb,'curve = where hits are expected')+' · '+swatch(colorHit,'bars = hits so far at each place')+' · '+swatch(colorSensor,'flash on the screen = an electron arriving')+(interpretation==='bohmian'&&!directed.checked?((p?.particles||30)===1?'. Each packet you see stands for one particle; if it gets through a slit it makes one hit.':'. Each packet you see stands for '+(p?.particles||30)+' particles sent one at a time; each one that gets through a slit makes one hit.'):(p?.particles||30)===1?'. Each packet you see stands for one particle; it makes one hit.':'. Each packet you see stands for '+(p?.particles||30)+' particles sent one at a time; each particle makes one hit.'):'Screen: '+(numericalActive()?(numCurveShown?swatch(colorProb,'solid curve = numerical prediction (computed flux)')+' · '+swatch(ANA_COMPARE,'dashed = analytical prediction, for comparison'):swatch(colorProb,'curve = analytical prediction until the first numerical packet reaches the screen')):swatch(colorProb,'curve = predicted distribution'))+(transition&&t<transition.until?' (dashed: the earlier slit setting, for the part of the wave already past the wall)':'')+' · '+hitText+' · strip at the screen = the same counts as a bar chart. One packet = '+(p?.particles??'')+(interpretation!=='bohmian'&&!numericalActive()?((p?.particles===1?' hit':' hits')+(level==='basic'?' (Particles per packet).':' (Particles per packet, Core).')):((p?.particles===1?' particle':' particles')+(level==='basic'?'.':' ('+((document.querySelector('#MaxPart-group label')?.textContent||'Part./packet').replace(/:\s*$/,'').trim())+', Core).')));
   const key=engineLine+view+colours+legend;if(key===captionKey)return;captionKey=key;
   host.innerHTML=`<p>${engineLine?`<b>${engineLine}</b>`:''}${view}</p><p class="cap-legend">${legend}</p>${colours}`;
  }

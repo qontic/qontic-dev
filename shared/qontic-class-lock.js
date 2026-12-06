@@ -44,13 +44,16 @@ export function mountClassLock({ title = document.title, stages = [], apply = ()
     + '<form class="qcl-form"><input aria-label="Class code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button type="submit">Start</button></form><div class="qcl-msg" aria-live="polite"></div></div>';
   veil.querySelector('h1').textContent = title;
   const chip = document.createElement('form'); chip.className = 'qcl-chip';
-  chip.innerHTML = '<span></span><input aria-label="Code for the next part" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="code"><button type="submit">Open</button>';
+  chip.innerHTML = '<span aria-live="polite"></span><input aria-label="Code for the next part" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="code"><button type="submit">Open</button>';
 
   const open = () => new Set(stages.slice(0, level).map(s => s.id));
+  // While locked, the page behind the wait screen takes no focus or clicks (keyboard users
+  // could otherwise Tab into it and work it unseen).
+  const setInert = (on) => { for (const el of document.body.children) if (el !== veil && el !== chip) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } };
   function render() {
-    if (level === 0) { if (!veil.isConnected) document.body.append(veil); chip.remove(); }
+    if (level === 0) { if (!veil.isConnected) document.body.append(veil); chip.remove(); setInert(true); }
     else {
-      veil.remove();
+      veil.remove(); setInert(false);
       if (level < stages.length) { chip.querySelector('span').textContent = 'Next: ' + stages[level].label; if (!chip.isConnected) document.body.append(chip); }
       else chip.remove();
     }
@@ -75,7 +78,13 @@ export function mountClassLock({ title = document.title, stages = [], apply = ()
   chip.addEventListener('submit', async e => {
     e.preventDefault(); const input = chip.querySelector('input');
     const ok = await tryCode(input.value); input.value = ok ? '' : input.value;
-    chip.classList.toggle('bad', !ok); if (!ok) input.select();
+    chip.classList.toggle('bad', !ok); input.setAttribute('aria-invalid', String(!ok));
+    if (!ok) {
+      // say so in words, not only with the red border
+      const label = chip.querySelector('span'), was = label.textContent;
+      label.textContent = 'Not the code: try again'; input.select();
+      setTimeout(() => { if (label.textContent === 'Not the code: try again') label.textContent = was; }, 2500);
+    }
   });
   // Keys typed into the code boxes must not reach the app's shortcuts.
   for (const el of [veil, chip]) for (const t of ['keydown', 'keyup', 'keypress']) el.addEventListener(t, e => e.stopPropagation());

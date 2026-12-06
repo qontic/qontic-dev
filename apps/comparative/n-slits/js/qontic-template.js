@@ -1,17 +1,17 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
-import { mountCanvasResize } from './canvas-resize.js?cache=te485';
+import { mountCanvasResize } from './canvas-resize.js?cache=te486';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te485';
-import { mountMWBranching } from './mw-branching.js?cache=te485';
-import { APP_RELEASE } from './release.js?cache=te485';
-import { mountNSlitQuiz } from './quiz.js?cache=te485';
-import { mountClassicalMode } from './classical-mode.js?cache=te485';
+import { mountPacketEngine } from './packet-engine.js?cache=te486';
+import { mountMWBranching } from './mw-branching.js?cache=te486';
+import { APP_RELEASE } from './release.js?cache=te486';
+import { mountNSlitQuiz } from './quiz.js?cache=te486';
+import { mountClassicalMode } from './classical-mode.js?cache=te486';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te485';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te486';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
-import { mountClassLock } from '../../../../shared/qontic-class-lock.js?v=1';
+import { mountClassLock } from '../../../../shared/qontic-class-lock.js?v=2';
 
 // Adapt the existing controls in place so their listeners and physics stay intact.
 $(function () {

@@ -581,3 +581,5 @@ html body.classical-on nav.tabs button[data-page="3"]{display:none!important}
 .qontic-light .te-canvas-resize{background:#edf5f8;color:#075c69;border-color:#9bb5c1}
 .qontic-expanded-dialog .te-canvas-resize{display:none}
 @media (max-width:700px),(pointer:coarse){.te-canvas-resize{display:none}}
+/* 4.13.2: electron-only controls and legends hidden for marbles and water */
+body.classical-on .mw-branch-settings,body.classical-on .packet-directed-inline,body.classical-on .slit-det-key{display:none!important}

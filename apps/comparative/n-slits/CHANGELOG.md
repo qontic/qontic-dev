@@ -3,6 +3,19 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.13.2 — 2026-12-05
+Fixes from a ten-student simulated review of 4.13.1 (project doc 2026-12-05-n-slits-4.13.2-student-review). No change to the model.
+- Bug: with detectors, hits kept from a Pilot Wave run showed in Orthodox and Many Worlds in their slit colours (green, yellow, pink with 5 slits) though the legend names only the record colours. Bars and markers are now counted under the record of their slit.
+- Bug: the Pilot Wave hit legend showed a green swatch while the dots are drawn in the hit colour (blue).
+- Bug: the Fringes readout said "no fringes: the slit beams barely overlap" whenever the measured spacing was more than 50% from λ(D−L)/d, also where the beams overlap fully (near field, or one maximum on the screen). It now says "no regular fringe spacing to measure" and gives λ(D−L)/d above Basic.
+- Bug: closing a slit before the first run drew a dashed "earlier setting" curve and "(front: earlier)" although no wave had crossed the wall.
+- Bug: old share links with more than 8 slits (from the 16-slit versions) loaded a broken state; the first 8 slits are kept.
+- Bug: tooltips said Direct PW is on by default (it is off since 4.x).
+- Pilot Wave, Basic caption: "each particle makes one hit" contradicted "most particles hit the wall"; it now says each one that gets through a slit makes one hit.
+- Marbles and water: the Direct PW and Many Worlds slow-motion checkboxes and the "D = which-slit detector" key are hidden; the stray "Wavelength: the Wavelength λ slider." line is removed; the marbles caption counts the open slits and no longer says "Press Start." during a run; colour by slit uses the Okabe–Ito colours of the electron mode (slits 3 and 4 were green and red).
+- Physics: the water curves are on a fixed scale only for the slits as set (each slit setting is scaled to its own peak, so one slit and two cannot be compared by height); "Nice fringes" → "Best settings".
+- Class lock (shared/qontic-class-lock.js v2): while locked the page behind the wait screen is inert, so keyboard users cannot Tab into it and start a run unseen; a wrong code in the "Next" box now says "Not the code: try again".
+
 ## 4.13.1 — 2026-12-05
 App Standard cleanup (audit item 2). No change to the physics or the display.
 - Tests: all 14 pass again. Three had gone stale as the app changed: model-checks.cjs looked for old labels and code (Part./packet, cyan/orange two-slit colours, Direct PW opening, detector reset); resize-state.cjs lacked the per-slit state and slit-geometry.js; source-packet.mjs asserted the old single-hit histogram scale. Each now checks the current behaviour (the histogram test checks both regimes: markers fitted at low counts, the prediction's expected-count scale once the peak holds 25 counts).
