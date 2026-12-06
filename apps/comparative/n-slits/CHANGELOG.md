@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.13.4 — 2026-12-06
+Pablo: Views paragraphs must not start with a parenthesis. The authors of each view (added in 4.13.3) now close the view's first paragraph as a plain sentence; the Expert arrows paragraph starts "At Expert level, in the analytical engine, …"; the Pilot Wave assumption and nonlocality sentences shortened.
+
 ## 4.13.3 — 2026-12-06
 Pablo: "follow all the recommendations" from the 4.13.1 review, including the five left for him. No change to the model.
 - Views, fairness (Hannah): Basic now states each view's debt, not only Orthodox's (Pilot Wave: starting positions spread like |ψ|², an assumption; nonlocal guidance with entangled particles, not shown; Many Worlds: why branch weight acts as a probability is debated). Who proposed each view (Bohr, Heisenberg; de Broglie, Bohm; Everett). Standard Views in the app's order (Orthodox, Pilot Wave, Many Worlds); the Direct PW details moved out of the Pilot Wave description; one spelling (Pilot Wave, Many Worlds, no hyphen) everywhere on screen.
