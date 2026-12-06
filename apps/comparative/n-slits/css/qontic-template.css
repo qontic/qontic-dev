@@ -583,3 +583,17 @@ html body.classical-on nav.tabs button[data-page="3"]{display:none!important}
 @media (max-width:700px),(pointer:coarse){.te-canvas-resize{display:none}}
 /* 4.13.2: electron-only controls and legends hidden for marbles and water */
 body.classical-on .mw-branch-settings,body.classical-on .packet-directed-inline,body.classical-on .slit-det-key{display:none!important}
+.quiz-kind-note{margin:0 0 10px;font-size:14px;color:var(--muted,#a8bdc9)}
+/* 4.13.3 phones: landscape keeps the whole picture on screen; the class-code box does not cover controls;
+   keyboard-shortcut line hidden on touch screens; larger tap targets and no text under 12 px in the panel */
+@media (orientation:landscape) and (max-height:520px){.analytical-template #canvas-container:not(.te-custom-size){height:calc(100vh - 16px)!important;width:calc((100vh - 16px)*4/3)!important;max-width:100%;aspect-ratio:auto!important}}
+body:has(.qcl-chip){padding-bottom:64px}
+@media (pointer:coarse){
+ #shortcut-hint{display:none!important}
+ .analytical-template .slit-open-button,.analytical-template .slit-det-toggle{min-height:40px;min-width:36px}
+ .analytical-template .qontic-level-switch button,.analytical-template [role="tab"]{min-height:40px}
+ .analytical-template select,.analytical-template input[type="number"]{min-height:36px;font-size:14px}
+ .analytical-template .slit-det-key,.analytical-template .results-body,.analytical-template .info-box td{font-size:12px}
+}
+/* light theme: the view name sits in the dark header; keep it readable */
+.qontic-light .qontic-header-tools > #view-label,.qontic-light header #view-label{color:#e6eef3!important}

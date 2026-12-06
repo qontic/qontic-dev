@@ -299,10 +299,10 @@ export function mountNSlitQuiz({ panel, tab, simulationTab }) {
     {
       question: 'A single electron is sent towards two open slits. What appears on the screen?',
       caption: 'Two open slits; one electron.',
-      plain: 'One hit, at a place that cannot be predicted.',
-      answers: [{ id: 'dot', label: 'One hit, at a place that cannot be predicted' }, { id: 'faint', label: 'A faint copy of the whole fringe pattern' }, { id: 'two', label: 'Two hits, one behind each slit' }, { id: 'centre', label: 'One hit, always in the centre' }],
+      plain: 'One hit, at a place the wave does not fix: it gives only probabilities.',
+      answers: [{ id: 'dot', label: 'One hit, at a place the wave does not fix' }, { id: 'faint', label: 'A faint copy of the whole fringe pattern' }, { id: 'two', label: 'Two hits, one behind each slit' }, { id: 'centre', label: 'One hit, always in the centre' }],
       answer: 'dot',
-      explain: 'Each electron makes one hit (in the app: a flash on the screen and one more count in its bar). Where it lands cannot be predicted: the wave gives the probability, highest in the bright fringes and close to zero in the dark ones. (In the app each wave stands for several electrons sent one at a time — 30 by default, set by Particles per packet; Watch it sends them one by one.) The fringes appear only after many electrons, one hit at a time.',
+      explain: 'Each electron makes one hit (in the app: a flash on the screen and one more count in its bar). Where it lands the wave does not fix: it gives only the probability (in Pilot Wave the starting position, which no one can know or set, decides it), highest in the bright fringes and close to zero in the dark ones. (In the app each wave stands for several electrons sent one at a time — 30 by default, set by Particles per packet; Watch it sends them one by one.) The fringes appear only after many electrons, one hit at a time.',
       prepare: () => setTo({ view: 'copenhagen', slits: ['open', 'open'], hits: 1 }),
       draw: c => drawSetup(c, ['open', 'open'], { hitY: .38 }),
     },
@@ -312,7 +312,7 @@ export function mountNSlitQuiz({ panel, tab, simulationTab }) {
       plain: 'No fringes: just the two single-slit bumps, added together.',
       answers: [{ id: 'smooth', label: 'No fringes: the two single-slit bumps, added' }, { id: 'same', label: 'The same fringes as without the detector' }, { id: 'one', label: 'Fringes only behind slit 2' }, { id: 'none', label: 'Nothing: the detector stops the electrons' }],
       answer: 'smooth',
-      explain: 'Once it is recorded which slit each electron went through, the waves from the two slits no longer add up and cancel, so the fringes disappear. What is left is the two single-slit bumps added together: a broad pattern with no fringes. The Views tab says how each view describes this.',
+      explain: 'Once it is recorded at which slit each electron is found, the waves from the two slits no longer add up and cancel, so the fringes disappear. What is left is the two single-slit bumps added together: a broad pattern with no fringes. The Views tab says how each view describes this.',
       prepare: () => setTo({ view: 'copenhagen', slits: ['detector', 'open'] }),
       draw: c => drawSetup(c, ['detector', 'open']),
     },
@@ -478,13 +478,19 @@ export function mountNSlitQuiz({ panel, tab, simulationTab }) {
     onWatch: q => { const cl = window.qonticClassical; if (cl && cl.mode !== 'quantum') cl.setRunning(true); else if (!isRunning()) $('#startButton').trigger('click'); q?.afterWatch?.(); },
   });
   let kind = 'quantum';
+  // Which questions these are depends on Send: say so, so a class knows why students see different quizzes.
+  const kindNote = document.createElement('p'); kindNote.className = 'quiz-kind-note';
+  const setKindNote = () => { kindNote.textContent = kind === 'classical'
+    ? 'These questions are about marbles and water waves, because Send is set to one of them. Choose Electrons in Send (Simulation tab) for the electron questions.'
+    : 'These questions are about electrons. Choose Marbles or Water wave in Send (Simulation tab) for the questions about those.'; };
+  setKindNote(); panel.prepend(kindNote);
   return {
     quiz,
     // Marbles / water get their own questions; electrons the level-filtered quantum set.
     setKind(next) {
       next = next === 'classical' ? 'classical' : 'quantum';
       if (next === kind) return;
-      kind = next;
+      kind = next; setKindNote();
       questions.splice(0, questions.length, ...(kind === 'classical' ? classicalQuestions : all.filter(q => rank[q.level] <= rank[current || 'basic'])));
       quiz.reset(false);
     },

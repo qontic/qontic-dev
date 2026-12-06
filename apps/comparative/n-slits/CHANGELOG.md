@@ -3,6 +3,18 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.13.3 — 2026-12-06
+Pablo: "follow all the recommendations" from the 4.13.1 review, including the five left for him. No change to the model.
+- Views, fairness (Hannah): Basic now states each view's debt, not only Orthodox's (Pilot Wave: starting positions spread like |ψ|², an assumption; nonlocal guidance with entangled particles, not shown; Many Worlds: why branch weight acts as a probability is debated). Who proposed each view (Bohr, Heisenberg; de Broglie, Bohm; Everett). Standard Views in the app's order (Orthodox, Pilot Wave, Many Worlds); the Direct PW details moved out of the Pilot Wave description; one spelling (Pilot Wave, Many Worlds, no hyphen) everywhere on screen.
+- Many Worlds counter: "Branches"/"Branch records" → "Screen records" (it counts possible screen records, not worlds); "the world splits at each hit" → "show the branching at each hit"; Basic caption "results in one branch".
+- Quiz: Q3 "a place that cannot be predicted" (false in Pilot Wave) → "a place the wave does not fix"; Q4 and Physics "which slit the electron went through" → "at which slit the electron is found".
+- Physics (Tomás): the lengths are illustrative: a 50 nm electron moves at 14.5 km/s; real electron experiments use tens of keV (Tonomura et al., Am. J. Phys. 57, 117 (1989)), 50 nm is an ultracold neutron, neutron double slits used about 2 nm (Zeilinger et al., Rev. Mod. Phys. 60, 1067 (1988)); both checked against Crossref. Symbols: the set of detected slits is S and Englert's distinguishability P (D was used for four things).
+- Class mode (Leila, Raj, Priya): opening Electrons switches the picture to electrons; shared links drop ?class= (a link carries a setup, not the class session); the code box says "Code for the next part" instead of naming the next stage; the Quiz says which questions it shows and why (they follow Send); the page keeps room below the code box so it covers no controls.
+- Basic and Standard: the predicted curve appears with the first hit (it showed the fringes before any run); the legend says so. The histogram says "few hits: bars enlarged" while the low-count scale applies (Kofi).
+- Basic Physics: a plain water-wave paragraph (|ψ|² defined as the intensity); the technical water text moved to Standard. "Each wave packet (one pulse of the wave)" in the caption.
+- Phones (Priya): landscape keeps the picture within the screen height; 3D hints for touch ("Pinch: zoom · Two fingers: pan"); keyboard-shortcut line hidden on touch screens; larger slit, D, level and tab buttons; panel text at least 12 px.
+- Light theme: dark teal focus ring (shared/qontic-app.css; was cyan, 1.6:1 on white); the view name in the dark header readable.
+
 ## 4.13.2 — 2026-12-05
 Fixes from a ten-student simulated review of 4.13.1 (project doc 2026-12-05-n-slits-4.13.2-student-review). No change to the model.
 - Bug: with detectors, hits kept from a Pilot Wave run showed in Orthodox and Many Worlds in their slit colours (green, yellow, pink with 5 slits) though the legend names only the record colours. Bars and markers are now counted under the record of their slit.

@@ -30,7 +30,8 @@ export function mountClassical3D({ host }) {
   scene.add(sun);
   const help = document.createElement('div');
   help.className = 'classical-3d-help';
-  help.textContent = 'Drag: rotate · Wheel/pinch: zoom · Right-drag: pan';
+  // touch screens (OrbitControls): one finger rotates, two fingers pinch to zoom and move to pan
+  help.textContent = matchMedia('(pointer: coarse)').matches ? 'Drag: rotate · Pinch: zoom · Two fingers: pan' : 'Drag: rotate · Wheel: zoom · Right-drag: pan';
   wrap.appendChild(help);
 
   let built = null;          // key of the static scene

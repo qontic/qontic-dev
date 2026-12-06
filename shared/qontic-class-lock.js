@@ -54,7 +54,7 @@ export function mountClassLock({ title = document.title, stages = [], apply = ()
     if (level === 0) { if (!veil.isConnected) document.body.append(veil); chip.remove(); setInert(true); }
     else {
       veil.remove(); setInert(false);
-      if (level < stages.length) { chip.querySelector('span').textContent = 'Next: ' + stages[level].label; if (!chip.isConnected) document.body.append(chip); }
+      if (level < stages.length) { chip.querySelector('span').textContent = 'Code for the next part'; if (!chip.isConnected) document.body.append(chip); }
       else chip.remove();
     }
     try { apply(open()); } catch (e) { console.warn('class lock apply', e); }

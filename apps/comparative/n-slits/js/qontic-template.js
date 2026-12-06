@@ -1,13 +1,13 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
-import { mountCanvasResize } from './canvas-resize.js?cache=te486';
+import { mountCanvasResize } from './canvas-resize.js?cache=te487';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te486';
-import { mountMWBranching } from './mw-branching.js?cache=te486';
-import { APP_RELEASE } from './release.js?cache=te486';
-import { mountNSlitQuiz } from './quiz.js?cache=te486';
-import { mountClassicalMode } from './classical-mode.js?cache=te486';
+import { mountPacketEngine } from './packet-engine.js?cache=te487';
+import { mountMWBranching } from './mw-branching.js?cache=te487';
+import { APP_RELEASE } from './release.js?cache=te487';
+import { mountNSlitQuiz } from './quiz.js?cache=te487';
+import { mountClassicalMode } from './classical-mode.js?cache=te487';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te486';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te487';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -237,8 +237,8 @@ $(function () {
     window.qonticBasicTips = level => { if (nf) nf.title = level === 'basic' ? 'Picks a slit width, separation and screen distance that give clear fringes, and starts a new run.' : nf.dataset.tipFull; };
   }
   // Particle and trajectory colours apply only with the Uniform particle colour (not at Basic, where particles are coloured by slit).
-  for (const id of ['traj-color', 'part-color']) { const el = document.getElementById(id); if (el) { el.title = 'Particle colour (used when the Pilot-Wave Color setting is Uniform)'; } }
-  { const tips = { 'Wave': 'Opacity of the wave picture; the swatch opens the wave palettes.', 'Color scale': 'Opacity of the colour scale shown with the non-Classic palettes.', 'Probability curve': 'Opacity and colour of the predicted distribution on the screen panel.', 'Screen hits': 'Opacity and colour of the counted hits on the screen panel.', 'Sensor band': 'Shading of the detector strip at the screen by hit count.', 'Trajectories': 'Opacity of the Pilot-Wave particle paths.', 'Particles': 'Opacity of the Pilot-Wave particles.', 'Slit wall': 'Opacity and colour of the wall with the slits.', 'Screen': 'Opacity and colour of the screen line.', 'Distance scales': 'Opacity and colour of the scale bars.' };
+  for (const id of ['traj-color', 'part-color']) { const el = document.getElementById(id); if (el) { el.title = 'Particle colour (used when the Pilot Wave Color setting is Uniform)'; } }
+  { const tips = { 'Wave': 'Opacity of the wave picture; the swatch opens the wave palettes.', 'Color scale': 'Opacity of the colour scale shown with the non-Classic palettes.', 'Probability curve': 'Opacity and colour of the predicted distribution on the screen panel.', 'Screen hits': 'Opacity and colour of the counted hits on the screen panel.', 'Sensor band': 'Shading of the detector strip at the screen by hit count.', 'Trajectories': 'Opacity of the Pilot Wave particle paths.', 'Particles': 'Opacity of the Pilot Wave particles.', 'Slit wall': 'Opacity and colour of the wall with the slits.', 'Screen': 'Opacity and colour of the screen line.', 'Distance scales': 'Opacity and colour of the scale bars.' };
     for (const row of layers.children) { const name = Object.keys(tips).find(k => row.textContent.trim().startsWith(k)); if (name && !row.title) row.title = tips[name]; } }
   // Canvas background: slate grey (default) or black. Stored per browser.
   {
@@ -481,7 +481,8 @@ $(function () {
     filename: 'n-slits', labelNode:document.getElementById('view-label'), rangeControl:window.qonticWaveRangeControl, dynamicCanvases:true,
     coordinateControl:coordinates,
     scaleControl:{getVisible:()=>elementOpacity('plot_scales')>0,setVisible:shown=>{if(!shown)lastScaleOpacity=elementOpacity('plot_scales')||1;const slider=document.getElementById('plot_scales-opacity');slider.value=shown?lastScaleOpacity*100:0;slider.dispatchEvent(new Event('input',{bubbles:true}));slider.dispatchEvent(new Event('change',{bubbles:true}));}},
-    getShareUrl: () => { const u = new URL(location.href.split('#')[0]); u.searchParams.delete('level'); u.searchParams.delete('embed'); return u.toString() + buildUrlHash(); },
+    // A shared link carries a setup, not the class session: drop ?class= (it would lock the page again).
+    getShareUrl: () => { const u = new URL(location.href.split('#')[0]); u.searchParams.delete('level'); u.searchParams.delete('embed'); u.searchParams.delete('class'); return u.toString() + buildUrlHash(); },
     getCanvases: () => {
       const canvases=[...container.querySelectorAll('canvas')];
       const visibleBranches=canvases.filter(canvas=>{
@@ -521,9 +522,9 @@ $(function () {
     worldCount.hidden = interpretation !== 'manyworlds';
     const exponent = logNBranches.toFixed(0);
     // 4.3: same number as the Branch records readout (exact powers of N while short).
-    const html = 'Branches: ' + (logNBranches > 0 ? (document.getElementById('infoBranchCount')?.innerHTML || `10<sup>${exponent}</sup>`) : '1');
+    const html = 'Screen records: ' + (logNBranches > 0 ? (document.getElementById('infoBranchCount')?.innerHTML || `10<sup>${exponent}</sup>`) : '1');
     if (worldCount.innerHTML !== html) worldCount.innerHTML = html;
-    worldCount.setAttribute('aria-label', logNBranches > 0 ? `Branches: 10 to the power of ${exponent}` : 'Branches: 1');
+    worldCount.setAttribute('aria-label', logNBranches > 0 ? `Screen records: 10 to the power of ${exponent}` : 'Screen records: 1');
   };
   container.append(worldCount);
   const worldCountObserver = new MutationObserver(syncWorldCount);
@@ -557,6 +558,9 @@ $(function () {
       const electrons = open.has('electrons'), quiz = open.has('quiz');
       const opt = document.querySelector('#classical-source option[value="quantum"]');
       if (opt) { opt.disabled = !electrons; opt.hidden = !electrons; }
+      // When the instructor opens Electrons during the class, switch the picture to electrons (once).
+      if (electrons && window.qonticClassLockElectrons === false && window.qonticClassical?.mode !== 'quantum') window.qonticClassical?.setMode('quantum', { save: false });
+      window.qonticClassLockElectrons = electrons;
       const firstOpen = !electrons && window.qonticClassical?.mode === 'quantum';
       if (firstOpen) window.qonticClassical.setMode('water', { save: false });
       // A saved or linked choice must not bring Electrons back while it is locked.
@@ -591,8 +595,8 @@ $(function () {
   levelTag('.flow-settings', 'expert');
   for (const label of ['Wave range', 'Grid', 'Coordinates and measure', '3D wave surface', 'Edit geometry']) levelTag(`.qontic-media-toolbar button[aria-label="${label}"]`, 'standard');
   // 4.2: Branch records shown at every level in Many Worlds (with more than one particle per packet the split is not drawn; the count is the record).
-  // The Pilot-Wave field button only in the Pilot Wave view.
-  const pwFieldButton = document.querySelector('.qontic-media-toolbar button[aria-label="Pilot-Wave field"]');
+  // The Pilot Wave field button only in the Pilot Wave view.
+  const pwFieldButton = document.querySelector('.qontic-media-toolbar button[aria-label="Pilot Wave field"]');
   const syncPwField = () => { if (pwFieldButton) { pwFieldButton.hidden = interpretation !== 'bohmian'; pwFieldButton.style.setProperty('display', interpretation !== 'bohmian' ? 'none' : '', interpretation !== 'bohmian' ? 'important' : ''); } };
   controls.addEventListener('qontic:interpretation', () => setTimeout(syncPwField, 0));
   new MutationObserver(syncPwField).observe(controls, { attributes: true, attributeFilter: ['interpretation'] });
@@ -686,7 +690,7 @@ $(function () {
     { const h = new URLSearchParams(location.hash.slice(1)), n = Math.round(+h.get('packetCount'));
       if (h.get('level') === 'basic' && n >= 1) try { localStorage.setItem('qontic-te-basic-hits', String(Math.min(1000, n))); } catch (_) {} }
     applyLevel(LEVELS.includes(fromUrl) ? fromUrl : LEVELS.includes(saved) ? saved : 'basic');
-    // The Pilot-Wave colour menu and Direct PW are attached a little later: a second pass for them.
+    // The Pilot Wave colour menu and Direct PW are attached a little later: a second pass for them.
     const again = (tries = 40) => { if (document.getElementById('packet-particle-color') && document.getElementById('packet-directed-slits')) restoreOldLevelSaved(); else if (tries > 0) setTimeout(() => again(tries - 1), 100); };
     setTimeout(again, 0);
     // run=1 in the link: start the run once the page is ready (used by the notebook's set-ups).
