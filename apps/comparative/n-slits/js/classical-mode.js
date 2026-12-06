@@ -10,7 +10,7 @@
 import {
   makeRng, drawMarble, flyMarble, binHits, huygensPoints, waveGrid, screenIntensity,
   waterLambdaPx, MARBLE_CM, cmPerPx,
-} from './classical-engine.js?cache=te484';
+} from './classical-engine.js?cache=te485';
 
 const SLIT_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
 
@@ -445,7 +445,7 @@ export function mountClassicalMode({ engine }) {
   function sync3d() {
     const on = want3d();
     if (on && !view3d) {
-      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te484').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
+      if (!view3dLoading) view3dLoading = import('./classical-3d.js?cache=te485').then((m) => { view3d = m.mountClassical3D({ host }); sync3d(); draw(); })
         .catch((e) => { console.error('3D view unavailable', e); threeOn = false; view3dLoading = null; syncSurfaceBtn(); });
       return;
     }

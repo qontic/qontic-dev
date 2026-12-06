@@ -3,6 +3,13 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.13.1 — 2026-12-05
+App Standard cleanup (audit item 2). No change to the physics or the display.
+- Tests: all 14 pass again. Three had gone stale as the app changed: model-checks.cjs looked for old labels and code (Part./packet, cyan/orange two-slit colours, Direct PW opening, detector reset); resize-state.cjs lacked the per-slit state and slit-geometry.js; source-packet.mjs asserted the old single-hit histogram scale. Each now checks the current behaviour (the histogram test checks both regimes: markers fitted at low counts, the prediction's expected-count scale once the peak holds 25 counts).
+- Physics text on the histogram corrected: it said curve, counts and error bars always share one scale; at low counts the markers are fitted to the panel and the scales meet only once the predicted peak holds about 25 counts.
+- "Reset all settings" renamed "Restore default settings" (App Standard wording); it now also clears the remembered canvas size (qontic-n-slits-canvas-size, added in 4.12.0, was missed).
+- References checked against Crossref: Englert PRL 77, 2154 (1996); Brandt, Dahmen, Gjonaj and Stroh, Phys. Lett. A 249, 265 (1998); Oriols, Martín and Suñé, Phys. Rev. A 54, 2594 (1996).
+
 ## 4.13.0 — 2026-12-05
 - Class lock (Pablo: students should get each part of the app when the class reaches it, not before). A class link, `index.html?class=<any name>`, opens on "Wait for your instructor" with a code box. Three stages, each opened by a code the instructor shows: Water wave (with Marbles), then Electrons (with the Physics and Views tabs), then the Quiz tab. A code opens its stage and every earlier one; a small "Next: …" box at the bottom right takes the next code. The stage reached is kept for the browser tab (sessionStorage), so a reload does not lock again.
 - Codes for now: RIPPLE, DOTS, SCORE (stored as SHA-256 hashes in qontic-template.js). Not a security feature: the page without `?class` is open as before. It keeps a room in step.

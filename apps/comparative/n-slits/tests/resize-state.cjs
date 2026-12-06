@@ -9,7 +9,7 @@ const context = vm.createContext({
   length: {value: 50}, width: {value: 30}, extent: {value: 1.5}, balance: {value: 0}, balanceRow: {}, sourceWidth: {value: 200}, interval: {},
   sourcePos: 200, detectorDistance: 400, wavelength: 10, nDetectorPixels: 64,
   screenHeight: 600, slitSeparation: 150, slit1Open: true, slit2Open: true,
-  numSlits: 2, openSlitIds: () => [0, 1], slitCenterSign: k => 2 * k - 1,
+  numSlits: 2, slitOpen: [true, true], slitDetector: [false, false], openSlitIds: () => [0, 1], slitCenterSign: k => 2 * k - 1,
   whichPathDetector: 'none', detectorSlitIds: () => context.whichPathDetector === 'none' ? [] : [0],
   detectorBranches: (ids, det) => { let n = 0, u = -1; return ids.map(k => det.includes(k) ? n++ : (u < 0 ? (u = n++) : u)); },
   worldCanvasDx: 905, particleType: 'electron',
@@ -17,6 +17,8 @@ const context = vm.createContext({
   document: {getElementById: () => ({value: 100})}, applyPacketLimits() {}, syncPacketInput() {}, syncSlowPacketMode() {},
   resets: 0, hits: [2, 7, 4], nHits: 13, elapsed: 42,
 });
+// the engine builds its slit geometry with slit-geometry.js (an ES module): load it into the same context
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../js/slit-geometry.js'), 'utf8').replace(/^export /gm, ''), context);
 vm.runInContext(config + fingerprint + ensure + `
   let p=config(), fingerprint=configFingerprint(p);
   function resetEngine(){resets++;hits.fill(0);nHits=0;elapsed=0;p=config();fingerprint=configFingerprint(p);}
@@ -40,7 +42,7 @@ context.slitSeparation += 10;
 vm.runInContext('ensure()', context);
 assert.equal(context.resets, 1, 'a physical geometry change must still reset');
 assert.equal(context.nHits, 0);
-context.hits=[3,2,1];context.nHits=6;context.whichPathDetector='slit1';
+context.hits=[3,2,1];context.nHits=6;context.whichPathDetector='slit1';context.slitDetector[0]=true;
 vm.runInContext('ensure()', context);
 assert.equal(context.resets, 2, 'adding a which-slit detector must start a new record');
 assert.equal(context.nHits, 0);

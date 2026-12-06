@@ -34,7 +34,7 @@ for (const stale of ['outgoing point-source waves', 'screen endpoints and backtr
 for (const equation of ['schrodinger', 'exactEnvelope', 'approxEnvelope', 'packet', 'propagation', 'mask', 'probability', 'guidance']) {
   assert(content.includes(`"${equation}"`), `missing displayed equation ${equation}`);
 }
-for (const statement of ['forward, paraxial approximation', 'Direct PW', 'Part./packet', 'Phase colors show cos θ']) {
+for (const statement of ['forward, paraxial approximation', 'Direct PW', 'Particles per packet', 'show cos θ instead']) {
   assert(content.includes(statement), `missing current Views/Physics statement: ${statement}`);
 }
 assert(content.includes('The records are orthogonal'));
@@ -55,7 +55,7 @@ assert(engine.includes('<option value="spectrum">Spectrum</option>'));
 assert(engine.includes('spectrumIndex(a.wallY)'));
 assert(model.includes('wallY:yWall'));
 assert(engine.includes('event.wallY'));
-assert(engine.includes("particleColorMode.value==='uniform')markerColor=colorPart"));
+assert(engine.includes("particleColorMode.value==='uniform')markerColor=colorHit"));
 assert(engine.includes('spectrumHitSums[i]/spectrumHitCounts[i]'));
 assert(engine.includes('packet-core-options'));
 assert(engine.includes('packet-slit-balance'));
@@ -64,8 +64,9 @@ assert(engine.includes('return (sourcePos+detectorDistance)/.7'));
 // Saved settings restore values only; the creation ranges (e.g. lambda <= 50 nm) stay authoritative.
 assert(shell.includes("restoreParameterValue('detector-distance', state.detectorDistance)"));
 assert(!/updateParameter\('wavelength', 1, 500/.test(shell), 'saved settings must not widen the wavelength range');
-// N-slit preview: two slits keep cyan/orange; more slits use the categorical order.
-assert(engine.includes("numSlits===2?(k===0?'#22d3ee':'#ff9f43'):SLIT_PALETTE[k%SLIT_PALETTE.length]"));
+// Slit colours: one categorical (Okabe-Ito) palette for any number of slits.
+assert(engine.includes("const SLIT_PALETTE=['#56b4e9','#e69f00'"));
+assert(engine.includes('const slitColorOf=group=>'));
 assert(engine.includes('pending.push({index,cohort:a.cohort,slitSide:a.slitSide,wallY:a.wallY})'));
 assert(engine.includes("directedRow.innerHTML='Direct PW <input"));
 assert(!engine.includes('coreConditionedProfile'));
@@ -77,14 +78,16 @@ assert(engine.includes("balance.value='0'"));
 assert(shell.includes("$('#animationStep-group').hide()"));
 assert(engine.includes('clearHitsForPreview()'));
 assert(engine.includes('sampleTransmittedSource(p,Math.random,null,3)'));
-assert(engine.includes("const displayExtentSigma=()=>interpretation==='bohmian'&&directed.checked?3:"));
+// Direct PW draws the same opening as the other views (Physics: the slits do not change size with the view).
+assert(engine.includes('const displayExtentSigma=()=>p?.slitExtentSigma??Number(extent.value);'));
 assert(engine.includes('const half=displayExtentSigma()*(slitPreviewWidth??p.sy*100)*toCanvasY'));
 assert(engine.includes('maximumCoreSafeSeparation'));
 assert(content.includes('finite slit core extending ±nσₐ'));
 assert(model.includes('sourceComponents'));
 assert(model.includes('if(p.whichPath)'));
 assert(engine.includes('next.whichPath=detectorSlits.length>0&&next.centers.length>=2'));
-assert(engine.includes('setWhichPath(){resetEngine();draw();}'));
+// A detector change restarts the analytical run; the numerical engine switches its mask instead.
+assert(engine.includes('setWhichPath(){if(numericalActive()&&switchMask())return;resetEngine();draw();}'));
 // 2.125: Pilot-Wave particles stay on the apparatus zero plane; the wave is see-through in Pilot-Wave.
 assert(surface.includes('particleZ=(u,v,lift)=>fixedZ+(state.pilotWave?pwStyle.height/100*SURFACE_HEIGHT:0)+lift'));
 assert(surface.includes('seeThrough=!!state.pilotWave'));

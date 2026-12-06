@@ -1706,7 +1706,7 @@ $(document).ready(function() {
       // Add Reset Defaults button
       var resetDefaultsBtn = $('<button>', { 
          id: 'resetDefaultsButton', 
-         text: 'Reset all settings',
+         text: 'Restore default settings',
          title: 'Back to what a first-time visitor sees: every setting (slits, wavelength, geometry, particles per packet, engine and numerical options), the view (Orthodox), the level (Basic), display and theme. Removes the settings in the address (share link).'
       });
       resetDefaultsBtn.css({ marginTop: '10px', width: '100%' });
@@ -1724,7 +1724,7 @@ $(document).ready(function() {
             for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
             // 4.5.3: every N-Slits key (qontic-te-*: level, packet and flow settings, arrows,
             // Many Worlds slow motion, numerical options...), so the page is what a first-time user sees.
-            keys.filter(k => own.includes(k) || /^qontic-(double-slit|pw|te)-/.test(k))
+            keys.filter(k => own.includes(k) || /^qontic-(double-slit|pw|te|n-slits)-/.test(k))
                 .forEach(k => localStorage.removeItem(k));
          } catch (_) {}
          // Reload without the share-link hash (it would set its parameters again).
