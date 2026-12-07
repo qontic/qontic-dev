@@ -1,5 +1,21 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.24 — 2026-12-07
+
+Fixes from a five-student review of 0.23 (project doc 2026-12-07-mach-zehnder-0.24-student-review). Detector statistics unchanged.
+- Bug (introduced in 0.23): the References list sat in the Prediction log tab, so the reference numbers on the Physics tab led nowhere. It is now at the end of the Physics tab; Englert 1996 has its DOI.
+- Bug: the bomb verdict quoted the generic option ("only D1 clicks") instead of the one chosen ("No atom is ever absorbed; all reach D1").
+- Bug: switching the flag between microscopic and macroscopic while a batch was in flight added that batch to the new flag's counts. Every setup change now ends the atom in flight.
+- Bug (partial flag): Many Worlds followed the "flag raised, D1" copy almost every time. It now follows the raised copies with their weights given the detector: P(raised | D1) = (1 − c)/2, P(raised | D2) = (1 + c)/2, so P(raised, D1) = P(raised, D2) = (1 − c²)/4 (new test). The pilot-wave row now holds the upper-arm atoms whose flag ended highest (it held those nearest "down"); its frequency is unchanged, and because in pilot wave the flag is a position, its detector correlation follows the model, not the branch labels.
+- Pilot Wave, BS2 out: the detector labels said "upper beam heads here" at the detector that atoms from the lower arm reach; they now say which arm's atoms arrive there.
+- All four side by side: the counts are given in the caption (the panel would cover a quarter).
+- Visibility hint gives its statistical uncertainty (± with N atoms).
+- Plain words in the shared explanation: the cancelling on the way to D2 is what keeps D2 dark; a path record stops it. Bomb: "interaction-free measurement" named.
+- Fairness: each account states its open question (Orthodox: the measurement problem; Pilot Wave: quantum-equilibrium assumption, nonlocality, the empty wave; Many Worlds: why weights act as probabilities); two loaded Pilot Wave phrases reworded; the microscopic flag's size given one way ("about a dozen nucleons").
+- Phones: the send buttons sit at the top of the picture, with the counts under them and the detectors in view; answer rows and confidence buttons 40 px.
+- Accessibility: focus moves to "Send one atom" after Lock; counts have names (D1 count …); live text rewritten only when it changes; Simulation/Physics/Log tabs report which is open; confidence buttons named ("3: Somewhat sure"); collapse button reports its state; light-theme Restore button, Display labels and section titles readable.
+- physics.js loaded once (waves.js asked for the old version).
+
 ## 0.23 — 2026-12-07
 
 App Standard audit (item 5). No change to the physics or the display.

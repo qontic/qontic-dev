@@ -1,7 +1,7 @@
 // Partial which-way flag: statistics, limits and branch weights. Run: node tests/partial-flag.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { outcome, probabilities, branches, flagOverlap, correctOption, G } from '../js/physics.js';
+import { raisedGivenResult, outcome, probabilities, branches, flagOverlap, correctOption, G } from '../js/physics.js';
 let seed = 77;
 const rng = () => { seed = (1664525 * seed + 1013904223) >>> 0; return (seed + .5) / 4294967296; };
 const run = (setup, n = 200000) => { let d1 = 0; for (let i = 0; i < n; i++) if (outcome(setup, rng(), rng()).result === 'd1') d1++; return d1 / n; };
@@ -36,4 +36,11 @@ test('Branch weights add up and reproduce the detector probabilities', () => {
 test('Flag-row display rule: "clearly raised" row as often as that branch weighs', () => {
   for (const D of [.3, .6, .9]) { const setup = { bs2: true, object: 'marker', markerSize: 'micro', flagD: D }, c = flagOverlap(setup), n = 200000; let k = 0;
     for (let i = 0; i < n; i++) k += outcome(setup, rng(), rng()).flagRow; const want = (1 - c * c) / 2; assert.ok(Math.abs(k / n - want) < 5 * Math.sqrt(want * (1 - want) / n) + 1e-4, `${k / n} vs ${want}`); }
+});
+
+test('Many Worlds follows raised copies with their weights: P(raised, D1) = P(raised, D2) = (1 − c²)/4', () => {
+  for (const D of [.3, .6, .9]) { const setup = { bs2: true, object: 'marker', markerSize: 'micro', flagD: D }, c = flagOverlap(setup), n = 200000; let r1 = 0, r2 = 0;
+    for (let i = 0; i < n; i++) { const o = outcome(setup, rng(), rng()); if (rng() < raisedGivenResult(setup, o.result)) { if (o.result === 'd1') r1++; else r2++; } }
+    const want = (1 - c * c) / 4, tol = 5 * Math.sqrt(want / n) + 1e-4;
+    assert.ok(Math.abs(r1 / n - want) < tol && Math.abs(r2 / n - want) < tol, `${r1 / n}, ${r2 / n} vs ${want}`); }
 });

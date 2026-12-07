@@ -3,10 +3,10 @@ import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=resources-20260916';
 import { mountQonticControls } from './qontic-controls.js?v=0.3';
-import { APP_RELEASE } from './release.js?v=0.23';
-import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag } from './physics.js?v=0.23';
-import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.23';
-import { waveBranches, computeField, paintField } from './waves.js?v=0.23';
+import { APP_RELEASE } from './release.js?v=0.24';
+import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag, raisedGivenResult } from './physics.js?v=0.24';
+import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.24';
+import { waveBranches, computeField, paintField } from './waves.js?v=0.24';
 
 // Study arm (IUSE design). ?arm=orthodox gives the comparison arm: the same app,
 // setups, tasks and timing, but only the orthodox account with decoherence.
@@ -65,7 +65,7 @@ const tabs = document.querySelector('.tabs');
 tabs.addEventListener('click', event => {
   const button = event.target.closest('[data-view]');
   if (!button) return;
-  tabs.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
+  tabs.querySelectorAll('button').forEach(item => { item.classList.toggle('active', item === button); item.setAttribute('aria-pressed', String(item === button)); });
   document.querySelectorAll('[data-panel]').forEach(panel => panel.classList.toggle('hidden', panel.dataset.panel !== button.dataset.view));
   if (button.dataset.view === 'log') renderLog();
 });
@@ -130,10 +130,11 @@ document.querySelectorAll('[data-setup]').forEach(group => group.addEventListene
   if (!button) return;
   group.querySelectorAll('button').forEach(b => { const on = b === button; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   const name = group.dataset.setup, value = button.dataset.value;
-  if (name === 'compare') { state.compare = value === 'all'; document.querySelector('[data-results-panel]').hidden = state.compare; logEvent('display'); return; }
+  if (name === 'compare') { state.compare = value === 'all'; logEvent('display'); syncPanel(); return; }
   state.setup[name] = name === 'bs2' ? value === 'in' : value;
   logEvent('setup');
-  if (name !== 'markerSize') { state.atom = null; state.running = false; ui.setRunning(false); }
+  // Every setup change ends the atom in flight (a batch sent with the old flag must not count for the new one).
+  state.atom = null; state.running = false; ui.setRunning(false);
   syncPanel();
 }));
 
@@ -183,7 +184,7 @@ const confNames = ['Guessing', 'Unsure', 'Somewhat sure', 'Sure', 'Certain'];
 for (let i = 1; i <= 5; i++) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'mz-conf'; b.textContent = String(i); b.dataset.value = String(i);
-  b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.title = confNames[i - 1]; b.id = `mz-conf-${i}`;
+  b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.title = confNames[i - 1]; b.setAttribute('aria-label', `${i}: ${confNames[i - 1]}`); b.id = `mz-conf-${i}`;
   confBox.append(b);
 }
 let draft = { option: null, confidence: null };
@@ -207,6 +208,8 @@ document.getElementById('mz-predict').addEventListener('submit', event => {
   writeLog(entries);
   state.predictions[key()] = { id, option: draft.option, confidence: draft.confidence, reason: reasonInput.value.trim(), view: state.view, at: new Date().toISOString(), logged: false };
   syncPanel();
+  // Lock becomes disabled: keep keyboard focus in the panel, on the next step.
+  document.getElementById('mz-one').focus({ preventScroll: true });
 });
 
 const isCalibration = () => state.setup.bs2 && state.setup.object === 'none' && !detuned();
@@ -257,7 +260,7 @@ function syncPanel() {
     : needsCalibration() ? 'First, send a few atoms with the second beam splitter in place and nothing in the arms. Then come back to this setup.'
     : !locked ? 'Choose an answer and a confidence, then lock your prediction to run this setup.'
     : t.total < 100 ? `Send at least 100 atoms to compare with your prediction (${t.total} so far).` : ONE_ACCOUNT ? 'Change the setup to explore further.' : 'Change the setup or the interpretation to explore further.';
-  if (partial() && state.setup.bs2 && t.total >= 100) hint.textContent += ` Measured visibility (N₁ − N₂)/(N₁ + N₂) = ${((t.d1 - t.d2) / t.total).toFixed(2)}; predicted ${flagOverlap(state.setup).toFixed(2)}.`;
+  if (partial() && state.setup.bs2 && t.total >= 100) { const vm = (t.d1 - t.d2) / t.total, se = Math.sqrt(Math.max(0, 1 - vm * vm) / t.total); hint.textContent += ` Measured visibility (N₁ − N₂)/(N₁ + N₂) = ${vm.toFixed(2)} ± ${se.toFixed(2)} (statistical, with ${t.total} atoms); predicted ${flagOverlap(state.setup).toFixed(2)}.`; }
   ['d1', 'd2', 'bomb', 'total'].forEach(name => ui.setResult(name, String(t[name])));
   document.querySelectorAll('[data-bomb-row]').forEach(n => { n.hidden = state.setup.object !== 'bomb'; });
   const deg = Math.round(state.setup.delta * 180 / Math.PI);
@@ -281,16 +284,17 @@ function syncPanel() {
   // does not give the answer away. The first run and free exploration show it at once.
   const needsVerdict = state.display.predict && !isCalibration() && !detuned();
   fb.hidden = t.total === 0 || (needsVerdict && t.total < 100);
-  document.getElementById('mz-common').textContent = agree(COMMON[textKey()]);
-  document.getElementById('mz-explain-label').textContent = ONE_ACCOUNT ? 'What happens:' : `${VIEW_LABEL[state.view]}:`;
+  const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+  setText(document.getElementById('mz-common'), agree(COMMON[textKey()]));
+  setText(document.getElementById('mz-explain-label'), ONE_ACCOUNT ? 'What happens:' : `${VIEW_LABEL[state.view]}:`);
   let text = (TEXTBOOK ? TEXTBOOK_EXPLAIN : EXPLAIN[state.view])[textKey()];
   const agreeLine = document.getElementById('mz-agree');
-  if (agreeLine) { agreeLine.hidden = !AGREE_ON || isCalibration(); agreeLine.textContent = agree(AGREE[textKey()]); }
+  if (agreeLine) { agreeLine.hidden = !AGREE_ON || isCalibration(); setText(agreeLine, agree(AGREE[textKey()])); }
   const selfBox = document.getElementById('mz-self');
   if (selfBox) selfBox.hidden = !EXPLAIN_ON || isCalibration();
   if (state.view === 'spontaneous-collapse' && state.setup.object === 'marker' && state.setup.markerSize === 'macro' && state.setup.bs2)
     text = 'A macroscopic flag moves many particles, so the state collapses at the flag: the atom is then in one arm only, a single part reaches the second beam splitter, and D1 and D2 are equally likely.';
-  document.getElementById('mz-explain').textContent = text;
+  setText(document.getElementById('mz-explain'), text);
 }
 
 function evaluate() {
@@ -301,9 +305,10 @@ function evaluate() {
   if (correct === 'more-d1' && t.d2 === 0 && p.option === 'd1') correct = 'd1';
   const ok = p.option === correct;
   // Lower-case the first word only when it is an ordinary word (not D1, D2).
-  const label = id => { const t = OPTIONS.find(([o]) => o === id)[1]; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
+  const label = id => { const t = id === 'd1' && state.setup.object === 'bomb' ? 'No atom is ever absorbed; all reach D1' : OPTIONS.find(([o]) => o === id)[1]; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
   verdict.className = `mz-verdict ${ok ? 'is-right' : 'is-wrong'}`;
-  verdict.textContent = ok ? `Your prediction matches: ${label(correct)}.` : `Not this time. You predicted “${label(p.option)}”; the detectors show ${label(correct)}.`;
+  const vtext = ok ? `Your prediction matches: ${label(correct)}.` : `Not this time. You predicted “${label(p.option)}”; the detectors show ${label(correct)}.`;
+  if (verdict.textContent !== vtext) verdict.textContent = vtext;
   if (!p.logged) {
     p.logged = true;
     const entries = readLog();
@@ -376,6 +381,12 @@ function launch(uGiven = null, preCounted = false) {
   const u = uGiven ?? (state.display.fixedStart ? state.fixedU : Math.random());
   const wFlag = state.display.fixedStart ? .5 : Math.random(); // the flag's starting position (partial flag only)
   const o = outcome(state.setup, u, wFlag);
+  // Many Worlds follows one copy. With a partial flag, pick 'flag raised' with its branch probability given the
+  // detector that clicked: P(raised | D1) = (1 − c)/2, P(raised | D2) = (1 + c)/2, so the raised copies split D1/D2
+  // equally, as their weights do. (The pilot-wave row is the flag's actual position and is drawn separately.)
+  if (partialFlag(state.setup) && state.setup.object === 'marker' && state.setup.bs2) {
+    o.mwRaised = Math.random() < raisedGivenResult(state.setup, o.result) ? 1 : 0;
+  } else o.mwRaised = o.flagRow;
   const pw = pilotWavePath(state.setup, u, wFlag);
   let pathLen = 0;
   for (let i = 1; i < pw.pts.length; i++) pathLen += Math.hypot(pw.pts[i].x - pw.pts[i - 1].x, pw.pts[i].y - pw.pts[i - 1].y);
@@ -447,7 +458,7 @@ function drawApparatus(c, s, result) {
     if (minor && state.setup.bs2 && state.setup.object === 'none' && showTuning() && Math.abs(state.setup.delta) < 1e-3)
       label(name === 'D1' ? 'bright port' : 'dark port', { x: d.x, y: d.y + 32 }, c.muted, 'center', 12);
     if (minor && !state.setup.bs2)
-      label(name === 'D1' ? 'lower beam heads here' : 'upper beam heads here', { x: d.x, y: d.y + 32 }, c.muted, 'center', 12);
+      label(state.view === 'pilot-wave' ? (name === 'D1' ? 'atoms from the upper arm arrive here' : 'atoms from the lower arm arrive here') : (name === 'D1' ? 'lower beam heads here' : 'upper beam heads here'), { x: d.x, y: d.y + 32 }, c.muted, 'center', 12);
   });
   if (state.display.labels && view.k > .45 && state.setup.bs2 && showTuning()) {
     const deg = Math.round(state.setup.delta * 180 / Math.PI);
@@ -755,7 +766,7 @@ function mwInfo(s) {
   let actual = null;
   if (atom) {
     const o = atom.o, obj = state.setup.object;
-    const first = obj === 'marker' ? (o.flagRow === 1 ? 'a' : 'b') : obj === 'bomb' ? (o.result === 'bomb' ? 'x' : 'b') : 'w';
+    const first = obj === 'marker' ? (o.mwRaised === 1 ? 'a' : 'b') : obj === 'bomb' ? (o.result === 'bomb' ? 'x' : 'b') : 'w';
     actual = s >= G.total - 1 ? (first === 'x' ? 'x' : first + o.result) : first;
     if (!list.some(wd => wd.id === actual)) actual = list.find(wd => wd.outcome === o.result)?.id ?? actual;
   }
@@ -858,7 +869,7 @@ function frame(now) {
     }
     caption.textContent = captionText(s, result);
   } else {
-    resultsPanel.hidden = true;
+    resultsPanel.hidden = true; // the panel would cover a quarter: the counts go in the caption below
     const views = ['orthodox', 'pilot-wave', 'many-worlds', 'spontaneous-collapse'];
     const qw = width / 2, qh = (height - 34) / 2;
     views.forEach((name, i) => {
@@ -877,7 +888,7 @@ function frame(now) {
       wrapText(answerFor(name, s, result), x0 + 10, y0 + qh - 6, qw - 20, 15);
       ctx.strokeStyle = c.beam; ctx.lineWidth = 1; ctx.strokeRect(x0 + .5, y0 + .5, qw - 1, qh - 1);
     });
-    caption.textContent = questionFor() + ' Detector counts are identical in all four.';
+    { const t = tally(); caption.textContent = questionFor() + ` Detector counts, identical in all four: D1 ${t.d1}, D2 ${t.d2}${state.setup.object === 'bomb' ? `, bomb ${t.bomb}` : ''} (${t.total} atoms).`; }
   }
   requestAnimationFrame(frame);
 }
@@ -889,6 +900,14 @@ mountQonticMedia({
   beginRecording: () => { const previous = state.running; if (canRun()) resume(); return previous; },
   endRecording: previous => { if (!previous) pause(); },
 });
+// Phones: the send buttons move to just under the picture, so the detectors and the button are on screen together.
+(() => {
+  const run = document.querySelector('.mz-run'), home = run.parentNode, next = run.nextSibling
+  const mq = matchMedia('(max-width: 760px)');
+  const stage = document.querySelector('.visualization');
+  const place = () => { if (mq.matches) stage.prepend(run); else home.insertBefore(run, next); run.classList.toggle('mz-run--stage', mq.matches); };
+  mq.addEventListener('change', place); place();
+})();
 // Restore default settings (App Standard): reloads the plain address; the prediction log is kept.
 mountQonticDefaults({ host: document.querySelector('.controls') });
 mountQonticShortcuts({
