@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.4 — 2026-12-07
+
+- **A cleaner stage.** The gas is a faint, still haze whose density follows the pressure; only the gas particle that strikes the followed molecule moves and is drawn bright, with the record it carries away. Before, about a thousand moving dots covered the stage and the molecule was hard to find.
+- **Pilot Wave: possible positions off by default.** The cloud of possible positions (white dots in the wave) is now an option at Expert level, off at first; the stage shows the molecule, its path and the dashed path it would have taken without its kicks.
+
 ## 2.0.3 — 2026-12-07
 
 Fixes from Pablo's look at the app and a five-student review; nothing new on the first screen.

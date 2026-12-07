@@ -1,11 +1,11 @@
-import {drawGasCloud} from './guidance-cloud.js?v=2.0.3';
+import {drawGasCloud} from './guidance-cloud.js?v=2.0.4';
 // Stage of the gas-decoherence app: the Talbot–Lau interferometer on linear axes (z compressed by a stated factor).
 // What is computed: the carpet (the sum of the |ψ(x, s)|² of the molecules that have landed, so it forms as they land),
 // the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot Wave
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
 // behind the Labels toggle): the gas particles between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
-import { COLORS, sequentialLUT, THEME } from './palette.js?v=2.0.3';
+import { COLORS, sequentialLUT, THEME } from './palette.js?v=2.0.4';
 
 const LUT = sequentialLUT();
 const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs = 0.2 of the flight
@@ -114,10 +114,10 @@ export class GasField {
   }
   /** Positions are fractions of the flight region; dt in seconds; W, H the region in px. */
   step(dt, W, H) { for (let i = 0; i < this.n; i++) { this.x[i] = (this.x[i] + this.vx[i] * dt / W + 1) % 1; this.y[i] = (this.y[i] + this.vy[i] * dt / H + 1) % 1; } }
-  draw(c, g) {   // round dots of radius 1.6 px at low alpha, so their motion shows; one path for all of them
+  draw(c, g) {   // a faint, still haze of small dots whose density follows the pressure; the striking particle is drawn bright on its own
     const W = g.g3X - g.g1X, H = g.bottom - g.top;
-    c.fillStyle = 'rgba(240,162,74,0.55)'; c.beginPath();
-    for (let i = 0; i < this.n; i++) { const x = g.g1X + this.x[i] * W, y = g.top + this.y[i] * H; c.moveTo(x + 1.6, y); c.arc(x, y, 1.6, 0, 2 * Math.PI); }
+    c.fillStyle = 'rgba(240,162,74,0.22)'; c.beginPath();
+    for (let i = 0; i < this.n; i++) { const x = g.g1X + this.x[i] * W, y = g.top + this.y[i] * H; c.moveTo(x + 1.1, y); c.arc(x, y, 1.1, 0, 2 * Math.PI); }
     c.fill();
   }
 }

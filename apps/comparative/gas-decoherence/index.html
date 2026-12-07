@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.0.3">
+<link rel="stylesheet" href="css/inter.css?v=2.0.4">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.0.3">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.0.3","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.0.3","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.0.3"}}</script>
-<script type="module" src="js/main.js?v=2.0.3"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.0.4">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.0.4","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.0.4","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.0.4"}}</script>
+<script type="module" src="js/main.js?v=2.0.4"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -65,7 +65,7 @@
       <div data-level-min="standard" class="ctl-row"><label for="scale">Scale</label><select id="scale"><option value="teaching" selected>Teaching (crests to scale)</option><option value="lab">Lab (real units)</option></select><button type="button" class="help" data-help="scale" aria-label="What this is: Scale"></button></div>
       <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="crests" checked> Crests of the wave</label><button type="button" class="help" data-help="crests" aria-label="What this does"></button></div>
       <div data-level-min="expert" class="ctl-row"><label for="colorMode">Wave colour</label><select id="colorMode" title="How the wave is coloured"><option value="crests" selected>Brightness and crests</option><option value="phase">Phase as hue</option><option value="interference">Interference</option></select><button type="button" class="help" data-help="colorMode" aria-label="What this is: Wave colour"></button></div>
-      <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="cloudToggle" checked> Pilot Wave: possible positions</label><button type="button" class="help" data-help="cloud" aria-label="What this does"></button></div>
+      <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="cloudToggle"> Pilot Wave: possible positions</label><button type="button" class="help" data-help="cloud" aria-label="What this does"></button></div>
       <div data-level-min="standard" class="ctl-row"><label for="detView">Detector</label><select id="detView"><option value="all">All molecules</option><option value="k0">No collision</option><option value="k1">At least one collision</option><option value="sorted">Sorted by gas record</option></select><button type="button" class="help" data-help="detView" aria-label="What this is: Detector"></button></div>
       <div data-level-min="standard" class="ctl-row"><label for="bins">Bins</label><select id="bins"><option>25</option><option>50</option><option selected>100</option><option>200</option></select><button type="button" class="help" data-help="bins" aria-label="What this is: Bins"></button></div>
       <div data-level-min="expert" class="ctl-row" data-only="pilot"><label for="flowCount">Guidance ensemble</label><select id="flowCount" title="Possible positions of the wave in view"><option value="1">1</option><option value="10">10</option><option value="100" selected>100</option><option value="500">500</option><option value="1000">1,000</option><option value="10000">10,000</option><option value="100000">100,000</option></select><button type="button" class="help" data-help="flowCount" aria-label="What this is: Guidance ensemble"></button></div>
