@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.0.4">
+<link rel="stylesheet" href="css/inter.css?v=2.1.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.0.4">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.0.4","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.0.4","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.0.4"}}</script>
-<script type="module" src="js/main.js?v=2.0.4"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.1.0">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.1.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.1.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.1.0"}}</script>
+<script type="module" src="js/main.js?v=2.1.0"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -25,7 +25,7 @@
 
     <div class="qapp-tab" data-tab="core">
             <div class="ctl-row slider"><label for="pressure">Pressure<span class="help" data-help="pressure" role="button" tabindex="0" aria-label="What the pressure does"></span></label><input id="pressure" type="range" min="0" max="3" step="0.05" value="0.5"><output id="pressureOut"></output></div>
-      <div class="ctl-row"><label for="gas">Gas<span class="help" data-help="gas" role="button" tabindex="0" aria-label="What the gas choice does"></span></label><select id="gas"></select></div>
+      <div class="ctl-row" data-level-min="standard"><label for="gas">Gas<span class="help" data-help="gas" role="button" tabindex="0" aria-label="What the gas choice does"></span></label><select id="gas"></select></div>
       <div class="run-row send-row" id="sizes"><select id="sendCount" aria-label="How many molecules to send" data-level-min="standard"><option value="1">1</option><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select><button type="button" class="qontic-app-toggle" id="send">Send 1,000 molecules</button></div>
       <div class="run-row"><button type="button" class="qontic-app-toggle" id="sortBtn" aria-pressed="false" title="Sort the clicks by the fringe shift that each molecule's gas records wrote">Sort clicks by gas record</button></div>
       <p class="ctl-status" id="runStatus" aria-live="polite"></p>
@@ -77,11 +77,12 @@
       <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="gasToggle" checked> Gas particles (positions illustrative)</label><button type="button" class="help" data-help="gasAtoms" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="expert"><label class="check"><input type="checkbox" id="moleculePanel"> Under the hood: entanglement, ρ(x, x′), γ</label><button type="button" class="help" data-help="hood" aria-label="What this does"></button></div>
     </div>
+    <div class="vp-card" data-level-max="basic"><canvas id="vpPlot" role="img" aria-label="Fringes left against gas pressure: the model, the 2003 measurement and your runs"></canvas><p class="vp-cap"><span class="vp-key vp-model"></span>model <span class="vp-key vp-data"></span>2003 measured <span class="vp-key vp-run"></span>your runs</p></div>
       </aside>
   <div class="splitter splitter-v" id="splitLeft" role="separator" aria-orientation="vertical" aria-label="Resize controls" tabindex="0" title="Drag to resize. Double-click resets."></div>
 
   <div class="qapp-stage" id="stage">
-    <div class="stage-cell" id="stageCell"><div class="stage-box" id="stageBox">
+    <div class="stage-cell" id="stageCell"><p class="stage-question" data-level-max="basic"><b>Gas molecules bump the C₇₀ on its way. Do the fringes survive?</b> Set the pressure, send molecules, then sort the clicks by gas record.</p><div class="stage-box" id="stageBox">
             <canvas id="overlay" role="img" aria-label="Talbot–Lau interferometer with gas"></canvas><canvas id="positionHistogram" role="img" aria-label="Positions of the focused ensemble by spatial bin" hidden></canvas></div><div class="stage-strip" id="stageStrip"><div class="stage-status rc-status" id="stageStatus" aria-live="polite"><p><b id="realName"></b> <span id="realText"></span></p><p><button type="button" class="info-btn" id="eventInfo" aria-label="Explain this on the Physics page" title="Explain this on the Physics page">i</button> <span id="eventText"></span></p></div><p class="rc-cap3d" id="caption3d" hidden></p><p class="note-3d" id="note3d" role="status" hidden></p><div class="gas-row" data-level-min="standard"><p class="readout" id="gasLine" aria-live="polite"></p><button type="button" class="help" data-help="softened" aria-label="Why the kicks are softened"></button></div></div></div>
     <div class="splitter splitter-v" id="splitRight" role="separator" aria-orientation="vertical" aria-label="Resize detector" tabindex="0" title="Drag to resize. Double-click resets."></div>
     <div class="detector-cell" id="detectorCell"><div class="det-head" id="detHead"></div><div class="det-spacer"></div><canvas id="detector" role="img" aria-label="Detector screen and histogram"></canvas><p class="model-row sort-note" id="sortNote" hidden>Groups by gas-record shift; V of each group’s clicks (from 100).</p><p class="model-row" id="modelRow" data-level-min="standard">No gas: model 57 %, measured 39 % (2003): G3's mask<button type="button" class="help" data-help="modelrow" aria-label="Model against measurement"></button></p><details class="rc-legend" data-level-min="standard"><summary>What the colours mean</summary><canvas id="legend" role="img" aria-label="What the colours mean: teal the molecule's wave with its crests; the particle and the clicks white (black in the light theme); amber the gas particles and their records; blue and pink the two paths of one fringe; grey a mixture; faint the last molecules' waves; the strip under the stage the collisions and γ"></canvas></details></div>
@@ -161,7 +162,24 @@
 </section>
 
 <section class="qapp-page" id="pagePhysics" hidden><article class="theory" id="physicsContent">
-<section class="physics-standard">
+<section class="physics-basic" data-level-max="basic">
+<h2 id="sec-basic-exp">The experiment</h2>
+<p>In 2003 a group in Vienna sent C₇₀ molecules, cages of 70 carbon atoms about 1 nm across, one at a time through three gratings (Hornberger et al., Phys. Rev. Lett. 90, 160401). Each molecule makes one click on a screen. After thousands of clicks the clicks form fringes, as if each molecule had passed through several slits at once.</p>
+<p>The strength of the fringes is the fringe visibility V: 100 % when the dark fringes get no clicks, 0 when the clicks are spread evenly. Without gas the app predicts V₀ = 57 % at the screen. The experiment measured 39 %, because the third grating, which it used to read the fringes, smooths them.</p>
+<p>Then the group let a thin gas into the chamber, a few billionths of the air pressure. The fringes faded, and the fading followed a simple law, V = V₀ e<sup>−p/p₀</sup>. For methane p₀ = 0.81 × 10⁻⁶ mbar: each further 0.81 × 10⁻⁶ mbar of methane multiplies V by about 0.37. The plot under the controls shows this law, the 2003 measurements and your own runs.</p>
+<h2 id="sec-basic-fade">Why the fringes fade, and how sorting brings them back</h2>
+<p>A gas molecule that strikes the C₇₀ gives it a small sideways kick and flies off with the opposite momentum. The kick shifts where this C₇₀'s fringes fall on the screen. The gas molecule carries a record of it: its direction tells which way, and by how much.</p>
+<p>Every struck molecule gets its own random shift. Add many shifted fringe patterns and the bright fringes of one fill the dark fringes of another, so the fringes fade. Only the molecules that met no gas keep the full fringes, and more gas leaves fewer of them. That is the exponential law.</p>
+<p>Nothing is destroyed. About as many molecules reach the screen as without gas, and the records are still in the gas. "Sort clicks by gas record" groups the clicks by the shift their records wrote. Within a group the shifts are similar, so the fringes come back. The experiment never read the gas, and in practice the records are lost; the app can sort because it keeps every molecule's records.</p>
+<p>A gas that holds a record of the molecule's path has the same effect as watching which slit it went through. This loss of interference because the surroundings hold a record is called decoherence.</p>
+<h2 id="sec-basic-views">Three views of the same clicks</h2>
+<p>The app computes the waves, kicks and clicks once. The three views draw them differently and never change a count.</p>
+<p><b>Orthodox.</b> The standard formalism: the wave function gives the probability of each click and says nothing about where the molecule is in between.</p>
+<p><b>Pilot Wave.</b> Each molecule has a definite position at all times, guided by its wave. A collision kicks the wave, and the particle follows it. The dashed line is the path the same molecule would have taken without its kicks.</p>
+<p><b>Many Worlds.</b> The wave of molecule and gas never collapses. Each collision splits it into branches, one for each record; branches with different records no longer interfere.</p>
+<p>The numbers, the apparatus and the derivations are at the Standard and Expert levels.</p>
+</section>
+<section class="physics-standard" data-level-min="standard">
 <p class="lead"><b>The question.</b> One C₇₀ molecule at a time flies through three gratings and makes one click on a screen. After thousands of clicks the clicks form fringes, bright and dark stripes, as if each molecule had passed through several slits at once. Let a thin gas into the chamber and the fringes fade, although the molecules still arrive. This page explains why, starting from the double slit and the wave function.</p>
 
 <h2 id="sec-paper">The experiment</h2>

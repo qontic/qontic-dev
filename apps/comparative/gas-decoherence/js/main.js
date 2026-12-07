@@ -1,7 +1,7 @@
-import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.0.4';
-import {drawPointers} from './render/pointers.js?v=2.0.4';
-import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.0.4';
-import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.0.4';
+import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.1.0';
+import {drawPointers} from './render/pointers.js?v=2.1.0';
+import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.1.0';
+import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.1.0';
 // Gas Decoherence: application state, controls, the stage and the animation loop.
 // Physics: js/physics/. Every molecule has one history (entry place, Pilot Wave quantile, collisions and kicks, G2 pass,
 // click) shared by the three views; switching view changes what is drawn, never the record.
@@ -11,37 +11,39 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.0.4';
-import { mountGasQuiz } from './quiz.js?v=2.0.4';
-import { setMathText, typesetLeaves } from './ui/math.js?v=2.0.4';
-import { pct } from './ui/format.js?v=2.0.4';
-import { gasNoun } from './gas-noun.js?v=2.0.4';
-import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.0.4';
-import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.0.4';
-import { draws, history, Flight } from './physics/simulate.js?v=2.0.4';
-import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.0.4';
-import { visibility } from './physics/predict.js?v=2.0.4';
-import { uniform } from './physics/numerics.js?v=2.0.4';
-import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.0.4';
-import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.0.4';
-import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.0.4';
-import { DetectorView, renderScreens } from './render/detector.js?v=2.0.4';
-import { COLORS, hexToRgb, applyTheme, THEME } from './render/palette.js?v=2.0.4';
-import { ForkTreeView } from './render/fork-tree.js?v=2.0.4';
-import { CollisionLab } from './render/lab.js?v=2.0.4';
-import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.0.4';
-import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.0.4';
-import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.0.4';
-import { storyPace } from './ui/pace.js?v=2.0.4';
-import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.0.4';
-import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.0.4';
-import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.0.4';
-import { drawLegend } from './render/ladder.js?v=2.0.4';
-import { LabelRegistry } from './ui/labels.js?v=2.0.4';
-import { mountLayout } from './ui/layout.js?v=2.0.4';
-import { mountMedia } from './ui/media.js?v=2.0.4';
-import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.0.4';
-import { mountHelp } from './ui/help.js?v=2.0.4';
+import { APP_RELEASE } from './release.js?v=2.1.0';
+import { mountGasQuiz } from './quiz.js?v=2.1.0';
+import { setMathText, typesetLeaves } from './ui/math.js?v=2.1.0';
+import { pct } from './ui/format.js?v=2.1.0';
+import { gasNoun } from './gas-noun.js?v=2.1.0';
+import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.1.0';
+import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.1.0';
+import { draws, history, Flight } from './physics/simulate.js?v=2.1.0';
+import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.1.0';
+import { visibility } from './physics/predict.js?v=2.1.0';
+import { uniform } from './physics/numerics.js?v=2.1.0';
+import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.1.0';
+import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.1.0';
+import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.1.0';
+import { DetectorView, renderScreens } from './render/detector.js?v=2.1.0';
+import { COLORS, hexToRgb, applyTheme, THEME } from './render/palette.js?v=2.1.0';
+import { ForkTreeView } from './render/fork-tree.js?v=2.1.0';
+import { CollisionLab } from './render/lab.js?v=2.1.0';
+import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.1.0';
+import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.1.0';
+import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.1.0';
+import { storyPace } from './ui/pace.js?v=2.1.0';
+import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.1.0';
+import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.1.0';
+import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.1.0';
+import { drawLegend } from './render/ladder.js?v=2.1.0';
+import { LabelRegistry } from './ui/labels.js?v=2.1.0';
+import { mountLayout } from './ui/layout.js?v=2.1.0';
+import { mountMedia } from './ui/media.js?v=2.1.0';
+import { drawVp } from './ui/vp-plot.js?v=2.1.0';
+import { clickVisibility } from './ui/plots.js?v=2.1.0';
+import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.1.0';
+import { mountHelp } from './ui/help.js?v=2.1.0';
 
 export const APP_VERSION = APP_RELEASE.version;   // js/release.js; also the ?v= of every app file the page loads (tests/versions.test.mjs --write sets them)
 export const RELEASE_DATE = APP_RELEASE.date;
@@ -120,7 +122,7 @@ function theoryBins(subset, bins) {
 }
 
 // ------------------------------------------------------------------ workers: fast-forwarded clicks, reduced states, the carpet
-const sim = new Worker(new URL('./physics/sim-worker.js?v=2.0.4', import.meta.url), { type: 'module' });
+const sim = new Worker(new URL('./physics/sim-worker.js?v=2.1.0', import.meta.url), { type: 'module' });
 sim.onmessage = ({ data }) => {
   if (data.id !== S.batchId) return;
   S.pending = 0;
@@ -133,7 +135,7 @@ sim.onmessage = ({ data }) => {
   addEnsemble(data.count);
   noteCount();
 };
-const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.0.4', import.meta.url), { type: 'module' });
+const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.1.0', import.meta.url), { type: 'module' });
 let rhoSeq = 0; const rhoWaiting = new Map();
 rhoW.onmessage = ({ data }) => { const cb = rhoWaiting.get(data.id); rhoWaiting.delete(data.id); if (cb && !data.error) cb(data); };
 const askRho = (msg, cb) => { const id = ++rhoSeq; rhoWaiting.set(id, cb); rhoW.postMessage({ id, ...msg }); };
@@ -157,7 +159,7 @@ function requestReduced(e,dr){
   if(!dr.times.length)return;
   if(S.reduced.get(e.index)?.done)return;
   activeReduced?.terminate();
-  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.0.4',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.1.0',import.meta.url),{type:'module'});
   activeReduced=worker;
   const epoch=S.batchId, slot={frames:new Array(NF+1),last:-1,done:false};
   S.reduced.set(e.index,slot);
@@ -233,7 +235,7 @@ function advance(dt) {
   if (!S.playing) return;
   S.time += dt;
   if (S.instant && S.queue > 0) {
-    if (!S.pending) { const n = Math.min(S.queue, 2000); S.pending = n; S.queue -= n; sim.postMessage({ id: S.batchId, params: S.prm, seed: S.seed, first: S.record.next, count: n, extra: true }); }
+    if (!S.pending) { const n = Math.min(S.queue, 250); S.pending = n; S.queue -= n; sim.postMessage({ id: S.batchId, params: S.prm, seed: S.seed, first: S.record.next, count: n, extra: true }); }
     return;
   }
   if (S.instant && S.pending) return;
@@ -271,7 +273,7 @@ function advance(dt) {
   if (S.queue <= 0 && !S.flights.size && !S.pending) {
     const off = (S.offView ?? []).splice(0); for (const e of off) S.record.land(e, S.time); if (off.length) noteCount();   // recorded molecules that were not shown land now
     if (S.mode === 'story' && S.unshown) caption(S.unshown === 'stopped' ? `G2 stopped this molecule, as it stops ${pct(1 - S.pred.transmission_G2)} of them: it is recorded, but there is no click and no flight to follow. Send another, or press Start for one molecule after another.` : 'This molecule entered too near the edge of the drawn window to follow; its click is recorded. Send another, or press Start for one molecule after another.', 'sec-stage');
-    else if (S.mode === 'batch' || S.instant === false && S.mode) caption('Done. Press Start to follow one molecule at a time again.', 'sec-stage'); S.queue = 0; setPlaying(false); S.mode = null; }
+    else if (S.mode === 'batch' || S.instant === false && S.mode) caption('Done. Press Start to follow one molecule at a time again.', 'sec-stage'); S.queue = 0; setPlaying(false); S.mode = null; noteRun(); }
 }
 /** A collision of the molecule in view has just happened: what each view draws there (illustrative). On the simulation clock. */
 function focusEvents() {
@@ -610,9 +612,19 @@ const STANDARD_SECTION = { 'sec-stage': 'sec-scales', 'sec-stage-wave': 'sec-sca
   'sec-talbot': 'sec-apparatus', 'sec-velocity': 'sec-apparatus', 'sec-g1': 'sec-apparatus', 'sec-g2': 'sec-apparatus', 'sec-g3': 'sec-apparatus',
   'sec-eta': 'sec-kicks', 'sec-hood': 'sec-kicks', 'sec-broad': 'sec-kicks', 'sec-stage-screen': 'sec-record', 'sec-theory': 'sec-record',
   'sec-numerics': 'sec-limits-short' };
-function physicsSection(sec) {
-  const el = document.getElementById(sec);
-  return el && el.offsetParent !== null ? el : document.getElementById(STANDARD_SECTION[sec] ?? 'sec-paper');
+const BASIC_SECTION = { 'sec-paper': 'sec-basic-exp', 'sec-apparatus': 'sec-basic-exp', 'sec-scales': 'sec-basic-exp', 'sec-gas': 'sec-basic-fade', 'sec-kicks': 'sec-basic-fade',
+  'sec-record': 'sec-basic-fade', 'sec-fraction': 'sec-basic-fade', 'sec-not': 'sec-basic-fade', 'sec-views': 'sec-basic-views', 'sec-orthodox': 'sec-basic-views', 'sec-pilot': 'sec-basic-views', 'sec-mw': 'sec-basic-views', 'sec-limits-short': 'sec-basic-exp' };
+function physicsSection(sec) {   // the section shown at this level: Expert's own, else the Standard one that covers it, else Basic's
+  const vis = el => el && el.offsetParent !== null ? el : null, el = vis(document.getElementById(sec)); if (el) return el;
+  const std = STANDARD_SECTION[sec] ?? (sec.startsWith('sec-basic') ? null : sec), st = std && vis(document.getElementById(std)); if (st) return st;
+  return document.getElementById(BASIC_SECTION[std] ?? 'sec-basic-exp');
+}
+/** A run that ended with enough clicks becomes a point of the fringes-left plot: the clicks' visibility over the model's V0, at this pressure. */
+function noteRun() {
+  const p = S.prm; if (!(S.pred?.V0 > 0)) return;
+  const xs = S.record.hits.map(id => S.record.events[id].hit).filter(Number.isFinite); if (xs.length < 200) return;
+  const v = clickVisibility(xs, S.setup.d, S.pred.phase), key = `${p.gas}/${p.T}`, pp = p.gas === 'none' ? 0 : p.p;
+  S.runs = (S.runs ?? []).filter(r => !(r.key === key && Math.abs(r.p - pp) < 1e-9)); S.runs.push({ key, p: pp, r: v.V / S.pred.V0, e: v.err / S.pred.V0 });
 }
 $('eventInfo').addEventListener('click', () => { const sec = $('eventText').dataset.sec; showPage(1); const go = () => physicsSection(sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(go, 400); setTimeout(go, 1500); });
 $('gasToggle').addEventListener('change', e => { S.gasOn = e.target.checked; });
@@ -663,8 +675,8 @@ async function loadPhysics() {   // only KaTeX is loaded here
   physicsLoaded = true;
   const art = $('physicsContent');
   try {
-    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.0.4', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.0.4', import.meta.url).href);
+    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.1.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.1.0', import.meta.url).href);
     for (const el of document.querySelectorAll('#physicsContent .tex, #pageRationale .tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
     document.body.dataset.math = 'rendered';
   } catch (err) {
@@ -842,7 +854,7 @@ async function setMode3d(on) {
     S.loading3d = true; sync3dControls();
     try {
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
-      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.0.4'), timeout]);
+      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.1.0'), timeout]);
       S.scene3d = await Promise.race([createScene3D($('stageBox'), { reducedMotion: !S.renderMode && matchMedia('(prefers-reduced-motion: reduce)').matches }), timeout]);
       S.scene3d.onFree(() => sync3dControls()); S.scene3d.setTheme(THEME.light);
       if (S.renderMode) S.scene3d.setShot(S.renderShot ?? 'auto', { snap: true });
@@ -903,6 +915,9 @@ function render(now) {
   }
   if (S.bottom === 'plots') renderPlots(now);
   if (S.bottom === 'lab') lab.render(S.dpr, now);
+  { const cv = $('vpPlot'), q = S.prm;   // the fringes-left plot (Basic): redrawn when its inputs change
+    if (cv && cv.offsetParent !== null) { const runs = (S.runs ?? []).filter(r => r.key === `${q.gas}/${q.T}` || r.key === `none/${q.T}`), key = JSON.stringify([cv.clientWidth, cv.clientHeight, S.dpr, THEME.version, q.gas, q.T, q.p, S.pred?.rate?.p0, runs]);
+      if (key !== S.vpKey) { S.vpKey = key; drawVp(cv, S.dpr, { p0: q.gas === 'none' ? null : S.pred?.rate?.p0, p: q.gas === 'none' ? 0 : q.p, gas: q.gas, runs }); } } }
   S.frames++;
 }
 /** The screen column: the story screens (one screen; the Pilot Wave twins beside the real clicks; sorted by gas record), or the
@@ -1316,8 +1331,8 @@ window.__deco.setMode3d = setMode3d;
 let katexLoading = null;
 function loadKatexForHelp() {
   if (window.katex) return Promise.resolve();
-  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.0.4', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.0.4', import.meta.url).href));
+  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.1.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.1.0', import.meta.url).href));
 }
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => physicsSection(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
 if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});
@@ -1336,7 +1351,7 @@ function levelSetting(id, min, value, event = null) {
   } };
 }
 const levelSettings = [
-  levelSetting('sendCount', 'standard', '1000'), levelSetting('temperature', 'standard', String(DEFAULTS.T), 'input'), levelSetting('model', 'standard', DEFAULTS.model),
+  levelSetting('sendCount', 'standard', '1000'), levelSetting('gas', 'standard', DEFAULTS.gas), levelSetting('temperature', 'standard', String(DEFAULTS.T), 'input'), levelSetting('model', 'standard', DEFAULTS.model),
   levelSetting('seed', 'standard', '1'), levelSetting('scale', 'standard', 'teaching'),
   levelSetting('detView', 'standard', 'all'), levelSetting('bins', 'standard', '100'), levelSetting('gasToggle', 'standard', true),
   levelSetting('crests', 'standard', true), levelSetting('drawn', 'standard', '25', 'input'), levelSetting('vacuumPath', 'standard', true),

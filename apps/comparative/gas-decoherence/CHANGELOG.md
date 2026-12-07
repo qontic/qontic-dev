@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 — 2026-12-07
+
+The Basic level rebuilt around one question, after a five-student review in which no student could tell at a first look what to do.
+
+- **One question over the stage**: "Gas molecules bump the C₇₀ on its way. Do the fringes survive?", with what to do: set the pressure, send molecules, sort the clicks.
+- **Three controls at Basic**: pressure, Send and Sort. The gas is methane at Basic; the choice of gas is at Standard.
+- **Fringes left against pressure**, under the controls at Basic: the law V/V₀ = e^(−p/p₀) for the chosen gas, the 2003 measurements for methane and the student's own runs, one point per pressure, each the visibility of that run's clicks with its error. The result of the paper is now on the first screen, and the student can test it.
+- **A short Physics page at Basic** (the experiment; why the fringes fade and how sorting brings them back; the three views). The full Standard text is at Standard, the derivations at Expert. Help links at Basic open the matching Basic section.
+- **Clicks sooner**: a batch Send computes its molecules 250 at a time, so the screen fills while the rest is computed.
+
 ## 2.0.4 — 2026-12-07
 
 - **A cleaner stage.** The gas is a faint, still haze whose density follows the pressure; only the gas particle that strikes the followed molecule moves and is drawn bright, with the record it carries away. Before, about a thousand moving dots covered the stage and the molecule was hard to find.
