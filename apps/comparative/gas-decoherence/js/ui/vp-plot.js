@@ -1,8 +1,8 @@
 // The fringes left against the gas pressure: V/V0 = e^(-p/p0) for the chosen gas (the model curve), the 2003 measurement for
 // methane (Hornberger et al. 2003, Fig. 2, divided by their fitted V0), and the student's own runs, one point per pressure, each the
 // visibility of that run's clicks divided by the model's V0, with its statistical error.
-import { COLORS, THEME } from '../render/palette.js?v=2.2.0';
-import { FIG2, FIG2_FIT } from '../physics/constants.js?v=2.2.0';
+import { COLORS, THEME } from '../render/palette.js?v=2.2.1';
+import { FIG2, FIG2_FIT } from '../physics/constants.js?v=2.2.1';
 
 export function drawVp(canvas, dpr, { p0, p, gas, runs }) {
   const W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;

@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.2.0';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.2.0';
-import { gPath } from '../physics/scattering.js?v=2.2.0';
+import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.2.1';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.2.1';
+import { gPath } from '../physics/scattering.js?v=2.2.1';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -319,9 +319,10 @@ export class StoryStage {
       // the striking atom (amber), on a straight line through the collision point at the collision time; it barely changes course
       const ax = px + dir[0] * speed * age, ay = py + dir[1] * speed * age, before = age < 0;
       c.save(); c.beginPath(); c.rect(g.g1X, g.top, g.g3X - g.g1X, g.bottom - g.top); c.clip();   // its track, short and inside the stage
-      c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();
-      c.moveTo(px - dir[0] * speed * 0.12, py - dir[1] * speed * 0.12); c.lineTo(px + dir[0] * speed * 0.04, py + dir[1] * speed * 0.04); c.stroke(); c.setLineDash([]); c.restore();
-      if (before) glow(c, ax, ay, COLORS.gas, 7, 2, k);
+      if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // the track it came along, drawn only once it has struck
+        c.moveTo(px - dir[0] * speed * 0.12, py - dir[1] * speed * 0.12); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
+      c.restore();
+      if (before) { const a = St.gasOn ? (St.gas?.alpha ?? 0.55) : 0; if (a > 0) { c.fillStyle = `rgba(240,162,74,${a})`; c.beginPath(); c.arc(ax, ay, 1.6, 0, 2 * Math.PI); c.fill(); } }   // before the strike it looks like any other gas molecule
       else {
         // after: the atom's state is two packets, one per path, whose overlap is η (computed); drawn as two discs of radius ρ
         // whose centres are δ apart with exp(−δ²/(8ρ²·0.35)) ≈ η, clipped at full separation
@@ -333,7 +334,7 @@ export class StoryStage {
         if (fade > 0.3 && age < 0.05 && ax > g.g1X + 40 && ax < g.g3X - 40 && ay > g.top + 30 && ay < g.bottom - 10) St.recordLabel = [ax, ay - sep / 2 - rB - 6];   // only while the atom is near the strike
       }
       // the two paths that make one fringe: they leave one G1 point, pass two G2 openings ξ apart and meet again at G3
-      const show = Math.max(0, 1 - Math.abs(age) / 0.12);
+      const show = age < 0 ? 0 : Math.max(0, 1 - age / 0.12);   // the two paths light up at the strike, not before
       if (show > 0) {
         const xi = m.xi, x0 = X, pts = s => [g.sX(s), y(x0 + xi / 2 * gPath(s)), y(x0 - xi / 2 * gPath(s))];
         c.globalAlpha = 0.75 * show; c.lineWidth = 2;

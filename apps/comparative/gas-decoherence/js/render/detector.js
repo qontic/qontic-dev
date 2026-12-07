@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.2.0';
+import { pct } from '../ui/format.js?v=2.2.1';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME } from './palette.js?v=2.2.0';
-import { clickVisibility } from '../ui/plots.js?v=2.2.0';
+import { COLORS, THEME } from './palette.js?v=2.2.1';
+import { clickVisibility } from '../ui/plots.js?v=2.2.1';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },

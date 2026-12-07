@@ -1,6 +1,6 @@
-import { positionHistogram } from './position-histogram.js?v=2.2.0';
-import { occupied, flowArrow } from './occupancy.js?v=2.2.0';
-import { GuidedWave, velocity } from '../physics/guidance.js?v=2.2.0';
+import { positionHistogram } from './position-histogram.js?v=2.2.1';
+import { occupied, flowArrow } from './occupancy.js?v=2.2.1';
+import { GuidedWave, velocity } from '../physics/guidance.js?v=2.2.1';
 function rankPoints(S, weights, counts, n, shift, s) {
   const stride = n <= 500 ? 1 : Math.ceil(n / 160),
     points = [];

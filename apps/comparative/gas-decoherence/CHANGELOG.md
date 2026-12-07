@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1 — 2026-12-07
+
+From Pablo's look at 2.2.0: it was not clear how molecules are fired, and the striking gas molecule showed up before the strike.
+
+- **Follow one molecule.** A new button sends a single C₇₀ and follows it to its click, then stops. The app now opens paused, with a line saying what each button does: Follow one molecule, Send 1,000 molecules, or Start for one molecule after another (`?run=1` opens running, as before).
+- **No glimpse of the future.** Before, the gas molecule that was going to strike the followed C₇₀ was drawn bright, with its track ahead of it, and the two paths lit up about a tenth of the flight before the strike. Now it looks like any other gas molecule until the strike; its track and the two paths appear at the strike.
+- **The gas flows again**, as before 2.0.4. Display → Gas particles tunes it from full (100 %) down to off, at every level (the Display tab at Basic was empty).
+
 ## 2.2.0 — 2026-12-07
 
 Sorting made visible: in the review no student could see the fringes come back after sorting.
