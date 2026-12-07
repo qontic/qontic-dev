@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.1.0';
+import { pct } from '../ui/format.js?v=2.2.0';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME } from './palette.js?v=2.1.0';
-import { clickVisibility } from '../ui/plots.js?v=2.1.0';
+import { COLORS, THEME } from './palette.js?v=2.2.0';
+import { clickVisibility } from '../ui/plots.js?v=2.2.0';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -90,11 +90,55 @@ export class DetectorView {
 // Curves: the theory with gas (solid) and without gas (dashed), scaled to the same number of clicks.
 // Modes: 'single' (one screen); 'pair' (Pilot Wave: the vacuum twins' clicks beside the real ones); 'sorted' (the clicks sorted by
 // the fringe shift their gas records wrote, Δx mod d in four classes: each class shows full fringes, shifted; their sum is washed out).
+
+// 2.2.0: the sorted view on one axis. Each click belongs to the group of the fringe shift its gas records wrote (Δx mod d, four
+// classes). The groups are drawn over each other in four colours, each with the visibility of its own clicks; the grey bars are all
+// the clicks together. "Line the groups up" (S.unshift 0 → 1) moves group k back by k·d/4, so the grey bars show the fringes again.
+const GROUP_COLORS = { dark: ['#f2f6f8', '#7fb4ff', '#7fe0a0', '#ffa0b4'], light: ['#1d3442', '#2a62c9', '#1d8a4c', '#c23a63'] };
+function renderSorted(c, S, W, H, top, bottom, labels) {
+  const w = S.w, d = S.d, t = Math.max(0, Math.min(1, S.unshift ?? 0)), mid = (top + bottom) / 2, half = (bottom - top) / 2, yOf = x => mid - x / w * half;
+  const cls = dx => { const f = ((dx / d) % 1 + 1) % 1; return Math.floor(f * 4 + 0.5) % 4; };
+  const bins = Math.min(S.bins, 60), binH = (bottom - top) / bins, col = THEME.light ? GROUP_COLORS.light : GROUP_COLORS.dark;
+  const x0 = 2, stripW = Math.max(18, Math.min(90, (W - 4) * 0.3)), hx0 = x0 + stripW + 4, hx1 = W - 6;
+  const counts = [0, 1, 2, 3].map(() => new Float64Array(bins)), total = new Float64Array(bins), xs = [[], [], [], []], all = [];
+  const dots = [];
+  const take = (x, dx, id, early) => {
+    if (!Number.isFinite(x)) return; const k = cls(dx), X = x - t * k * d / 4; if (!(Math.abs(X) <= w)) return;
+    const b = Math.floor((X + w) / (2 * w) * bins); if (b < 0 || b >= bins) return;
+    counts[k][b]++; total[b]++; xs[k].push(x); all.push(X); dots.push([X, k, id + (early ? 7919 : 0)]);
+  };
+  const pf = S.prefill; if (pf) for (let i = 0; i < pf.count; i++) take(pf.alive[i] ? pf.hit[i] : NaN, pf.dx ? pf.dx[i] : 0, i, true);
+  for (const id of S.record.hits) { const e = S.record.events[id]; take(e.hit, e.dx ?? 0, e.id, false); }
+  c.fillStyle = THEME.light ? '#eef3f6' : '#0a1c28'; c.fillRect(x0, top, stripW, bottom - top); c.fillRect(hx0, top, hx1 - hx0, bottom - top);
+  const many = dots.length > 3000, r = many ? 0.7 : 1.2;
+  for (const [X, k, id] of dots) { c.fillStyle = col[k]; c.globalAlpha = many ? 0.6 : 0.95; c.fillRect(x0 + 3 + (stripW - 6) * jitter(id) - r, yOf(X) - r, 2 * r, 2 * r); }
+  c.globalAlpha = 1; c.strokeStyle = '#2b5368'; c.strokeRect(x0 + 0.5, top + 0.5, stripW - 1, bottom - top - 1);
+  const peak = Math.max(1, ...total) * 1.08, sx = (hx1 - hx0) / peak;
+  c.save(); c.beginPath(); c.rect(hx0, top - 1, hx1 - hx0 + 1, bottom - top + 2); c.clip();
+  c.fillStyle = THEME.light ? 'rgba(29,52,66,0.22)' : 'rgba(150,215,225,0.35)';   // all clicks (after the line-up, if any)
+  for (let b = 0; b < bins; b++) if (total[b]) c.fillRect(hx0, bottom - (b + 1) * binH + 0.5, total[b] * sx, Math.max(1, binH - 1));
+  for (let k = 0; k < 4; k++) {   // each group on its own scale (the groups differ in size), as a coloured outline: each shows its own fringes
+    const gsx = (hx1 - hx0) * 0.98 / (Math.max(1, ...counts[k]) * 1.08);
+    c.strokeStyle = col[k]; c.lineWidth = 1.3; c.globalAlpha = 0.9; c.beginPath();
+    for (let b = 0; b < bins; b++) { const y0 = bottom - (b + 1) * binH, y1 = y0 + binH, x = hx0 + counts[k][b] * gsx; if (b) { c.lineTo(x, y1); } else c.moveTo(x, y1); c.lineTo(x, y0); }
+    c.stroke();
+  }
+  c.globalAlpha = 1; c.restore();
+  const V = k => xs[k].length >= 100 ? clickVisibility(xs[k], d, null) : null, Vall = all.length >= 200 ? clickVisibility(all, d, null) : null;
+  c.font = '600 11.5px Inter, sans-serif'; c.textBaseline = 'alphabetic';
+  const cw = (W - 4) / 4;
+  for (let k = 0; k < 4; k++) { const v = V(k); c.fillStyle = col[k]; c.textAlign = 'left'; c.fillText(v ? `${k}/4 · ${pct(Math.max(0, v.V))}` : `${k}/4 · ${xs[k].length}`, x0 + k * cw, top - 24); }
+  labels.add('vis', `${t > 0.5 ? 'lined up' : 'all clicks'}: V = ${Vall ? pct(Math.max(0, Vall.V)) : '–'}`, x0, top - 8, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
+  labels.add('n-sorted', `${all.length.toLocaleString('en-US')} clicks`, hx1, bottom + 11, { priority: 30, align: 'right', color: COLORS.dim });
+  labels.end(c, { x: 0, y: 0, w: W, h: H });
+}
+
 export function renderScreens(view, S, top, bottom, labels) {
   const cv = view.canvas, dpr = S.dpr, W = S.cssW ?? cv.clientWidth, H = S.cssH ?? cv.clientHeight;
   if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = view.c; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.lineWidth = 1; c.setLineDash([]); c.clearRect(0, 0, W, H); labels.begin();
+  if (S.mode === 'sorted') return renderSorted(c, S, W, H, top, bottom, labels);
   const w = S.w, mid = (top + bottom) / 2, half = (bottom - top) / 2, yOf = x => mid - x / w * half, rec = S.record, pf = S.prefill, d = S.d;
   const cls = dx => { const f = ((dx / d) % 1 + 1) % 1; return Math.floor(f * 4 + 0.5) % 4; };
   const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no collisions · V = ${pct(S.V0)}`, titles: [`no collisions · V = ${pct(S.V0)}`, `no collisions · ${pct(S.V0)}`, `V₀ = ${pct(S.V0)}`], twin: true }, { id: 'gas', title: `with gas · V = ${pct(S.V)}`, titles: [`with gas · V = ${pct(S.V)}`, `with gas · ${pct(S.V)}`, `V = ${pct(S.V)}`] }]

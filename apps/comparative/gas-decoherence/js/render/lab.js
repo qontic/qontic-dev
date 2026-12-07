@@ -2,7 +2,7 @@
 // by tests/reference/qontic_gas/collisionlab.py (split-operator, exact kinetic step) and shipped precomputed in
 // data/collisionlab.json (every third frame). The card draws |Ψ|² with the phase as hue, the molecule's reduced
 // density matrix ρ(x, x′) = ∫ Ψ(x, y) Ψ*(x′, y) dy, and the coherence γ between its two packets, purity and entropy.
-import { COLORS, cyclicColor, sequentialLUT } from './palette.js?v=2.1.0';
+import { COLORS, cyclicColor, sequentialLUT } from './palette.js?v=2.2.0';
 
 const LUT = sequentialLUT();
 const decode = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -19,7 +19,7 @@ export class CollisionLab {
   async load() {
     if (this.data || this.loading) return this.loading;
     this.status('Loading the precomputed collision lab (2.8 MB)…');
-    this.loading = fetch(new URL('../../data/collisionlab.json?v=2.1.0', import.meta.url)).then(r => r.json()).then(d => {
+    this.loading = fetch(new URL('../../data/collisionlab.json?v=2.2.0', import.meta.url)).then(r => r.json()).then(d => {
       for (const p of Object.values(d)) for (const k of ['img', 'phase', 'rho', 'cond']) if (p[k]) p[k].bytes = decode(p[k].amp);
       this.data = d; this.dirty = true; this.status('');
     }).catch(err => this.status('Two-body collision model not loaded: ' + err.message));

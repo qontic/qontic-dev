@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0 — 2026-12-07
+
+Sorting made visible: in the review no student could see the fringes come back after sorting.
+
+- **The groups on one axis.** The four groups of clicks (by the fringe shift their gas records wrote) are drawn over each other in four colours, each on its own scale, with the visibility of its own clicks above the screen. Grey: all the clicks together. Before, four narrow screens of about 90 clicks each showed no fringes by eye.
+- **Line the groups up.** A new button, shown while the clicks are sorted, moves each group back by its shift (k·d/4). The grey bars then show the fringes again, with their visibility ("all clicks: V = 4 %" becomes "lined up: V = 53 %" at 2 × 10⁻⁶ mbar methane). A second press puts the groups back.
+- **Enough clicks.** Sorting with fewer than 2,500 clicks sends 10,000 more molecules (about 3,600 clicks), so each group has hundreds of clicks.
+- **What sorting is.** The sentence line says that the 2003 experiment never read the gas and that in practice the records are lost; the app can sort because it keeps every record. The sentence that the first group is the largest, false at high pressure, is gone.
+
 ## 2.1.0 — 2026-12-07
 
 The Basic level rebuilt around one question, after a five-student review in which no student could tell at a first look what to do.

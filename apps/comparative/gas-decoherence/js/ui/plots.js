@@ -1,11 +1,11 @@
 // Plot manager of the gas-decoherence app (same manager as the quantum-eraser app): add, remove, fold, reorder cards.
 // Each plot's data are computed once per dependency key and cached; folding or hiding never recomputes. Every plot has
 // labelled axes with units, a legend and error bars where they apply.
-import { COLORS, THEME } from '../render/palette.js?v=2.1.0';
-import { FIG2, GASES } from '../physics/constants.js?v=2.1.0';
-import { predict, environmentSummary } from '../physics/engine.js?v=2.1.0';
-import { talbotScan } from '../physics/predict.js?v=2.1.0';
-import { collisionRate, thermalWavelength, bA, decoherenceRateIsotropic, decoherenceRateGauss, decoherenceRateVdw, p0Model } from '../physics/scattering.js?v=2.1.0';
+import { COLORS, THEME } from '../render/palette.js?v=2.2.0';
+import { FIG2, GASES } from '../physics/constants.js?v=2.2.0';
+import { predict, environmentSummary } from '../physics/engine.js?v=2.2.0';
+import { talbotScan } from '../physics/predict.js?v=2.2.0';
+import { collisionRate, thermalWavelength, bA, decoherenceRateIsotropic, decoherenceRateGauss, decoherenceRateVdw, p0Model } from '../physics/scattering.js?v=2.2.0';
 
 const range = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
 const logRange = (a, b, n) => range(Math.log10(a), Math.log10(b), n).map(v => 10 ** v);
