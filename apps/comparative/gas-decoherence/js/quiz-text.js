@@ -39,15 +39,15 @@ export const QUESTIONS = [
     answers: [{ id: 'quarter', label: '14 % (a quarter of 57 %)' }, { id: 'five', label: '5 %' }, { id: 'zero', label: '0 %' }],
     answer: 'five',
     plain: 'About 5 %: the visibility falls exponentially with the pressure, not in proportion to it.',
-    explain: 'The visibility follows $V = V_0\\,e^{-p/p_0}$ with $p_0 = 0.81 \\times 10^{-6}$ mbar. Each further $p_0$ of pressure multiplies V by $1/e$, so four times the pressure is much worse than four times less.\n'
+    explain: 'The visibility follows $V = V_0\\,e^{-p/p_0}$ with $p_0 = 0.81 \\times 10^{-6}$ mbar. Each further $p_0$ of pressure multiplies V by $1/e$. Four times the pressure raises the factor $V/V_0$ to the fourth power, so V falls from 30 % to about 5 %, far more than a factor of four.\n'
       + 'Why “a quarter of 57 %” is tempting: four times the gas sounds like four times less fringe. That would be true if V fell in proportion to 1/p; the measured law is exponential.\n'
       + 'Why “0 %” is tempting: most molecules are struck now. But 6 % of them still meet no gas, and they keep their full fringes.',
-    facts: [['5 %', 'V@2'], ['14 %', 'V0/4'], ['57 %', 'V0'], ['6 %', 'P0@2'], ['0.81', 'p0']],
+    facts: [['5 %', 'V@2'], ['30 %', 'V@0.5'], ['14 %', 'V0/4'], ['57 %', 'V0'], ['6 %', 'P0@2'], ['0.81', 'p0']],
     setup: { p: 2, send: 1000 },
   },
   {
     id: 'untouched', kind: 'read',
-    question: 'At 0.5 × 10⁻⁶ mbar the right column says “0.72 collisions per molecule”. What fraction of the molecules meet no gas molecule at all?',
+    question: 'At 0.5 × 10⁻⁶ mbar the app gives each molecule 0.72 collisions on average. What fraction of the molecules meet no gas molecule at all?',
     caption: 'Methane at 0.5 × 10⁻⁶ mbar.',
     answers: [{ id: 'half', label: 'About 49 %' }, { id: 'rest', label: 'About 28 % (1 − 0.72)' }, { id: 'none', label: 'None: every molecule is struck' }],
     answer: 'half',
@@ -91,9 +91,9 @@ export const QUESTIONS = [
     answers: [{ id: 'same', label: 'About the same number' }, { id: 'fewer', label: 'Far fewer: the gas knocks them out of the beam' }, { id: 'more', label: 'More: the kicks push molecules through G2' }],
     answer: 'same',
     plain: 'About the same: decoherence changes where the clicks fall, not how many there are.',
-    explain: 'About 36 % of the molecules pass G2 at every pressure, because the kicks are far too small to push a molecule into a grating bar. Send 1,000 with no gas and 1,000 at 2 × 10⁻⁶ mbar and compare the counts under the screen.\n'
+    explain: 'About 36 % of the molecules pass G2 at every pressure. A kick can move one molecule’s wave onto a bar and another’s off one, but on average as many pass as without gas. Send 1,000 with no gas and 1,000 at 2 × 10⁻⁶ mbar and compare the counts under the screen.\n'
       + 'Why “far fewer” is tempting: in everyday life a gas scatters a beam away. The real decoherence effect is invisible in the count and shows only in the pattern.\n'
-      + 'Why “more” is tempting: a kick can move a wave sideways. But it moves it by far less than one slit, and as often towards a bar as away from one.',
+      + 'Why “more” is tempting: a kick can indeed let a molecule through G2 that would otherwise have hit a bar. But it sends as many others onto a bar, so the total does not change.',
     facts: [['36 %', 'T2']],
     setup: { p: 2, send: 1000 },
   },
@@ -129,7 +129,7 @@ export const QUESTIONS = [
     answers: [{ id: 'branches', label: 'Stopped the branches from interfering; all of them are still there' }, { id: 'picked', label: 'Picked one branch, which becomes the real one' }, { id: 'nothing', label: 'Nothing yet, since nobody has looked' }],
     answer: 'branches',
     plain: 'The branches no longer interfere, but decoherence does not pick one of them.',
-    explain: 'Each branch is tied to a different state of the gas, so the branches no longer overlap and cannot interfere. All of them remain, each with its Born weight. Decoherence by itself never picks an outcome, in any of the three views: the click is still random, with the probabilities the wave gives.\n'
+    explain: 'Each branch is tied to a different state of the gas, so the branches no longer overlap and cannot interfere. All of them remain, each with its Born weight. Decoherence by itself never picks an outcome, in any of the three views. In Orthodox and Many Worlds the clicks follow the probabilities the wave gives; in Pilot Wave each click is fixed by where the molecule started, and the starting points are spread so that the clicks follow the same probabilities.\n'
       + 'Why “picked one branch” is tempting: after decoherence the world looks as if one result happened. But that look comes from the branches no longer interfering, not from the others disappearing.\n'
       + 'Why “nothing, since nobody has looked” is tempting: in the double slit a measurement seems to need an observer. But the record exists in the gas whether or not anyone reads it, and the fringes fade either way.',
     facts: [],

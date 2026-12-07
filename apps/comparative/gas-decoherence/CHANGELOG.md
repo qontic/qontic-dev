@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.3 — 2026-12-07
+
+Fixes from Pablo's look at the app and a five-student review; nothing new on the first screen.
+
+- **Pilot Wave: no second screen.** The "no collisions" screen beside the clicks is gone. Its twins were drawn only for molecules that clicked with gas, so it showed a selected subset and fewer clicks than were sent, against the Physics text and the quiz. The dashed path of the same molecule without its kicks stays on the stage.
+- **The screen at the height of the stage's screen.** Beside the stage, the histogram in the right column now spans exactly the height of the screen drawn on the stage: a click at a given height on the stage is at the same height in the histogram. The sentence line moved under the stage to make room.
+- **3D view** is a button with the template's buttons at the top right (as in N-Slits), not a switch in the controls.
+- **Predicted and measured V.** The heading over the screen says "predicted V"; once there are 200 clicks it also shows the visibility of the clicks themselves, ± its statistical error. Each sorted group shows the visibility of its own clicks. The fixed sentence "Group 0/4 holds most clicks", false at high pressure, is replaced.
+- **Collisions per molecule.** The line under the screen (Standard and Expert; no longer at Basic) says that 0.72 is the model's number of collisions and that real collisions number 0.62, each a complete record. The Physics page explains why: the app's collisions are coarser than real ones, so it needs a few more of them to give the measured visibility (before, it gave a wrong reason about G1 and G3).
+- **Wording.** Orthodox: after unread collisions the molecule has a reduced density matrix, an improper mixture, not a list of waves one of which it has. Many Worlds: a branch's weight is the squared norm of its part of the wave. Decoherence and outcomes: in Pilot Wave the click is fixed by the starting point, not random. The kick and the record are one event. "Four times the gas": the factor V/V₀ is raised to the fourth power. Kicks and G2: a kick can move one molecule onto a bar and another off one; on average as many pass. The Physics page no longer names a test file.
+
 ## 2.0.2 — 2026-12-05
 
 - **One molecule at a time.** When a molecule sent alone is stopped by G2 (64 % are) or enters too near the edge of the window, the status line says so and suggests sending another or pressing Start; before, it only said "Done". Molecules recorded but not shown are counted when the run ends.

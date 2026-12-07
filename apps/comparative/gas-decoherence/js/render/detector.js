@@ -1,11 +1,12 @@
-import { pct } from '../ui/format.js?v=2.0.2';
+import { pct } from '../ui/format.js?v=2.0.3';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME } from './palette.js?v=2.0.2';
+import { COLORS, THEME } from './palette.js?v=2.0.3';
+import { clickVisibility } from '../ui/plots.js?v=2.0.3';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -114,19 +115,24 @@ export function renderScreens(view, S, top, bottom, labels) {
   const key = [THEME.version, W, H, dpr, top, bottom, S.mode, bins, pf?.key, pf?.count, rec.revision, rec.seed, rec.hits.length, ...(S.trio || []).map(t => `${t.p}:${t.pf?.count ?? 0}`)].join('/');
   if (key !== view.storyKey) {
     view.storyKey = key; const dc = view.sdots ??= document.createElement('canvas'); dc.width = Math.round(W * dpr); dc.height = Math.round(H * dpr); const g = dc.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    for (const col of cols) { col.counts.fill(0); col.n = 0; col.early = 0; }
+    for (const col of cols) { col.counts.fill(0); col.n = 0; col.early = 0; col.xs = []; }
     for (const col of cols) eachFor(col, (x, xt, ncol, dx, early, id) => {
       {
         const X = col.twin ? xt : x; if (!Number.isFinite(X)) return;
         if (col.sel !== undefined && cls(dx) !== col.sel) return;
-        take(col, X, early);
+        take(col, X, early); if (Math.abs(X) <= w) col.xs.push(X);
         const many = rec.hits.length > 3000, r = (early || many ? 0.6 : 1.25) * (THEME.light ? 1.15 : 1), struck = ncol > 0 && !col.twin;   // a dark mark on a light ground loses more of its antialiased edge: 15 % larger in the light theme
         g.fillStyle = struck ? (early ? 'rgba(240,162,74,0.5)' : many ? 'rgba(247,207,154,0.55)' : 'rgba(247,207,154,0.95)') : (early ? 'rgba(200,226,236,0.55)' : many ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)');
         g.fillRect(col.x0 + 3 + (col.stripW - 6) * jitter(id + (early ? 7919 : 0)) - r, yOf(X) - r, 2 * r, 2 * r);
       }
     });
-    view.storyCols = cols.map(col => ({ counts: Float64Array.from(col.counts), n: col.n, early: col.early }));
-  } else cols.forEach((col, i) => { col.counts = view.storyCols[i].counts; col.n = view.storyCols[i].n; col.early = view.storyCols[i].early; });
+    for (const col of cols) {   // the fringe visibility of the column's own clicks (first harmonic, ± √(2/N)); a sorted group's fringes are shifted, so its V is the magnitude
+      const single = col.sel === undefined && !col.trio, min = single ? 200 : 100;
+      col.vis = col.xs.length >= min && !col.trio ? clickVisibility(col.xs, d, single && Number.isFinite(S.phase) ? S.phase : null) : null; delete col.xs;
+    }
+    view.storyCols = cols.map(col => ({ counts: Float64Array.from(col.counts), n: col.n, early: col.early, vis: col.vis }));
+  } else cols.forEach((col, i) => { col.counts = view.storyCols[i].counts; col.n = view.storyCols[i].n; col.early = view.storyCols[i].early; col.vis = view.storyCols[i].vis; });
+  for (const col of cols) if (col.sel !== undefined) col.titles = col.vis ? [`${col.sel}/4 · V ${pct(col.vis.V)}`, `V ${pct(col.vis.V)}`] : [`shift ${col.sel}/4`, `${col.sel}/4`];
   for (const col of cols) { c.fillStyle = '#0a1c28'; c.fillRect(col.x0, top, col.stripW, bottom - top); c.fillRect(col.hx0, top, col.hx1 - col.hx0, bottom - top); }
   c.drawImage(view.sdots, 0, 0, W, H);
   for (const col of cols) { c.strokeStyle = '#2b5368'; c.strokeRect(col.x0 + 0.5, top + 0.5, col.stripW - 1, bottom - top - 1); }
@@ -172,8 +178,9 @@ export function renderScreens(view, S, top, bottom, labels) {
   { const counts = rec.histogram(S.bins, w, 'all'), nn = counts.reduce((a, b) => a + b, 0), prob = S.theoryBins('all', S.bins);
     view.last = { columns: [{ subset: 'all', counts: Array.from(counts), expected: Array.from(prob, q => q * Math.max(nn, 1e-9)), n: nn }], bins: S.bins, w, screens: cols.map(col => ({ id: col.id, n: col.n })) }; }
   if (S.mode === 'single') {
-    labels.add('vis', `fringe visibility V = ${pct(S.V)}`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
-    labels.add('vis0', `no gas: V₀ = ${pct(S.V0)}`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
+    const cv0 = cols[0].vis;   // the model's prediction, and once there are enough clicks the visibility measured on them
+    labels.add('vis', `predicted V = ${pct(S.V)}`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
+    labels.add('vis0', cv0 ? `clicks: ${pct(Math.max(0, cv0.V))} ± ${pct(cv0.err)}` : `no gas: V₀ = ${pct(S.V0)}`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: cv0 ? COLORS.text : COLORS.dim, offsets: [[0, 0]] });
   }
   labels.end(c, { x: 0, y: 0, w: W, h: H });
 }

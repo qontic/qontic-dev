@@ -414,3 +414,26 @@ html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-co
 .ctl-row.slider { column-gap: 6px; }
 .ctl-row.slider input[type=range] { margin: 0; }
 .rationale .guide li { margin: 8px 0; }   /* the How to use steps */
+
+/* 2.0.3: the sentence line sits under the stage; beside the stage, the screen in the right column spans the whole column and is
+   drawn at the height of the stage's screen (main.js), with its heading above it and the rows under it in the margins */
+.stage-strip { flex: 0 0 auto; height: 76px; overflow-y: auto; padding: 4px 8px 0; }
+.stage-strip .rc-status, .stage-strip .rc-cap3d, .stage-strip .note-3d { font-size: 13px; line-height: 18px; color: var(--gd-text); margin: 0; }
+.stage-strip .rc-status p { margin: 0 0 2px; }
+.det-spacer { display: none; }
+@media (min-width: 901px) {
+  .stage-cell { display: flex; flex-direction: column; }
+  .stage-cell > .stage-box { position: relative; inset: auto; flex: 1 1 auto; min-height: 0; }
+  .detector-cell { position: relative; }
+  .detector-cell canvas#detector { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; order: 0; z-index: 0; }
+  .detector-cell > :not(canvas) { position: relative; z-index: 1; }
+  .det-spacer { display: block; order: 2; flex: 1 1 auto; }
+}
+@media (max-width: 900px) { .stage-strip { height: auto; min-height: 40px; } }
+.stage-strip .gas-row { display: flex; align-items: flex-start; gap: 4px; }
+.stage-strip .gas-row .readout { margin: 0; flex: 1 1 auto; font-size: 12.5px; line-height: 17px; color: var(--gd-text-dim, var(--gd-text)); }
+.stage-strip .gas-row .help { flex: 0 0 auto; position: static; }
+@media (max-width: 900px) {
+  .qapp-stage > .stage-cell { height: auto; min-height: 0; display: flex; flex-direction: column; }
+  .stage-cell > .stage-box { position: relative; inset: auto; height: 62vw; min-height: 240px; }
+}
