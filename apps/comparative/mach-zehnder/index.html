@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="css/starter.css?v=3.0">
 <link rel="stylesheet" href="css/template-v2.css?v=3.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=resources-20260916">
-<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/mach-zehnder.css?v=0.22">
+<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.6">
+<link rel="stylesheet" href="css/mach-zehnder.css?v=0.23">
 </head>
 <body>
 <main class="shell mz-app">
@@ -152,10 +152,20 @@
 <p>This is the physics of Einstein’s recoiling slit from the 1927 Bohr–Einstein debate. Einstein proposed a slit that recoils when the particle passes, so that its recoil would show the path while the fringes remain. The recoiling slit is a which-way flag: its two recoil states (kicked one way or the other) overlap more the less well its momentum is defined. Bohr replied that a slit whose momentum is sharp enough to register the kick has, by the uncertainty relation, a position uncertain over a fringe spacing, which washes the fringes out. In the language above: a sharper slit momentum means larger P and smaller V. Zhang et al. realized it with a single trapped atom as the slit, tuning its momentum spread with the trap depth (<a href="https://doi.org/10.1103/93zb-lws3" target="_blank" rel="noopener">Phys. Rev. Lett. <strong>135</strong>, 230202 (2025)</a>).</p>
 <h2>Experiments and limits</h2>
 <p>The displayed counts are probabilities per atom sent, including bomb absorptions. The bomb is an ideal absorber: in the tuned interferometer, a D2 click identifies it without an explosion in that run. This does not mean that no part of the quantum state interacted with the bomb.</p>
-<p>The bomb tester was proposed by Elitzur and Vaidman (1993) and realized with photons by Kwiat et al. (1995). Wheeler's delayed-choice experiment has been done with photons (Jacques et al. 2007) and single atoms (Manning et al. 2015). Student difficulties with the beam-splitter and which-way questions are documented for photon interferometers (Marshman &amp; Singh 2016).<span data-all-accounts> The app uses atoms so that its pilot-wave position trajectories refer to massive particles; the cited photon experiments test the corresponding optical interference statistics.</span></p>
+<p>The bomb tester was proposed by Elitzur and Vaidman (1993)<sup><a href="#mz-ref-1">1</a></sup> and realized with photons by Kwiat et al. (1995).<sup><a href="#mz-ref-2">2</a></sup> Wheeler's delayed-choice experiment has been done with photons (Jacques et al. 2007)<sup><a href="#mz-ref-3">3</a></sup> and single atoms (Manning et al. 2015).<sup><a href="#mz-ref-4">4</a></sup> Student difficulties with the beam-splitter and which-way questions are documented for photon interferometers (Marshman &amp; Singh 2016).<sup><a href="#mz-ref-5">5</a></sup><span data-all-accounts> The app uses atoms so that its pilot-wave position trajectories refer to massive particles; the cited photon experiments test the corresponding optical interference statistics.</span></p>
 </section>
 
 <section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="log">
+<h2>References</h2>
+<ol class="mz-refs">
+<li id="mz-ref-1">A. C. Elitzur and L. Vaidman, “Quantum mechanical interaction-free measurements,” <em>Found. Phys.</em> <strong>23</strong>, 987 (1993), <a href="https://doi.org/10.1007/BF00736012" target="_blank" rel="noopener">doi:10.1007/BF00736012</a>.</li>
+<li id="mz-ref-2">P. Kwiat, H. Weinfurter, T. Herzog, A. Zeilinger and M. A. Kasevich, “Interaction-free measurement,” <em>Phys. Rev. Lett.</em> <strong>74</strong>, 4763 (1995), <a href="https://doi.org/10.1103/PhysRevLett.74.4763" target="_blank" rel="noopener">doi:10.1103/PhysRevLett.74.4763</a>.</li>
+<li id="mz-ref-3">V. Jacques <em>et al.</em>, “Experimental realization of Wheeler’s delayed-choice gedanken experiment,” <em>Science</em> <strong>315</strong>, 966 (2007), <a href="https://doi.org/10.1126/science.1136303" target="_blank" rel="noopener">doi:10.1126/science.1136303</a>.</li>
+<li id="mz-ref-4">A. G. Manning, R. I. Khakimov, R. G. Dall and A. G. Truscott, “Wheeler’s delayed-choice gedanken experiment with a single atom,” <em>Nature Phys.</em> <strong>11</strong>, 539 (2015), <a href="https://doi.org/10.1038/nphys3343" target="_blank" rel="noopener">doi:10.1038/nphys3343</a>.</li>
+<li id="mz-ref-5">E. Marshman and C. Singh, “Interactive tutorial to improve student understanding of single photon experiments involving a Mach–Zehnder interferometer,” <em>Eur. J. Phys.</em> <strong>37</strong>, 024001 (2016), <a href="https://doi.org/10.1088/0143-0807/37/2/024001" target="_blank" rel="noopener">doi:10.1088/0143-0807/37/2/024001</a>.</li>
+<li id="mz-ref-6">B.-G. Englert, “Fringe visibility and which-way information: an inequality,” <em>Phys. Rev. Lett.</em> <strong>77</strong>, 2154 (1996).</li>
+<li id="mz-ref-7">Zhang <em>et al.</em>, <em>Phys. Rev. Lett.</em> <strong>135</strong>, 230202 (2025), <a href="https://doi.org/10.1103/93zb-lws3" target="_blank" rel="noopener">doi:10.1103/93zb-lws3</a>.</li>
+</ol>
 <h2>Prediction log</h2>
 <p>Each locked prediction is stored in this browser with the setup, the interpretation shown, your confidence and reason, and the result. The prediction text and log stay in this browser until you copy or download them.</p>
 <div class="mz-log-actions">
@@ -167,6 +177,6 @@
 <div class="mz-log-wrap"><table class="mz-table" id="mz-log-table"><thead><tr><th scope="col">Time</th><th scope="col">Setup</th><th scope="col">Prediction</th><th scope="col">Conf.</th><th scope="col">Result</th></tr></thead><tbody></tbody></table></div>
 </section>
 </main>
-<script type="module" src="js/app.js?v=0.22"></script>
+<script type="module" src="js/app.js?v=0.23"></script>
 </body>
 </html>

@@ -1,5 +1,12 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.23 — 2026-12-07
+
+App Standard audit (item 5). No change to the physics or the display.
+- "Restore default settings" (shared) at the foot of the control panel: reloads the plain address. The prediction log is kept (it is the student's record, cleared only with its own button).
+- Physics tab: a References list. The five works cited by author and year (Elitzur and Vaidman 1993; Kwiat et al. 1995; Jacques et al. 2007; Manning et al. 2015; Marshman and Singh 2016) now have full references with DOIs, checked against Crossref, and numbered links; Englert 1996 and Zhang et al. 2025 listed too.
+- Shared stylesheet v3.6 (light-theme focus ring).
+
 ## 0.22 — 2026-11-29
 
 Fixes from a ten-student review of 0.21 (counts matched (1 + c)/2 for all ten).

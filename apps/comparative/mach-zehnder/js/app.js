@@ -1,11 +1,12 @@
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=resources-20260916';
 import { mountQonticControls } from './qontic-controls.js?v=0.3';
-import { APP_RELEASE } from './release.js?v=0.22';
-import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag } from './physics.js?v=0.22';
-import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.22';
-import { waveBranches, computeField, paintField } from './waves.js?v=0.22';
+import { APP_RELEASE } from './release.js?v=0.23';
+import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag } from './physics.js?v=0.23';
+import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.23';
+import { waveBranches, computeField, paintField } from './waves.js?v=0.23';
 
 // Study arm (IUSE design). ?arm=orthodox gives the comparison arm: the same app,
 // setups, tasks and timing, but only the orthodox account with decoherence.
@@ -888,6 +889,8 @@ mountQonticMedia({
   beginRecording: () => { const previous = state.running; if (canRun()) resume(); return previous; },
   endRecording: previous => { if (!previous) pause(); },
 });
+// Restore default settings (App Standard): reloads the plain address; the prediction log is kept.
+mountQonticDefaults({ host: document.querySelector('.controls') });
 mountQonticShortcuts({
   togglePlayback: () => { if (!canRun()) return flashHint(); if (state.running) pause(); else resume(); },
   reset: () => document.querySelector('qontic-controls').dispatchEvent(new CustomEvent('qontic:reset', { detail: {}, bubbles: true })),
