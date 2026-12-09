@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.4 — 2026-12-09
+
+- **The real number of gas molecules.** The gas drawn is now the gas of a layer 7 nm deep: its number is the real density p/k_BT times the drawn region (0.44 m long, 10 µm high, 7 nm deep), about 370 molecules at 0.5 × 10⁻⁶ mbar and 300 K. Before, the number followed the pressure only in proportion and changed with the size of the canvas.
+- **Distance scale.** The template's scale button at the top right shows or hides a scale on the stage: a bar along the beam (10 cm), a bar across it (2 µm), how much the height is magnified against the length, and how deep the gas layer is.
+
 ## 2.2.3 — 2026-12-09
 
 - **"Show gas" slider in Core.** The slider that fades the gas in or out moved from the Display tab to Core, under the pressure, and is now labelled "Show gas".

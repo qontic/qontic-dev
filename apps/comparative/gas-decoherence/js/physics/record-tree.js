@@ -7,7 +7,7 @@
 //      different bins are orthogonal records, |γ| = 0.
 // Molecules are independent, so a history of n molecules has weight Π w_k P_k(b). Σ_k w_k P_k = P, so every
 // coarse-graining (K) and every selection leaves the global prediction unchanged.
-import { binProbabilities } from './engine.js?v=2.2.3';
+import { binProbabilities } from './engine.js?v=2.2.4';
 
 export function recordTree(S, pred, R, { bins = 8, molecules = 2 } = {}) {
   const total = R.reduce((a, r) => a + r.weight, 0);

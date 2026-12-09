@@ -1,7 +1,7 @@
-import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.2.3';
-import {drawPointers} from './render/pointers.js?v=2.2.3';
-import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.2.3';
-import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.2.3';
+import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.2.4';
+import {drawPointers} from './render/pointers.js?v=2.2.4';
+import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.2.4';
+import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.2.4';
 // Gas Decoherence: application state, controls, the stage and the animation loop.
 // Physics: js/physics/. Every molecule has one history (entry place, Pilot Wave quantile, collisions and kicks, G2 pass,
 // click) shared by the three views; switching view changes what is drawn, never the record.
@@ -11,39 +11,39 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.2.3';
-import { mountGasQuiz } from './quiz.js?v=2.2.3';
-import { setMathText, typesetLeaves } from './ui/math.js?v=2.2.3';
-import { pct } from './ui/format.js?v=2.2.3';
-import { gasNoun } from './gas-noun.js?v=2.2.3';
-import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.2.3';
-import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.2.3';
-import { draws, history, Flight } from './physics/simulate.js?v=2.2.3';
-import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.2.3';
-import { visibility } from './physics/predict.js?v=2.2.3';
-import { uniform } from './physics/numerics.js?v=2.2.3';
-import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.2.3';
-import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.2.3';
-import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.2.3';
-import { DetectorView, renderScreens } from './render/detector.js?v=2.2.3';
-import { COLORS, hexToRgb, applyTheme, THEME } from './render/palette.js?v=2.2.3';
-import { ForkTreeView } from './render/fork-tree.js?v=2.2.3';
-import { CollisionLab } from './render/lab.js?v=2.2.3';
-import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.2.3';
-import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.2.3';
-import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.2.3';
-import { storyPace } from './ui/pace.js?v=2.2.3';
-import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.2.3';
-import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.2.3';
-import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.2.3';
-import { drawLegend } from './render/ladder.js?v=2.2.3';
-import { LabelRegistry } from './ui/labels.js?v=2.2.3';
-import { mountLayout } from './ui/layout.js?v=2.2.3';
-import { mountMedia } from './ui/media.js?v=2.2.3';
-import { drawVp } from './ui/vp-plot.js?v=2.2.3';
-import { clickVisibility } from './ui/plots.js?v=2.2.3';
-import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.2.3';
-import { mountHelp } from './ui/help.js?v=2.2.3';
+import { APP_RELEASE } from './release.js?v=2.2.4';
+import { mountGasQuiz } from './quiz.js?v=2.2.4';
+import { setMathText, typesetLeaves } from './ui/math.js?v=2.2.4';
+import { pct } from './ui/format.js?v=2.2.4';
+import { gasNoun } from './gas-noun.js?v=2.2.4';
+import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.2.4';
+import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.2.4';
+import { draws, history, Flight } from './physics/simulate.js?v=2.2.4';
+import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.2.4';
+import { visibility } from './physics/predict.js?v=2.2.4';
+import { uniform } from './physics/numerics.js?v=2.2.4';
+import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.2.4';
+import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.2.4';
+import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.2.4';
+import { DetectorView, renderScreens } from './render/detector.js?v=2.2.4';
+import { COLORS, hexToRgb, applyTheme, THEME } from './render/palette.js?v=2.2.4';
+import { ForkTreeView } from './render/fork-tree.js?v=2.2.4';
+import { CollisionLab } from './render/lab.js?v=2.2.4';
+import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.2.4';
+import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.2.4';
+import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.2.4';
+import { storyPace } from './ui/pace.js?v=2.2.4';
+import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.2.4';
+import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.2.4';
+import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.2.4';
+import { drawLegend } from './render/ladder.js?v=2.2.4';
+import { LabelRegistry } from './ui/labels.js?v=2.2.4';
+import { mountLayout } from './ui/layout.js?v=2.2.4';
+import { mountMedia } from './ui/media.js?v=2.2.4';
+import { drawVp } from './ui/vp-plot.js?v=2.2.4';
+import { clickVisibility } from './ui/plots.js?v=2.2.4';
+import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.2.4';
+import { mountHelp } from './ui/help.js?v=2.2.4';
 
 export const APP_VERSION = APP_RELEASE.version;   // js/release.js; also the ?v= of every app file the page loads (tests/versions.test.mjs --write sets them)
 export const RELEASE_DATE = APP_RELEASE.date;
@@ -62,7 +62,7 @@ const S = {
   record: null, time: 0, playing: false, speed: 1, queue: 0, emitAcc: 0, instant: false, pending: 0,
   flights: new Map(), trails: [], focus: null, collapse: null, events: [], lastFocusS: 0, reduced: new Map(), images: new Map(),
   bins: 100, detView: 'all', drawn: 25, pcolor: 'opening', countHistory: [], theory: new Map(), modelKey: '', ghost: null,
-  carpet: new Carpet(ROWS, NF + 1), carpetC: null, gas: new GasField(), labelsOn: false, gasOn: true,
+  carpet: new Carpet(ROWS, NF + 1), carpetC: null, gas: new GasField(4500), labelsOn: false, gasOn: true,
   dpr: Math.min(3, devicePixelRatio || 1), debug: params.get('debug') === '1', fps: 0, frames: 0,
   treeBins: 8, treeMolecules: 3, treeMode: 'followed', treeSel: null, bottom: null,
   carpetK0: new Carpet(ROWS, NF + 1), carpetK1: new Carpet(ROWS, NF + 1), mode3d: false, scene3d: null, renderMode: params.get('renderer') === 'video', rngState: 1,
@@ -122,7 +122,7 @@ function theoryBins(subset, bins) {
 }
 
 // ------------------------------------------------------------------ workers: fast-forwarded clicks, reduced states, the carpet
-const sim = new Worker(new URL('./physics/sim-worker.js?v=2.2.3', import.meta.url), { type: 'module' });
+const sim = new Worker(new URL('./physics/sim-worker.js?v=2.2.4', import.meta.url), { type: 'module' });
 sim.onmessage = ({ data }) => {
   if (data.id !== S.batchId) return;
   S.pending = 0;
@@ -135,7 +135,7 @@ sim.onmessage = ({ data }) => {
   addEnsemble(data.count);
   noteCount();
 };
-const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.2.3', import.meta.url), { type: 'module' });
+const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.2.4', import.meta.url), { type: 'module' });
 let rhoSeq = 0; const rhoWaiting = new Map();
 rhoW.onmessage = ({ data }) => { const cb = rhoWaiting.get(data.id); rhoWaiting.delete(data.id); if (cb && !data.error) cb(data); };
 const askRho = (msg, cb) => { const id = ++rhoSeq; rhoWaiting.set(id, cb); rhoW.postMessage({ id, ...msg }); };
@@ -159,7 +159,7 @@ function requestReduced(e,dr){
   if(!dr.times.length)return;
   if(S.reduced.get(e.index)?.done)return;
   activeReduced?.terminate();
-  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.2.3',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.2.4',import.meta.url),{type:'module'});
   activeReduced=worker;
   const epoch=S.batchId, slot={frames:new Array(NF+1),last:-1,done:false};
   S.reduced.set(e.index,slot);
@@ -573,9 +573,29 @@ function updateReadouts() {
   $('gasReadout').textContent = p.gas === 'none' || !(p.p > 0) ? `V₀ ${pct(S.pred.V0)}` :
     `p₀ ${r.p0.toFixed(2)} ×10⁻⁶ mbar · p/p₀ ${r.n_complete.toFixed(2)}\nteaching kicks κ·p/p₀ = ${S.pred.nbar.toFixed(2)} (κ ${r.kappa.toFixed(2)})\nV/V₀ ${S.pred.ratio.toFixed(3)} · thermal λ ${(thermalWavelength(p.gas, p.T) * 1e3).toFixed(0)} pm`;
 }
+const GAS_LAYER_NM = 7;
+/** Gas molecules in the drawn layer: number density p/k_BT (p in 10⁻⁶ mbar = 10⁻⁴ Pa) times its volume 2L × 2w × depth. */
+function gasInLayer() { const p = S.prm; return (p.p * 1e-4 / (1.380649e-23 * p.T)) * (2 * S.setup.L) * (2 * S.setup.visWindow() * 1e-6) * (GAS_LAYER_NM * 1e-9); }
+/** The distance scale (header button): what the two axes of the stage measure in the real apparatus, and how deep the gas layer drawn is. */
+function drawScale(c, g) {
+  const light = document.body.classList.contains('qontic-light'), ink = light ? '#1d3442' : '#eaf4f8', back = light ? 'rgba(255,255,255,0.82)' : 'rgba(7,19,29,0.82)';
+  const Ltot = 2 * S.setup.L, w = S.setup.visWindow(), Wpx = g.g3X - g.g1X, Hpx = g.bottom - g.top;
+  const zBar = [0.1, 0.05, 0.02].find(v => v / Ltot * Wpx <= 0.4 * Wpx) ?? 0.02, xBar = [2, 1, 0.5].find(v => v / (2 * w) * Hpx <= 0.3 * Hpx) ?? 0.5;
+  const zPx = zBar / Ltot * Wpx, xPx = xBar / (2 * w) * Hpx, x0 = g.g1X + 26, y0 = g.bottom - 26, mag = Math.round((Hpx / (2 * w * 1e-6)) / (Wpx / Ltot) / 1000) * 1000;
+  const on = S.prm.gas !== 'none' && S.prm.p > 0, lines = [`height magnified ×${mag.toLocaleString('en-US')} against length`, ...(on ? [`gas: the ${Math.round(gasInLayer()).toLocaleString('en-US')} molecules of a layer ${GAS_LAYER_NM} nm deep`] : [])];
+  c.save(); c.font = '600 12px Inter, sans-serif'; const tw = Math.max(...lines.map(t => c.measureText(t).width));
+  c.fillStyle = back; c.fillRect(x0 - 20, y0 - xPx - 22, Math.max(zPx + 70, tw + 52), xPx + 22 + 20);
+  c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, y0 - xPx); c.lineTo(x0, y0); c.lineTo(x0 + zPx, y0);
+  for (const [a, b, dx, dy] of [[x0, y0 - xPx, 4, 0], [x0 + zPx, y0, 0, 4]]) { c.moveTo(a - dx, b - dy); c.lineTo(a + dx, b + dy); } c.stroke();
+  c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(`${xBar} µm`, x0 + 8, y0 - xPx + 2); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(`${Math.round(zBar * 100)} cm`, x0 + zPx / 2, y0 + 4);
+  c.font = '400 12px Inter, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; lines.forEach((t, i) => c.fillText(t, x0 + 58, y0 - xPx + 2 + 16 * i + (xPx > 40 ? 0 : 0)));
+  c.restore();
+}
 function configureGas() {
   const p = S.prm, on = p.gas !== 'none' && p.p > 0, region = gasRegion();
-  S.gas.configure(on ? 700 * p.p * 300 / p.T * Math.min(1.3, region[0] * region[1] / (726 * 616)) : 0, on ? (vThermal(p.gas, p.T) / p.v) * region[0] / STORY_SECONDS : 0);   // a density ∝ p/k_BT (700 p per 726 × 616 px, the flight region at 1440 × 900, at 300 K); speeds in the true ratio to the molecule's
+  // 2.2.4: the true number. The gas molecules of a layer GAS_LAYER_NM deep (into the screen) over the drawn region, 2L long and
+  // 2w high: N = (p / k_BT) · 2L · 2w · depth, about 370 at 0.5 × 10⁻⁶ mbar and 300 K. Speeds in the true ratio to the molecule's.
+  S.gas.configure(on ? gasInLayer() : 0, on ? (vThermal(p.gas, p.T) / p.v) * region[0] / STORY_SECONDS : 0);
 }
 for (const [id, key] of PHYS) $(id).addEventListener('input', e => { S.raw[key] = Number(e.target.value); rebuild(); });
 $('temperature').addEventListener('change', () => { if (S.prm.gas !== 'none' && S.prm.p > 0) caption(`At ${S.prm.T} K the same pressure holds ${S.prm.T > 300 ? 'fewer' : S.prm.T < 300 ? 'more' : 'the usual number of'} ${G(true)} (n = p/k_BT). That makes ${S.pred.nbar.toFixed(2)} collisions per molecule and fringes of ${pct(S.pred.V)}.`, 'sec-gas'); });
@@ -699,8 +719,8 @@ async function loadPhysics() {   // only KaTeX is loaded here
   physicsLoaded = true;
   const art = $('physicsContent');
   try {
-    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.2.3', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.2.3', import.meta.url).href);
+    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.2.4', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.2.4', import.meta.url).href);
     for (const el of document.querySelectorAll('#physicsContent .tex, #pageRationale .tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
     document.body.dataset.math = 'rendered';
   } catch (err) {
@@ -878,7 +898,7 @@ async function setMode3d(on) {
     S.loading3d = true; sync3dControls();
     try {
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
-      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.2.3'), timeout]);
+      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.2.4'), timeout]);
       S.scene3d = await Promise.race([createScene3D($('stageBox'), { reducedMotion: !S.renderMode && matchMedia('(prefers-reduced-motion: reduce)').matches }), timeout]);
       S.scene3d.onFree(() => sync3dControls()); S.scene3d.setTheme(THEME.light);
       if (S.renderMode) S.scene3d.setShot(S.renderShot ?? 'auto', { snap: true });
@@ -921,7 +941,7 @@ function render(now) {
   if (S.mode3d && S.scene3d) { const St = scene3dData(); S.scene3d.update(St); S.scene3d.render(geom.W, Math.max(40, geom.H - geom.status.h - 4), S.dpr); caption3d(St); stageLabels.begin(); stageLabels.placed = []; }
   else {
   oc.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-  storyStage.draw(oc, geom, storyState(), stageLabels, S.dpr);
+  storyStage.draw(oc, geom, storyState(), stageLabels, S.dpr); if (S.scaleOn) drawScale(oc, geom);
   }
   updateStatusLine(); sortLabel(); drawLegend($('legend'), S.colorMode, S.view, S.dpr);
   const gk = `${S.modelKey}/${S.prm.gas}/${S.prm.T}/${S.prm.p}`;
@@ -1200,7 +1220,7 @@ recDialog.innerHTML = `<div class="qontic-record-heading"><h2>Record</h2><button
 document.body.append(recDialog);
 recDialog.querySelector('[data-close]').addEventListener('click', () => recDialog.close());
 mountMedia({ picture: $('picture'), record: $('record'), save: $('saveVideo'), region: $('recRegion'), fps: $('recFps'), size: $('recSize'), status: t => { $('recStatus').textContent = t; } });
-mountQonticMedia({ stage: $('stage'), controls: ctl, filename: 'gas-decoherence', labelNode: viewLabel, getCanvases: () => [overlay, $('detector')], onRecord: () => recDialog.showModal() });
+mountQonticMedia({ stage: $('stage'), controls: ctl, filename: 'gas-decoherence', labelNode: viewLabel, scaleControl: { getVisible: () => !!S.scaleOn, setVisible: v => { S.scaleOn = !!v; } }, getCanvases: () => [overlay, $('detector')], onRecord: () => recDialog.showModal() });
 { // the 2D | 3D switch sits with the template's buttons at the top right (as in N-Slits), not in the controls
   const bar = document.getElementById('qontic-media-tools'), ref = bar?.querySelector('button');
   if (bar && ref) {
@@ -1316,7 +1336,7 @@ window.__qonticRender = {
     if (S.mode3d && S.scene3d) { S.scene3d.update(scene3dData()); S.scene3d.render(g.W, g.H - g.status.h - 4, ss); sc.setTransform(1, 0, 0, 1, 0, 0); sc.fillStyle = COLORS.bg; sc.fillRect(0, 0, R.stageC.width, R.stageC.height); sc.drawImage(S.scene3d.canvas, 0, 0, R.stageC.width, R.stageC.height * (g.H - g.status.h - 4) / g.H);
       sc.setTransform(ss, 0, 0, ss, 0, 0); captionFlush(); drawStatusOnCanvas(sc, g); draw3dCaptionOnCanvas(sc, g);
     }
-    else { sc.setTransform(ss, 0, 0, ss, 0, 0); storyStage.draw(sc, g, storyState(), stageLabels, ss); captionFlush(); drawStatusOnCanvas(sc, g); }
+    else { sc.setTransform(ss, 0, 0, ss, 0, 0); storyStage.draw(sc, g, storyState(), stageLabels, ss); if (S.scaleOn) drawScale(sc, g); captionFlush(); drawStatusOnCanvas(sc, g); }
     detector.canvas = R.detC; detector.c = R.detC.getContext('2d');
     drawDetector({ dpr: ss, wallTime: S.time, cssW: R.detW / R.scale, cssH: R.height / R.scale }, g.top, g.bottom);
     const o = R.out.getContext('2d'); o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
@@ -1356,8 +1376,8 @@ window.__deco.setMode3d = setMode3d;
 let katexLoading = null;
 function loadKatexForHelp() {
   if (window.katex) return Promise.resolve();
-  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.2.3', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.2.3', import.meta.url).href));
+  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.2.4', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.2.4', import.meta.url).href));
 }
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => physicsSection(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
 if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});

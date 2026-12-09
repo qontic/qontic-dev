@@ -4,9 +4,9 @@
 // density ρ(x, x; s) (js/physics/master.js). The carpet grid (N = 384 over 16 periods) resolves the G1 packets and
 // keeps the wrap-around of the periodic box out of the counted window. With gas, the localisation term
 // −n̄[1 − η(x − x′)]ρ lowers each harmonic downstream of where the collisions happen; at s = 1 the contrast is V₀e^{−p/p₀}.
-import { Setup } from './apparatus.js?v=2.2.3';
-import { evolveRho, initialRho, density } from './master.js?v=2.2.3';
-import { harmonics, NH } from './predict.js?v=2.2.3';
+import { Setup } from './apparatus.js?v=2.2.4';
+import { evolveRho, initialRho, density } from './master.js?v=2.2.4';
+import { harmonics, NH } from './predict.js?v=2.2.4';
 
 /** A carpet grid with the apparatus of S (same d, v, L, gratings, mass), N = 384 points over ±W. */
 export function carpetSetup(S, { N = 384, W = 8 } = {}) {
