@@ -5,8 +5,8 @@
 //   velocity: the Pilot Wave guidance field dx/ds = 2D Im(ψ*∂ₓψ)/|ψ|² (the same law as the equal-quantile rule);
 //   quantumPotential: Q = −D (∂ₓ²R)/R with R = |ψ| (Philippidis, Dewdney and Hiley 1979), in rad per unit s;
 //   wigner: W(x, p) = (1/π) ∫ ρ(x + y, x − y) e^{−2ipy} dy of a density matrix on a uniform grid (p in rad/µm).
-import { fft, ifft } from './numerics.js?v=2.2.1';
-import { wavePlanes, NS } from './story.js?v=2.2.1';
+import { fft, ifft } from './numerics.js?v=2.2.2';
+import { wavePlanes, NS } from './story.js?v=2.2.2';
 
 /** The G2 openings' parts of the molecule's wave after G2 (planes f ≥ NS/2) and, per plane, Σₙ|ψₙ|² (Float32Array on S.x). */
 export function openingParts(S, mol, { minWeight = 1e-5 } = {}) {

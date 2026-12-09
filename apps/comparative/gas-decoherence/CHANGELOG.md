@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.2 — 2026-12-09
+
+- **A molecule that G2 stops is shown.** "Follow one molecule" (and Send 1) now follows whatever the next molecule does. If G2 stops it, its wave is followed to G2 and a red mark shows the bar that absorbs it, with a sentence for the view in use; no wave is drawn beyond G2 and there is no click. Before, such a molecule was recorded without being drawn, and only a sentence said so.
+- **Gas molecules as small wave packets.** Each gas molecule is drawn as a soft blob, its own small wave packet; in Pilot Wave the particle is the dot inside. Before, the gas was drawn as dots in every view, while the C₇₀ was a wave. The blobs are enlarged: a real packet is about 0.03 nm across.
+- Display → Gas particles fades the gas in or out, as before.
+
 ## 2.2.1 — 2026-12-07
 
 From Pablo's look at 2.2.0: it was not clear how molecules are fired, and the striking gas molecule showed up before the strike.

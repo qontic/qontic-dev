@@ -3,7 +3,7 @@
 // stopped), the third and fourth quarter, the screen bin. The angle of a sector is its Born weight; a ring appears when its record is
 // written, so the structure grows while the molecule flies. The followed branch is outlined in white. Sectors under 0.5° are not
 // drawn one by one (their ring shows a faint fill), so the drawing never decides a weight.
-import { COLORS } from './palette.js?v=2.2.1';
+import { COLORS } from './palette.js?v=2.2.2';
 
 const RING_KIND = ['slice', 'slice', 'g2', 'slice', 'slice', 'screen'];
 const KICK = ['#f7cf9a', '#f0b56a', '#f0a24a', '#d98a35', '#c8742a'];

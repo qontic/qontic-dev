@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.2.1';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.2.1';
-import { gPath } from '../physics/scattering.js?v=2.2.1';
+import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.2.2';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.2.2';
+import { gPath } from '../physics/scattering.js?v=2.2.2';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -214,7 +214,7 @@ export class StoryStage {
         for (const seg of pw.segs ?? [{ img: pw.img, s0: 0, s1: 1 }]) { if (!seg.img || seg.s1 <= seg.s0) continue; this.fadeWake(c, g, seg.img, seg.s0, seg.s1, s => k * Math.min(1, seg.s1 > 0.999 ? 1 : (seg.s1 - s) / 0.06, seg.s0 < 0.001 ? 1 : (s - seg.s0) / 0.06)); } });   // a segment's ends taper (no hard edge)
       c.restore();
     }
-    if (St.gasOn) St.gas.draw(c, g);
+    if (St.gasOn) St.gas.draw(c, g, St.view);
     if (m && St.view === 'pilot' && St.ensemble) this.ensemblePaths(c, g, St, y);
     if (m && St.phase !== 'none') {
       // the wake: where this molecule's wave has been, fading behind the packet
@@ -229,12 +229,18 @@ export class StoryStage {
       if (St.phase !== 'landed' || St.fade > 0) {
         this.paint(g, St, St.waves);
         c.save(); c.imageSmoothingEnabled = true; c.globalAlpha = St.phase === 'landed' ? St.fade : 1;
-        c.beginPath(); c.rect(g.sourceX, g.top, g.g3X - g.sourceX, g.bottom - g.top); c.clip();
+        c.beginPath(); c.rect(g.sourceX, g.top, (St.stoppedAtG2 && St.view === 'orthodox' ? g.sX(0.5) : g.g3X) - g.sourceX, g.bottom - g.top); c.clip();   // Orthodox: once G2 has absorbed the molecule, no wave beyond G2
         c.drawImage(this.buf, g.sourceX, g.top, g.g3X - g.sourceX, g.bottom - g.top); c.restore();
       }
     }
     this.apparatus(c, g, St, y);
     if (m) this.collision(c, g, St, y, k);
+    if (m && St.stoppedAtG2) {   // 2.2.2: G2 absorbed this molecule on a bar: a mark where, and no wave beyond G2
+      const px = g.sX(0.5), py = y(m.track.Xg + St.e.shift), col = document.body.classList.contains('qontic-light') ? '#b3261e' : '#ff8a7a';
+      c.strokeStyle = col; c.lineWidth = 2.2; c.beginPath(); c.moveTo(px - 6, py - 6); c.lineTo(px + 6, py + 6); c.moveTo(px - 6, py + 6); c.lineTo(px + 6, py - 6); c.stroke();
+      c.beginPath(); c.arc(px, py, 11, 0, 2 * Math.PI); c.lineWidth = 1.2; c.stroke();
+      c.font = '600 12px Inter, sans-serif'; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('stopped by G2', px + 16, py);
+    }
     if (m && St.view === 'pilot' && St.arrows) this.arrows(c, g, St, y);
     if (m && St.view === 'pilot') this.pilot(c, g, St, y, k);
     if (m && St.view === 'pilot' && St.zoomData) this.zoom(c, g, St, labels);
@@ -322,7 +328,8 @@ export class StoryStage {
       if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // the track it came along, drawn only once it has struck
         c.moveTo(px - dir[0] * speed * 0.12, py - dir[1] * speed * 0.12); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
       c.restore();
-      if (before) { const a = St.gasOn ? (St.gas?.alpha ?? 0.55) : 0; if (a > 0) { c.fillStyle = `rgba(240,162,74,${a})`; c.beginPath(); c.arc(ax, ay, 1.6, 0, 2 * Math.PI); c.fill(); } }   // before the strike it looks like any other gas molecule
+      if (before && St.gasOn && St.gas?.sprite) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); c.drawImage(St.gas.sprite, ax - 5.5, ay - 5.5, 11, 11); c.restore();
+        if (St.view === 'pilot') { c.fillStyle = 'rgba(255,214,160,0.9)'; c.beginPath(); c.arc(ax, ay, 1.1, 0, 2 * Math.PI); c.fill(); } }   // before the strike it looks like any other gas molecule
       else {
         // after: the atom's state is two packets, one per path, whose overlap is η (computed); drawn as two discs of radius ρ
         // whose centres are δ apart with exp(−δ²/(8ρ²·0.35)) ≈ η, clipped at full separation

@@ -1,11 +1,11 @@
-import {drawGasCloud} from './guidance-cloud.js?v=2.2.1';
+import {drawGasCloud} from './guidance-cloud.js?v=2.2.2';
 // Stage of the gas-decoherence app: the Talbot–Lau interferometer on linear axes (z compressed by a stated factor).
 // What is computed: the carpet (the sum of the |ψ(x, s)|² of the molecules that have landed, so it forms as they land),
 // the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot Wave
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
 // behind the Labels toggle): the gas particles between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
-import { COLORS, sequentialLUT, THEME } from './palette.js?v=2.2.1';
+import { COLORS, sequentialLUT, THEME } from './palette.js?v=2.2.2';
 
 const LUT = sequentialLUT();
 const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs = 0.2 of the flight
@@ -114,10 +114,19 @@ export class GasField {
   }
   /** Positions are fractions of the flight region; dt in seconds; W, H the region in px. */
   step(dt, W, H) { for (let i = 0; i < this.n; i++) { this.x[i] = (this.x[i] + this.vx[i] * dt / W + 1) % 1; this.y[i] = (this.y[i] + this.vy[i] * dt / H + 1) % 1; } }
-  draw(c, g) {   // round dots of radius 1.6 px, alpha set by Display → Gas particles (0.55 at full), so their motion shows; one path for all
+  /** 2.2.2: each gas molecule has its own small wave packet. Orthodox and Many Worlds draw the packets (soft blobs, no particle);
+   *  Pilot Wave draws each packet with its particle inside. The packets are drawn enlarged: a real one is about 0.03 nm across, far
+   *  less than a pixel. Alpha set by Display → Gas particles. */
+  draw(c, g, view = 'pilot') {
     const W = g.g3X - g.g1X, H = g.bottom - g.top, a = this.alpha ?? 0.55; if (a <= 0) return;
-    c.fillStyle = `rgba(240,162,74,${a})`; c.beginPath();
-    for (let i = 0; i < this.n; i++) { const x = g.g1X + this.x[i] * W, y = g.top + this.y[i] * H; c.moveTo(x + 1.6, y); c.arc(x, y, 1.6, 0, 2 * Math.PI); }
+    if (!this.sprite) { const sp = this.sprite = document.createElement('canvas'); sp.width = sp.height = 20; const q = sp.getContext('2d'), gr = q.createRadialGradient(10, 10, 0, 10, 10, 10);
+      gr.addColorStop(0, 'rgba(240,162,74,0.85)'); gr.addColorStop(0.45, 'rgba(240,162,74,0.3)'); gr.addColorStop(1, 'rgba(240,162,74,0)'); q.fillStyle = gr; q.fillRect(0, 0, 20, 20); }
+    c.save(); c.globalAlpha = Math.min(1, a / 0.55); const R = 5.5;
+    for (let i = 0; i < this.n; i++) c.drawImage(this.sprite, g.g1X + this.x[i] * W - R, g.top + this.y[i] * H - R, 2 * R, 2 * R);
+    c.restore();
+    if (view !== 'pilot') return;
+    c.fillStyle = `rgba(255,214,160,${Math.min(1, a / 0.55 * 0.9)})`; c.beginPath();
+    for (let i = 0; i < this.n; i++) { const x = g.g1X + this.x[i] * W, y = g.top + this.y[i] * H; c.moveTo(x + 1.1, y); c.arc(x, y, 1.1, 0, 2 * Math.PI); }
     c.fill();
   }
 }
@@ -205,7 +214,7 @@ export function drawStage(c, g, S, labels) {
   c.clearRect(0, 0, g.W, g.H); c.fillStyle = COLORS.bg; c.fillRect(0, 0, g.W, g.H);
   labels.begin();
   if (S.carpetImg) { c.save(); c.imageSmoothingEnabled = true; c.globalAlpha = (S.view === 'pilot' ? 0.5 : 0.7) * (S.carpetK ?? 1); c.drawImage(S.carpetImg, ...region); c.restore(); }
-  if (S.gasOn && S.gas) S.gas.draw(c, g);
+  if (S.gasOn && S.gas) S.gas.draw(c, g, S.view);
   const F = S.focus;
   if (F && F.image && (F.fade ?? 1) > 0) {   // the molecule in view: its history as a wake behind the packet; after it lands, a 1 s fade
     const sF = Math.min(1, F.s), x1 = g.sX(sF), planes = F.image.width, part = Math.max(1, Math.round(sF * (planes - 1)) + 1), fade = F.fade ?? 1;

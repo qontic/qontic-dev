@@ -41,7 +41,7 @@ export const HELP = {
   vacuum: ['Pilot Wave: draw where the same molecule would have gone without gas (dashed), and where it would have landed (hollow ring).', '', 'sec-pilot'],
   ensemble: ['Pilot Wave: draw the whole paths of the possible positions.', '', 'sec-pilot'],
   arrows: ['Pilot Wave: arrows for the sideways guidance, beyond the straight ray.', '', 'sec-pilot'],
-  gasAtoms: ['Draw the gas particles. Their places are illustrative; their number and speed follow the pressure and temperature.', '', 'sec-stage-gas'],
+  gasAtoms: ['Fade the gas in or out. Each gas molecule has its own small wave packet, drawn as a soft blob; in Pilot Wave its particle is the dot inside. A real packet is about 0.03 nm across, far less than a pixel, so the blobs are drawn enlarged. Their places are illustrative; their number and speed follow the pressure and temperature.', '', 'sec-stage-gas'],
   hood: ['Under the hood: the molecule entangled with the gas, its density matrix ρ(x, x′) and the path coherence γ.', String.raw`\rho(x,x') \to \eta(x-x')\,\rho(x,x')`, 'sec-hood'],
   view3d: ['The same run in 3D, with camera shots (Auto follows the story).', '', 'sec-stage-3d'],
 };
