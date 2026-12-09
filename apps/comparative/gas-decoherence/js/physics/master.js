@@ -6,9 +6,9 @@
 // at s = ½. Steps: Strang splitting, ½ flight (exact, FFT) · localisation (exact in x) · ½ flight, so the scheme is
 // completely positive and trace preserving between the gratings. ρ is stored row-major (row x, column x′), unnormalised
 // after G2 (its trace is then the G2 transmission).
-import { fft, ifft } from './numerics.js?v=2.2.2';
-import { propagate } from './predict.js?v=2.2.2';
-import { etaGauss } from './scattering.js?v=2.2.2';
+import { fft, ifft } from './numerics.js?v=2.2.3';
+import { propagate } from './predict.js?v=2.2.3';
+import { etaGauss } from './scattering.js?v=2.2.3';
 
 /** ρ₀ of the molecules from G1 slit 0 (trace Σ ρ_ii dx = 1); with `u`, the pure state of one molecule entering at u. */
 export function initialRho(S, { u = null } = {}) {

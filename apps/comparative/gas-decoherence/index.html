@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.2.2">
+<link rel="stylesheet" href="css/inter.css?v=2.2.3">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.2.2">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.2.2","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.2.2","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.2.2"}}</script>
-<script type="module" src="js/main.js?v=2.2.2"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.2.3">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.2.3","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.2.3","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.2.3"}}</script>
+<script type="module" src="js/main.js?v=2.2.3"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -25,6 +25,7 @@
 
     <div class="qapp-tab" data-tab="core">
             <div class="ctl-row slider"><label for="pressure">Pressure<span class="help" data-help="pressure" role="button" tabindex="0" aria-label="What the pressure does"></span></label><input id="pressure" type="range" min="0" max="3" step="0.05" value="0.5"><output id="pressureOut"></output></div>
+      <div class="ctl-row slider"><label for="gasDim">Show gas<span class="help" data-help="gasAtoms" role="button" tabindex="0" aria-label="What this does"></span></label><input id="gasDim" type="range" min="0" max="100" step="5" value="100"><output id="gasDimOut">100 %</output></div>
       <div class="ctl-row" data-level-min="standard"><label for="gas">Gas<span class="help" data-help="gas" role="button" tabindex="0" aria-label="What the gas choice does"></span></label><select id="gas"></select></div>
       <div class="run-row"><button type="button" class="qontic-app-toggle" id="sendOne">Follow one molecule</button></div>
       <div class="run-row send-row" id="sizes"><select id="sendCount" aria-label="How many molecules to send" data-level-min="standard"><option value="1">1</option><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select><button type="button" class="qontic-app-toggle" id="send">Send 1,000 molecules</button></div>
@@ -76,7 +77,6 @@
       <div class="check-row" data-level-min="standard"><label class="check" data-only="pilot"><input type="checkbox" id="vacuumPath" checked> Pilot Wave: the same molecule without collisions</label><button type="button" class="help" data-help="vacuum" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="ensemblePaths"> Pilot Wave: whole paths of the possible positions</label><button type="button" class="help" data-help="ensemble" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="arrowsToggle"> Pilot Wave: guidance arrows (sideways, beyond the straight ray)</label><button type="button" class="help" data-help="arrows" aria-label="What this does"></button></div>
-      <div class="ctl-row slider"><label for="gasDim">Gas particles<span class="help" data-help="gasAtoms" role="button" tabindex="0" aria-label="What this does"></span></label><input id="gasDim" type="range" min="0" max="100" step="5" value="100"><output id="gasDimOut">100 %</output></div>
       <div class="check-row" data-level-min="expert"><label class="check"><input type="checkbox" id="moleculePanel"> Under the hood: entanglement, ρ(x, x′), γ</label><button type="button" class="help" data-help="hood" aria-label="What this does"></button></div>
     </div>
     <div class="vp-card" data-level-max="basic"><canvas id="vpPlot" role="img" aria-label="Fringes left against gas pressure: the model, the 2003 measurement and your runs"></canvas><p class="vp-cap"><span class="vp-key vp-model"></span>model <span class="vp-key vp-data"></span>2003 measured <span class="vp-key vp-run"></span>your runs</p></div>

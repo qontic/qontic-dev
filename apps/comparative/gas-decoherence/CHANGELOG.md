@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.3 — 2026-12-09
+
+- **"Show gas" slider in Core.** The slider that fades the gas in or out moved from the Display tab to Core, under the pressure, and is now labelled "Show gas".
+
 ## 2.2.2 — 2026-12-09
 
 - **A molecule that G2 stops is shown.** "Follow one molecule" (and Send 1) now follows whatever the next molecule does. If G2 stops it, its wave is followed to G2 and a red mark shows the bar that absorbs it, with a sentence for the view in use; no wave is drawn beyond G2 and there is no click. Before, such a molecule was recorded without being drawn, and only a sentence said so.
