@@ -11,7 +11,7 @@
 //   segment:  { step, index, weight, stem, x0, y0, x1, y1, angle, data }        (bush segments: stem false, bush true)
 //   fork:     { step, gamma, alpha, angles: [direction of every child] }
 //   nodes:    stem points, nodes[0] the origin and nodes[i + 1] the end of step i
-import { forkAngle } from './fork-layout.js?v=2.2.4';
+import { forkAngle } from './fork-layout.js?v=2.2.5';
 
 export function layoutStem(steps, { origin = [0, 0], stemLength = 1, sideLength = 0.62, bush = null } = {}) {
   const segments = [], forks = [], nodes = [[origin[0], origin[1]]];

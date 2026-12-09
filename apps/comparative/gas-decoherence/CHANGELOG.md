@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.5 — 2026-12-09
+
+- **The gas stands still when the app is stopped.** It moved even when nothing was running.
+- **Gas molecules as wavelets.** Each gas molecule is drawn as a small wave packet with crests across its direction of motion; the round blobs of 2.2.2 still read as little balls. In Pilot Wave the particle is the dot inside.
+- **Gas layer** (Display, from Standard): the depth of the layer of gas drawn, 2, 7 or 20 nm. The number of molecules is the real one for that depth; if it would exceed what can be drawn, a thinner layer is shown and the distance scale says which. The molecules are drawn as moving within the layer.
+- **Gas speeds** (Display, from Standard): "slowed across" (as before) or "true". With true speeds a molecule stays in the drawn layer for about 20 ps, so each frame shows other molecules.
+- **The distance scale can be dragged** anywhere on the stage.
+
 ## 2.2.4 — 2026-12-09
 
 - **The real number of gas molecules.** The gas drawn is now the gas of a layer 7 nm deep: its number is the real density p/k_BT times the drawn region (0.44 m long, 10 µm high, 7 nm deep), about 370 molecules at 0.5 × 10⁻⁶ mbar and 300 K. Before, the number followed the pressure only in proportion and changed with the size of the canvas.

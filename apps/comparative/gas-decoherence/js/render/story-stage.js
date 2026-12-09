@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.2.4';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.2.4';
-import { gPath } from '../physics/scattering.js?v=2.2.4';
+import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.2.5';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.2.5';
+import { gPath } from '../physics/scattering.js?v=2.2.5';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -328,7 +328,7 @@ export class StoryStage {
       if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // the track it came along, drawn only once it has struck
         c.moveTo(px - dir[0] * speed * 0.12, py - dir[1] * speed * 0.12); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
       c.restore();
-      if (before && St.gasOn && St.gas?.sprite) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); c.drawImage(St.gas.sprite, ax - 5.5, ay - 5.5, 11, 11); c.restore();
+      if (before && St.gasOn && St.gas) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); St.gas.wavelet(c, ax, ay, dir[0], dir[1]); c.restore();
         if (St.view === 'pilot') { c.fillStyle = 'rgba(255,214,160,0.9)'; c.beginPath(); c.arc(ax, ay, 1.1, 0, 2 * Math.PI); c.fill(); } }   // before the strike it looks like any other gas molecule
       else {
         // after: the atom's state is two packets, one per path, whose overlap is η (computed); drawn as two discs of radius ρ
