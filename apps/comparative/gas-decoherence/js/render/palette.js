@@ -20,6 +20,13 @@ export const COLORS = DARK_COLORS;   // dark-theme values; the canvas context ma
 // Not themed here: the shared quiz's canvas (js/quiz.js draws its own light picture) and canvases marked __qNoTheme (the 3D view's
 // sprite masks, labels and screen glow; render/scene-3d.js sets its own colours for each theme).
 export const THEME = { light: false, version: 0 };
+// 2.3.1: the C₇₀ (particle, path, collision marks, click) takes a colour by the number of gas molecules that have struck it so far,
+// and a gas molecule that has struck takes its own colour. None of these is the amber of the gas. Display → Colours by collisions.
+export const OPT = { byCollisions: true };
+const BY_COLLISIONS = ['#ffffff', '#ff5fd2', '#a98bff', '#5aa8ff'];   // 0, 1, 2, 3 or more
+export const collisionColor = n => (OPT.byCollisions ? BY_COLLISIONS[Math.min(3, n)] : n ? '#f0a24a' : '#ffffff');
+export const collisionMarkColor = n => (OPT.byCollisions ? BY_COLLISIONS[Math.min(3, n)] : '#ffffff');   // the point of a collision: never the gas colour
+export const gasStruckColor = () => (OPT.byCollisions ? '#c8f560' : '#f0a24a');
 const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gam = v => { v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; };
 const RGB_MEMO = new Map();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.1 — 2026-12-10
+
+- **Colours by number of collisions** (on by default; Display, from Standard). The C₇₀ is white until a gas molecule strikes it, magenta after one collision, violet after two, blue after three or more. Its path changes colour at each collision, and the mark at the collision, the particle and its click on the screen take the same colours. Before, struck molecules and the collision marks were amber, the colour of the gas.
+- **A gas molecule that has struck turns green** and flies on, carrying its record. Before, it kept the gas colour and faded at once.
+
 ## 2.3.0 — 2026-12-10
 
 Pablo could not follow the app and expected it to work like N-Slits. Four changes in that direction.

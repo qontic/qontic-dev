@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.3.0';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.3.0';
-import { gPath } from '../physics/scattering.js?v=2.3.0';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb } from './palette.js?v=2.3.1';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.3.1';
+import { gPath } from '../physics/scattering.js?v=2.3.1';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -335,9 +335,11 @@ export class StoryStage {
         // whose centres are δ apart with exp(−δ²/(8ρ²·0.35)) ≈ η, clipped at full separation
         const rB = 9, eta = col.eta, sep = Math.min(4.2 * rB, rB * Math.sqrt(Math.max(0, 8 * 0.35 * Math.log(1 / Math.max(eta, 1e-9))))), fade = Math.max(0, 1 - age / 0.16);
         const nx = -dir[1], ny = dir[0];
-        c.globalAlpha = 0.85 * fade;
-        glow(c, ax + nx * sep / 2, ay + ny * sep / 2, COLORS.pathA, rB + 3, 0, k); glow(c, ax - nx * sep / 2, ay - ny * sep / 2, COLORS.pathB, rB + 3, 0, k);
-        c.globalAlpha = 1;
+        if (St.pathsOn) { c.globalAlpha = 0.85 * fade;   // with the two paths shown: its state as two packets, one per path
+          glow(c, ax + nx * sep / 2, ay + ny * sep / 2, COLORS.pathA, rB + 3, 0, k); glow(c, ax - nx * sep / 2, ay - ny * sep / 2, COLORS.pathB, rB + 3, 0, k); c.globalAlpha = 1; }
+        else if (St.gas && ax > g.g1X && ax < g.g3X && ay > g.top && ay < g.bottom) { const h = hexToRgb(gasStruckColor()).map(v => Math.round(255 * v)), f2 = Math.max(0, 1 - age / 0.4);   // 2.3.1: the gas molecule that has struck flies on in its own colour, carrying the record
+          c.save(); c.globalAlpha = f2; St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), h);
+          if (St.view === 'pilot') { c.fillStyle = gasStruckColor(); c.beginPath(); c.arc(ax, ay, 1.6, 0, 2 * Math.PI); c.fill(); } c.restore(); }
         if (fade > 0.3 && age < 0.05 && ax > g.g1X + 40 && ax < g.g3X - 40 && ay > g.top + 30 && ay < g.bottom - 10) St.recordLabel = [ax, ay - sep / 2 - rB - 6];   // only while the atom is near the strike
       }
       // the two paths that make one fringe: they leave one G1 point, pass two G2 openings ξ apart and meet again at G3
@@ -351,7 +353,7 @@ export class StoryStage {
       }
     }
     for (const [j, col] of m.collisions.entries()) if (col.s <= sc && Math.abs(St.colX[j]) < St.w) {   // a passed collision: an amber mark
-      c.strokeStyle = rgba(COLORS.gas, 0.8); c.lineWidth = 1.4; c.beginPath(); c.arc(g.sX(col.s), y(St.colX[j]), 4, 0, 2 * Math.PI); c.stroke();
+      c.strokeStyle = collisionMarkColor(j + 1); c.lineWidth = 2; c.beginPath(); c.arc(g.sX(col.s), y(St.colX[j]), 5, 0, 2 * Math.PI); c.stroke();   // 2.3.1: the colour the molecule takes from here on, never the gas colour
     }
   }
 
@@ -430,10 +432,12 @@ export class StoryStage {
       if (St.twinOn && diverged) { c.strokeStyle = 'rgba(255,255,255,0.45)'; c.setLineDash([4, 4]); c.lineWidth = 1.2; path(m.twin.X, sc, m.twin.alive, m.twin.Xg); c.setLineDash([]);
         const Xt = (!m.twin.alive && sc >= 0.5 ? m.twin.Xg : atS(m.twin.X, sc)) + shift; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2; c.beginPath(); c.arc(g.sX(sc), y(Xt), 6.5, 0, 2 * Math.PI); c.stroke(); }
       c.strokeStyle = 'rgba(7,19,29,0.85)'; c.lineWidth = 5; path(m.track.X, sc, m.track.alive, m.track.Xg);   // a dark halo, so the particle's own path stands above the two coloured path lines
-      c.strokeStyle = '#ffffff'; c.lineWidth = 2; path(m.track.X, sc, m.track.alive, m.track.Xg);
+      { const cuts = [0, ...m.collisions.map(q => q.s).filter(q => q < sc), sc]; c.lineWidth = 2;   // 2.3.1: the path changes colour at each collision
+        for (let i = 0; i + 1 < cuts.length; i++) { c.strokeStyle = collisionColor(i); c.beginPath(); const f0 = Math.floor(cuts[i] * NS), f1 = Math.round(Math.min(1, cuts[i + 1]) * NS);
+          for (let f = f0; f <= f1; f++) { const s = f / NS, X = (!m.track.alive && s >= 0.5 ? m.track.Xg : m.track.X[f]) + shift; if (f > f0) c.lineTo(g.sX(s), y(X)); else c.moveTo(g.sX(s), y(X)); } c.stroke(); } }
       const X = (!m.track.alive && sc >= 0.5 ? m.track.Xg : atS(m.track.X, sc)) + shift;
       c.fillStyle = 'rgba(7,19,29,0.85)'; c.beginPath(); c.arc(g.sX(sc), y(X), 7, 0, 2 * Math.PI); c.fill();
-      glow(c, g.sX(sc), y(X), '#ffffff', 11, 3, k);
+      glow(c, g.sX(sc), y(X), collisionColor(m.collisions.filter(q => q.s <= sc).length), 11, 3, k);
     }
     c.restore();
   }
@@ -444,8 +448,8 @@ export class StoryStage {
     for (const p of St.batch) {
       if (p.stopped) { c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 1; this.poly(c, g, y, p.trail); const [s, X] = p.trail.at(-1), u = g.sX(s), v = y(X); c.strokeStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.moveTo(u - 3, v - 3); c.lineTo(u + 3, v + 3); c.moveTo(u + 3, v - 3); c.lineTo(u - 3, v + 3); c.stroke(); continue; }   // stopped by G2: a white cross
       if (St.view === 'pilot' && p.twin) { c.strokeStyle = 'rgba(255,255,255,0.28)'; c.setLineDash([3, 4]); c.lineWidth = 1; this.poly(c, g, y, p.twin); c.setLineDash([]); const t = p.twin.at(-1); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.arc(g.sX(t[0]), y(t[1]), 3.2, 0, 2 * Math.PI); c.stroke(); }
-      c.strokeStyle = p.struck ? rgba(COLORS.gas, 0.5) : 'rgba(255,255,255,0.4)'; c.lineWidth = 1.1; this.poly(c, g, y, p.trail);
-      const [s, X] = p.trail.at(-1); glow(c, g.sX(s), y(X), p.struck ? COLORS.gas : '#ffffff', 6, 1.6, k);
+      c.strokeStyle = rgba(collisionColor(p.n ?? (p.struck ? 1 : 0)), p.struck ? 0.6 : 0.4); c.lineWidth = 1.1; this.poly(c, g, y, p.trail);
+      const [s, X] = p.trail.at(-1); glow(c, g.sX(s), y(X), collisionColor(p.n ?? (p.struck ? 1 : 0)), 6, 1.6, k);
     }
     c.restore();
   }
@@ -459,7 +463,7 @@ export class StoryStage {
     c.strokeStyle = 'rgba(227,242,248,0.85)'; c.lineWidth = 1.5; c.beginPath(); let gam = 1; c.moveTo(g.g1X, y0 + 1.5);
     for (const col of m.collisions) { if (col.s > sc) break; c.lineTo(g.sX(col.s), y0 + 1.5 + (1 - gam) * (h - 3)); gam = col.gamma; c.lineTo(g.sX(col.s), y0 + 1.5 + (1 - gam) * (h - 3)); }
     c.lineTo(g.sX(sc), y0 + 1.5 + (1 - gam) * (h - 3)); c.stroke();
-    for (const col of m.collisions) if (col.s <= sc) { c.fillStyle = COLORS.gas; c.fillRect(g.sX(col.s) - 1.5, y0 - 3, 3, h + 6); }
+    for (const [j, col] of m.collisions.entries()) if (col.s <= sc) { c.fillStyle = collisionMarkColor(j + 1); c.fillRect(g.sX(col.s) - 1.5, y0 - 3, 3, h + 6); }
   }
 
   labelsFor(c, g, St, labels, y) {

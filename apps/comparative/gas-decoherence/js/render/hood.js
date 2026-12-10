@@ -6,7 +6,7 @@
 //      ridges, |x − x′| = ξ g(s) apart, are the coherence between the two paths that make one fringe.
 //   3. γ = Π η along the flight, and the fringe visibility it leaves: V₀ γ.
 //   4. For experts, the Wigner function W(x, p) of ρ: violet where it is negative (interference), fading at each collision.
-import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.3.0';
+import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.3.1';
 
 const LUT = sequentialLUT();
 const PH = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));

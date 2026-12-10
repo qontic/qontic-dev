@@ -1,11 +1,11 @@
-import {drawGasCloud} from './guidance-cloud.js?v=2.3.0';
+import {drawGasCloud} from './guidance-cloud.js?v=2.3.1';
 // Stage of the gas-decoherence app: the Talbot–Lau interferometer on linear axes (z compressed by a stated factor).
 // What is computed: the carpet (the sum of the |ψ(x, s)|² of the molecules that have landed, so it forms as they land),
 // the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot Wave
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
 // behind the Labels toggle): the gas particles between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
-import { COLORS, sequentialLUT, THEME } from './palette.js?v=2.3.0';
+import { COLORS, sequentialLUT, THEME } from './palette.js?v=2.3.1';
 
 const LUT = sequentialLUT();
 const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs = 0.2 of the flight
@@ -119,10 +119,11 @@ export class GasField {
   /** Each gas molecule has its own small wave packet, drawn as a wavelet: a soft envelope with a few crests across its direction of
    *  motion (2.2.5; before, a round blob that read as a little ball). Orthodox and Many Worlds draw the wavelets only; Pilot Wave
    *  adds the particle, a dot inside. Drawn enlarged: a real packet is about 0.03 nm across. Alpha set by Core → Show gas. */
-  wavelet(c, x, y, ux, uy, base = c.getTransform()) {
-    if (!this.sprite) { const N = 28, sp = this.sprite = document.createElement('canvas'); sp.width = sp.height = N; const q = sp.getContext('2d'), im = q.createImageData(N, N);
+  wavelet(c, x, y, ux, uy, base = c.getTransform(), rgb = null) {
+    const key = rgb ? rgb.join() : 'gas', cache = this.sprites ??= new Map(); this.sprite = cache.get(key);
+    if (!this.sprite) { const N = 28, sp = this.sprite = document.createElement('canvas'); cache.set(key, sp); const [cr0, cg0, cb0] = rgb ?? [240, 170, 84]; sp.width = sp.height = N; const q = sp.getContext('2d'), im = q.createImageData(N, N);
       for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) { const dx = xx - (N - 1) / 2, dy = yy - (N - 1) / 2, env = Math.exp(-(dx * dx + dy * dy) / (2 * 4.6 * 4.6)), cr = Math.cos(Math.PI * dx / 4.5) ** 2, k = 4 * (yy * N + xx);
-        im.data[k] = 240; im.data[k + 1] = 170; im.data[k + 2] = 84; im.data[k + 3] = Math.round(255 * 0.8 * env * (0.12 + 0.88 * cr)); }
+        im.data[k] = cr0; im.data[k + 1] = cg0; im.data[k + 2] = cb0; im.data[k + 3] = Math.round(255 * 0.8 * env * (0.12 + 0.88 * cr)); }
       q.putImageData(im, 0, 0); }
     const n = Math.hypot(ux, uy) || 1, cs = ux / n, sn = uy / n, R = 9;
     c.setTransform(base.a * cs, base.d * sn, -base.a * sn, base.d * cs, base.a * x + base.e, base.d * y + base.f); c.drawImage(this.sprite, -R, -R, 2 * R, 2 * R); c.setTransform(base);

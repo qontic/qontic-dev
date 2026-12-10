@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.3.0';
+import { pct } from '../ui/format.js?v=2.3.1';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME } from './palette.js?v=2.3.0';
-import { clickVisibility } from '../ui/plots.js?v=2.3.0';
+import { COLORS, THEME, collisionColor } from './palette.js?v=2.3.1';
+import { clickVisibility } from '../ui/plots.js?v=2.3.1';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -77,7 +77,7 @@ export class DetectorView {
     const hits = S.record.hits, ev = S.record.events, r = hits.length > 20000 ? 0.7 : hits.length > 3000 ? 0.9 : 1.2;
     for (let i = this.drawnUpTo; i < hits.length; i++) {
       const e = ev[hits[i]], y = yOf(e.hit);
-      c.fillStyle = e.ncol ? 'rgba(245,190,140,0.8)' : 'rgba(219,232,239,0.75)';
+      c.fillStyle = e.ncol ? collisionColor(e.ncol) : 'rgba(219,232,239,0.75)';
       for (const col of cols) if (inSubset(e, col.subset)) c.fillRect(col.x0 + 3 + (col.stripW - 6) * jitter(e.id) - r, y - r, 2 * r, 2 * r);
     }
     this.drawnUpTo = hits.length;
@@ -166,8 +166,8 @@ export function renderScreens(view, S, top, bottom, labels) {
         if (col.sel !== undefined && cls(dx) !== col.sel) return;
         take(col, X, early); if (Math.abs(X) <= w) col.xs.push(X);
         const many = rec.hits.length > 3000, r = (early || many ? 0.6 : 1.25) * (THEME.light ? 1.15 : 1), struck = ncol > 0 && !col.twin;   // a dark mark on a light ground loses more of its antialiased edge: 15 % larger in the light theme
-        g.fillStyle = struck ? (early ? 'rgba(240,162,74,0.5)' : many ? 'rgba(247,207,154,0.55)' : 'rgba(247,207,154,0.95)') : (early ? 'rgba(200,226,236,0.55)' : many ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)');
-        g.fillRect(col.x0 + 3 + (col.stripW - 6) * jitter(id + (early ? 7919 : 0)) - r, yOf(X) - r, 2 * r, 2 * r);
+        g.globalAlpha = struck ? (early ? 0.55 : many ? 0.7 : 1) : 1; g.fillStyle = struck ? collisionColor(ncol) : (early ? 'rgba(200,226,236,0.55)' : many ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)');
+        g.fillRect(col.x0 + 3 + (col.stripW - 6) * jitter(id + (early ? 7919 : 0)) - r, yOf(X) - r, 2 * r, 2 * r); g.globalAlpha = 1;
       }
     });
     for (const col of cols) {   // the fringe visibility of the column's own clicks (first harmonic, ± √(2/N)); a sorted group's fringes are shifted, so its V is the magnitude

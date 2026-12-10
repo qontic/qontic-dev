@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.3.0">
+<link rel="stylesheet" href="css/inter.css?v=2.3.1">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.3.0">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.3.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.3.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.3.0"}}</script>
-<script type="module" src="js/main.js?v=2.3.0"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.3.1">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.3.1","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.3.1","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.3.1"}}</script>
+<script type="module" src="js/main.js?v=2.3.1"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -71,6 +71,7 @@
       <div data-level-min="expert" class="ctl-row"><label for="colorMode">Wave colour</label><select id="colorMode" title="How the wave is coloured"><option value="crests" selected>Brightness and crests</option><option value="phase">Phase as hue</option><option value="interference">Interference</option></select><button type="button" class="help" data-help="colorMode" aria-label="What this is: Wave colour"></button></div>
       <div class="check-row" data-level-min="expert"><label class="check" data-only="pilot"><input type="checkbox" id="cloudToggle"> Pilot Wave: possible positions</label><button type="button" class="help" data-help="cloud" aria-label="What this does"></button></div>
       <div data-level-min="standard" class="ctl-row"><label for="detView">Detector</label><select id="detView"><option value="all">All molecules</option><option value="k0">No collision</option><option value="k1">At least one collision</option><option value="sorted">Sorted by gas record</option></select><button type="button" class="help" data-help="detView" aria-label="What this is: Detector"></button></div>
+      <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="colByCol" checked> Colours by number of collisions</label><button type="button" class="help" data-help="colByCol" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="slowMo"> Slow motion at G2 and at collisions</label><button type="button" class="help" data-help="slowMo" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="pathsToggle"> Two paths at a collision</label><button type="button" class="help" data-help="pathsToggle" aria-label="What this does"></button></div>
       <div data-level-min="standard" class="ctl-row"><label for="gasDepth">Gas layer</label><select id="gasDepth"><option value="2">2 nm deep</option><option value="7" selected>7 nm deep</option><option value="20">20 nm deep</option></select><button type="button" class="help" data-help="gasDepth" aria-label="What this is: Gas layer"></button></div>
