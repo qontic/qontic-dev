@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.2 — 2026-12-10
+
+- **One molecule first.** The highlighted button is "Send one molecule" (before, "Follow one molecule", with "Send 1,000 molecules" highlighted).
+- **The wave as a packet.** Only the packets of the molecules in flight are drawn, as in N-Slits: no wake behind the packet, no faint waves of earlier molecules, no accumulated beam during a Send. So there is no wave on the stage when no molecule is in flight. Display → Wave trails brings them back (from Standard). In Pilot Wave a Send now shows each particle's packet too.
+- **The packet changes colour with the collisions**, like the particle, the path and the click.
+- **More colours.** One to six or more collisions: magenta, violet, blue, cyan, red, yellow (before, blue from three on).
+- **Show gas starts at 10 %.**
+- **Colours** (Display): the colour of the molecule before any collision and the colour of the gas can be chosen.
+- **A compact Display tab**: one line per control, with its help button on the same line.
+
 ## 2.3.1 — 2026-12-10
 
 - **Colours by number of collisions** (on by default; Display, from Standard). The C₇₀ is white until a gas molecule strikes it, magenta after one collision, violet after two, blue after three or more. Its path changes colour at each collision, and the mark at the collision, the particle and its click on the screen take the same colours. Before, struck molecules and the collision marks were amber, the colour of the gas.

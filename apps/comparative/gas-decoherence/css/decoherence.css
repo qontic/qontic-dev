@@ -395,10 +395,10 @@ html.qontic-light .qontic-footer a { color: #0b5f73; }
 /* the shared header stays navy in both themes, so its view label keeps the light text colour */
 .qontic-header-tools > .qontic-stage-label { color: #a9c4d2; }
 /* Send is the primary action (filled), Sort and Restore secondary (outlined, quieter), in both themes */
-#send.qontic-app-toggle { background: #55d8e6; border-color: #55d8e6; color: #04121b; font-weight: 600; }
-#send.qontic-app-toggle:hover { background: #7cecff; border-color: #7cecff; color: #04121b; }
-html.qontic-light #send.qontic-app-toggle { background: #0b6f7f; border-color: #0b6f7f; color: #ffffff; }
-html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-color: #075c69; color: #ffffff; }
+#sendOne.qontic-app-toggle { background: #55d8e6; border-color: #55d8e6; color: #04121b; font-weight: 600; }
+#sendOne.qontic-app-toggle:hover { background: #7cecff; border-color: #7cecff; color: #04121b; }
+html.qontic-light #sendOne.qontic-app-toggle { background: #0b6f7f; border-color: #0b6f7f; color: #ffffff; }
+html.qontic-light #sendOne.qontic-app-toggle:hover { background: #075c69; border-color: #075c69; color: #ffffff; }
 .qapp-controls .qontic-defaults { color: var(--gd-text-dim); border-color: var(--border-color); font-weight: 400; }
 /* a slider row that does not fit the panel (about 900-1280 px wide) puts its value on a second line instead of past the panel's edge */
 .ctl-row.slider { flex-wrap: wrap; row-gap: 2px; }
@@ -448,3 +448,15 @@ html.qontic-light #send.qontic-app-toggle:hover { background: #075c69; border-co
 .vp-model { height: 2px; background: #b8d8e2; }
 .vp-data { width: 6px; height: 6px; border: 1.2px solid currentColor; opacity: 0.7; }
 .vp-run { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* 2.3.2: a compact Display tab: one line per control (label, control, help), smaller type and gaps */
+[data-tab="display"] .check-row { display: flex; align-items: center; gap: 6px; margin: 1px 0; min-height: 24px; }
+[data-tab="display"] .check-row label.check { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.2; margin: 0; }
+[data-tab="display"] .check-row .help, [data-tab="display"] .ctl-row .help { flex: 0 0 auto; margin: 0; position: static; }
+[data-tab="display"] .ctl-row { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; column-gap: 8px; margin: 2px 0; min-height: 28px; }
+[data-tab="display"] .ctl-row > label { font-size: 13px; white-space: nowrap; margin: 0; }
+[data-tab="display"] .ctl-row select { min-width: 0; width: 100%; height: 26px; padding: 0 6px; font-size: 13px; }
+[data-tab="display"] .color-row { grid-template-columns: max-content max-content max-content; column-gap: 12px; }
+[data-tab="display"] .color-title { font-size: 13px; }
+[data-tab="display"] .swatch { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+[data-tab="display"] .swatch input[type="color"] { width: 28px; height: 20px; padding: 0; border: 1px solid var(--gd-border-hi, #5a7a8a); border-radius: 4px; background: none; cursor: pointer; }

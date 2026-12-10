@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb } from './palette.js?v=2.3.1';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.3.1';
-import { gPath } from '../physics/scattering.js?v=2.3.1';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.3.2';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.3.2';
+import { gPath } from '../physics/scattering.js?v=2.3.2';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -206,9 +206,9 @@ export class StoryStage {
     this.ensure(g, dpr);
     const m = St.mol, e = St.e, sc = St.sc, k = Math.round(c.getTransform().a * 100) / 100;
     // the beam of many molecules (batches): the ensemble carpet
-    if (St.carpetImg) { c.save(); c.globalAlpha = St.carpetAlpha; c.imageSmoothingEnabled = true; c.drawImage(St.carpetImg, ...region); c.restore(); }
-    if (St.backdrop) { c.save(); c.globalAlpha = St.backdropAlpha ?? 0.22; c.imageSmoothingEnabled = true; c.drawImage(St.backdrop, ...region); c.restore(); }   // the average of many molecules
-    if (St.pastWakes?.length) {   // the wakes of the last molecules, fading: the stage keeps the waves that crossed it
+    if (St.carpetImg && St.trailsOn) { c.save(); c.globalAlpha = St.carpetAlpha; c.imageSmoothingEnabled = true; c.drawImage(St.carpetImg, ...region); c.restore(); }
+    if (St.backdrop && St.trailsOn) { c.save(); c.globalAlpha = St.backdropAlpha ?? 0.22; c.imageSmoothingEnabled = true; c.drawImage(St.backdrop, ...region); c.restore(); }   // the average of many molecules
+    if (St.pastWakes?.length && St.trailsOn) {   // the wakes of the last molecules, fading: the stage keeps the waves that crossed it
       c.save(); c.imageSmoothingEnabled = true;
       St.pastWakes.slice(0, 2).forEach((pw, i) => { const k = [0.16, 0.07][i] * (i === 0 && St.phase === 'landed' ? 1 - St.fade : 1);   // the last two molecules' waves, faint
         for (const seg of pw.segs ?? [{ img: pw.img, s0: 0, s1: 1 }]) { if (!seg.img || seg.s1 <= seg.s0) continue; this.fadeWake(c, g, seg.img, seg.s0, seg.s1, s => k * Math.min(1, seg.s1 > 0.999 ? 1 : (seg.s1 - s) / 0.06, seg.s0 < 0.001 ? 1 : (s - seg.s0) / 0.06)); } });   // a segment's ends taper (no hard edge)
@@ -219,7 +219,7 @@ export class StoryStage {
     if (m && St.phase !== 'none') {
       // the wake: where this molecule's wave has been, fading behind the packet
       const wakeS = Math.min(1, sc - 1.2 * PACKET_SIGMA);
-      if (St.wake && sc > 0) {
+      if (St.wake && sc > 0 && St.trailsOn) {   // 2.3.2: the wake is off unless Display → Wave trails; the wave is drawn as a packet
         c.save(); c.imageSmoothingEnabled = true;
         const sEnd = Math.min(1, sc), fade = s => (0.06 + 0.3 * (s / sEnd) ** 2) * (1 - Math.exp(-((s - sc) ** 2) / (2 * (1.1 * PACKET_SIGMA) ** 2))) * St.fade;   // fades out under the packet: no edge
         for (const seg of St.wakeSegments || [{ img: St.wake, s0: 0, s1: 1 }]) { const s1 = Math.min(seg.s1, sEnd); if (s1 > seg.s0) this.fadeWake(c, g, seg.img, seg.s0, s1, fade); }   // one smooth fade: no seams
@@ -228,6 +228,7 @@ export class StoryStage {
       }
       if (St.phase !== 'landed' || St.fade > 0) {
         this.paint(g, St, St.waves);
+        if ((St.nCol > 0 || OPT.probe !== '#ffffff') && (OPT.byCollisions || !St.nCol)) { const x = this.ctx; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.45; x.fillStyle = collisionColor(St.nCol); x.fillRect(0, 0, this.buf.width, this.buf.height); x.restore(); }   // 2.3.2: the packet takes the colour of its number of collisions
         c.save(); c.imageSmoothingEnabled = true; c.globalAlpha = St.phase === 'landed' ? St.fade : 1;
         c.beginPath(); c.rect(g.sourceX, g.top, (St.stoppedAtG2 && St.view === 'orthodox' ? g.sX(0.5) : g.g3X) - g.sourceX, g.bottom - g.top); c.clip();   // Orthodox: once G2 has absorbed the molecule, no wave beyond G2
         c.drawImage(this.buf, g.sourceX, g.top, g.g3X - g.sourceX, g.bottom - g.top); c.restore();
@@ -250,10 +251,10 @@ export class StoryStage {
       const R = 120, Z = 24, sp = this.slabSprite ??= document.createElement('canvas'); sp.width = Z; sp.height = R;
       const sc = sp.getContext('2d'), img = this.slabImg ??= sc.createImageData(Z, R), zg = this.slabZ ??= Float32Array.from({ length: Z }, (_, z) => Math.exp(-0.5 * ((z + 0.5 - Z / 2) / (Z / 6)) ** 2));
       const H = g.bottom - g.top, zw = Math.max(16, 2.4 * PACKET_SIGMA * (g.g3X - g.g1X));   // ±3 σ of the sprite across zw
-      c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = 0.75;
+      c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = St.view === 'pilot' ? 0.45 : 0.75;
       for (const sl of St.slabs) {
-        const d = img.data;
-        for (let r = 0; r < R; r++) { const v = sl.col[r], a = v < 0.03 ? 0 : Math.min(1, Math.sqrt(v)); for (let z = 0; z < Z; z++) { const o = 4 * (r * Z + z); d[o] = 150; d[o + 1] = 235; d[o + 2] = 220; d[o + 3] = 255 * a * zg[z]; } }
+        const d = img.data, tint = sl.n > 0 || OPT.probe !== '#ffffff' ? hexToRgb(collisionColor(sl.n)).map(v => Math.round(255 * v)) : [150, 235, 220];   // the packet takes the colour of its number of collisions
+        for (let r = 0; r < R; r++) { const v = sl.col[r], a = v < 0.03 ? 0 : Math.min(1, Math.sqrt(v)); for (let z = 0; z < Z; z++) { const o = 4 * (r * Z + z); d[o] = tint[0]; d[o + 1] = tint[1]; d[o + 2] = tint[2]; d[o + 3] = 255 * a * zg[z]; } }
         sc.putImageData(img, 0, 0);
         c.drawImage(sp, g.sX(sl.s) - zw / 2, g.top, zw, H);
       }
@@ -328,7 +329,7 @@ export class StoryStage {
       if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // the track it came along, drawn only once it has struck
         c.moveTo(px - dir[0] * speed * 0.12, py - dir[1] * speed * 0.12); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
       c.restore();
-      if (before && St.gasOn && St.gas) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); St.gas.wavelet(c, ax, ay, dir[0], dir[1]); c.restore();
+      if (before && St.gasOn && St.gas) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), OPT.gas === '#f0a24a' ? null : hexToRgb(OPT.gas).map(v => Math.round(255 * v))); c.restore();
         if (St.view === 'pilot') { c.fillStyle = 'rgba(255,214,160,0.9)'; c.beginPath(); c.arc(ax, ay, 1.1, 0, 2 * Math.PI); c.fill(); } }   // before the strike it looks like any other gas molecule
       else {
         // after: the atom's state is two packets, one per path, whose overlap is η (computed); drawn as two discs of radius ρ

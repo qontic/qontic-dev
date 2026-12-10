@@ -22,11 +22,11 @@ export const COLORS = DARK_COLORS;   // dark-theme values; the canvas context ma
 export const THEME = { light: false, version: 0 };
 // 2.3.1: the C₇₀ (particle, path, collision marks, click) takes a colour by the number of gas molecules that have struck it so far,
 // and a gas molecule that has struck takes its own colour. None of these is the amber of the gas. Display → Colours by collisions.
-export const OPT = { byCollisions: true };
-const BY_COLLISIONS = ['#ffffff', '#ff5fd2', '#a98bff', '#5aa8ff'];   // 0, 1, 2, 3 or more
-export const collisionColor = n => (OPT.byCollisions ? BY_COLLISIONS[Math.min(3, n)] : n ? '#f0a24a' : '#ffffff');
-export const collisionMarkColor = n => (OPT.byCollisions ? BY_COLLISIONS[Math.min(3, n)] : '#ffffff');   // the point of a collision: never the gas colour
-export const gasStruckColor = () => (OPT.byCollisions ? '#c8f560' : '#f0a24a');
+export const OPT = { byCollisions: true, probe: '#ffffff', gas: '#f0a24a' };   // probe, gas: Display → Colours (2.3.2)
+const BY_COLLISIONS = ['#ffffff', '#ff5fd2', '#a98bff', '#5aa8ff', '#4fe3ff', '#ff6b6b', '#fff06a'];   // 0, 1, 2, 3, 4, 5, 6 or more
+export const collisionColor = n => (!n ? OPT.probe : OPT.byCollisions ? BY_COLLISIONS[Math.min(6, n)] : OPT.gas);
+export const collisionMarkColor = n => (OPT.byCollisions ? BY_COLLISIONS[Math.min(6, n)] : '#ffffff');   // the point of a collision: never the gas colour
+export const gasStruckColor = () => (OPT.byCollisions ? '#c8f560' : OPT.gas);
 const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gam = v => { v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; };
 const RGB_MEMO = new Map();
