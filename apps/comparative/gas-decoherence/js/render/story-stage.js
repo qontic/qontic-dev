@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.4';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.4.4';
-import { gPath } from '../physics/scattering.js?v=2.4.4';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.5.0';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.5.0';
+import { gPath } from '../physics/scattering.js?v=2.5.0';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -325,7 +325,7 @@ export class StoryStage {
     const m = St.mol, sc = St.sc, Wf = g.g3X - g.g1X;
     for (const [j, col] of m.collisions.entries()) {
       const age = sc - col.s; if (age < -0.12 || age > 0.16) continue;
-      const X = St.colX[j], px = g.sX(col.s), py = y(X), dir = St.atomDir[j], speed = St.atomSpeed * Wf;   // px per unit s
+      const X = St.colX[j], px = g.sX(col.s), py = y(X), dir = St.atomDir[j], speed = (St.atomSpeeds?.[j] ?? St.atomSpeed) * Wf;   // px per unit s
       // the striking atom (amber), on a straight line through the collision point at the collision time; it barely changes course
       const ax = px + dir[0] * speed * age, ay = py + dir[1] * speed * age, before = age < 0;
       if (!before && St.steer?.[j] !== undefined && St.gas?.hidden) St.gas.hidden.add(St.steer[j]);   // from the strike on it is drawn here, in the colour of a molecule that has struck

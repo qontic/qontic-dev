@@ -1,11 +1,11 @@
-import {drawGasCloud} from './guidance-cloud.js?v=2.4.4';
+import {drawGasCloud} from './guidance-cloud.js?v=2.5.0';
 // Stage of the gas-decoherence app: the Talbot–Lau interferometer on linear axes (z compressed by a stated factor).
 // What is computed: the carpet (the sum of the |ψ(x, s)|² of the molecules that have landed, so it forms as they land),
 // the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot Wave
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
 // behind the Labels toggle): the gas particles between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
-import { COLORS, sequentialLUT, THEME, OPT, hexToRgb } from './palette.js?v=2.4.4';
+import { COLORS, sequentialLUT, THEME, OPT, hexToRgb } from './palette.js?v=2.5.0';
 
 const LUT = sequentialLUT();
 const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs = 0.2 of the flight
@@ -115,7 +115,7 @@ export class GasField {
   /** Positions are fractions of the flight region; dt in seconds; W, H the region in px. */
   step(dt, W, H) {
     if (this.trueSpeeds) { if (dt > 0) for (let i = 0; i < this.n; i++) { this.x[i] = this.rand(); this.y[i] = this.rand(); } return; }   // true speeds: a molecule is in the drawn layer for about 20 ps, so every frame shows other molecules
-    for (let i = 0; i < this.n; i++) { this.x[i] = (this.x[i] + this.vx[i] * dt / W + 1) % 1; this.y[i] = (this.y[i] + this.vy[i] * dt / H + 1) % 1; } }
+    for (let i = 0; i < this.n; i++) { this.x[i] = ((this.x[i] + this.vx[i] * dt / W) % 1 + 1) % 1; this.y[i] = ((this.y[i] + this.vy[i] * dt / H) % 1 + 1) % 1; } }   // 2.5.0: right also for a step longer than one stage width
   /** Each gas molecule has its own small wave packet, drawn as a wavelet: a soft envelope with a few crests across its direction of
    *  motion (2.2.5; before, a round blob that read as a little ball). Orthodox and Many Worlds draw the wavelets only; Pilot Wave
    *  adds the particle, a dot inside. Drawn enlarged: a real packet is about 0.03 nm across. Alpha set by Core → Show gas. */

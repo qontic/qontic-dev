@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0 — 2026-12-10
+
+- **The gas on the stage makes the collisions.** Until now the app drew a molecule's collisions from the collision rate first and then steered a gas molecule to the chosen place and time. Now the molecule you follow (Send one molecule, Repeat, Start) starts with no collisions decided. The gas molecules fly freely, and a collision happens when one of them reaches the molecule. The wave, the path and the click are computed again from that moment.
+- **How it is calibrated.** A gas molecule strikes when it passes within a capture distance of the molecule's place; that distance is set from the gas as drawn so that the mean number of collisions per flight is the model's (about 0.7 at 0.5 × 10⁻⁶ mbar), and it follows the pressure. It is far larger, relative to the stage, than a real collision distance. The direction of the kick is the gas molecule's; its size comes from the model's kick distribution.
+- **Every followed molecule is shown**, also those that G2 stops (64 %): whether a molecule passes G2 can depend on its collisions, so the app no longer picks the ones that pass in advance.
+- **Unchanged:** molecules of a Send, replays, and the gas at true speeds take their collisions from the collision rate, with no gas molecule shown arriving.
+- New test `tests/live-gas.test.mjs`: the strikes are Poisson with the model's mean and uniform over the flight; 3,000 clicks of molecules struck by the drawn gas show the predicted visibility.
+
 ## 2.4.4 — 2026-12-10
 
 - **No track line for the gas molecule that struck.** The dotted line from the collision point to the departing gas molecule stayed on the stage after the molecule had left and read as a course drawn in advance. It is gone: the struck molecule turns green at the collision and flies away, nothing else.

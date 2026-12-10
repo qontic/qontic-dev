@@ -1,7 +1,7 @@
 // Quantiles of a molecule's band-limited density |ψ|² (pure; no DOM). The grid samples a band-limited wave; its spectrum,
 // zero-padded `up` times, gives the density between grid points, and the CDF is integrated with the density linear in
 // each fine cell. F(X) and F⁻¹(u) are exact inverses of each other on that representation.
-import { fft, ifft } from './numerics.js?v=2.4.4';
+import { fft, ifft } from './numerics.js?v=2.5.0';
 
 export function bandLimited(S, re, im, up = 4) {
   const N = S.N, M = up * N, kr = Float64Array.from(re), ki = Float64Array.from(im); fft(kr, ki);
