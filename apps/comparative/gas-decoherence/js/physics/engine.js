@@ -1,9 +1,9 @@
 // The engine's entry points (port of qontic_gas/api.py and environment.py): setups from parameters, the gas physics,
 // the predictions for the page, the record weights for the Many Worlds tree and the environment summary.
-import { DEFAULTS, LIMITS, GASES, RATE_MODELS } from './constants.js?v=2.4.1';
-import { Setup } from './apparatus.js?v=2.4.1';
-import { Beam, blur, pattern, visibility, fringePhase, g3Scan, NH } from './predict.js?v=2.4.1';
-import { rateInfo, pathSeparation, IGauss, etaGauss, gPath } from './scattering.js?v=2.4.1';
+import { DEFAULTS, LIMITS, GASES, RATE_MODELS } from './constants.js?v=2.4.2';
+import { Setup } from './apparatus.js?v=2.4.2';
+import { Beam, blur, pattern, visibility, fringePhase, g3Scan, NH } from './predict.js?v=2.4.2';
+import { rateInfo, pathSeparation, IGauss, etaGauss, gPath } from './scattering.js?v=2.4.2';
 
 export function parseParams(q = {}) {
   const p = { ...DEFAULTS };

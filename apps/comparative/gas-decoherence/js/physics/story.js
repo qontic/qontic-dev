@@ -6,10 +6,10 @@
 //   (the same rule for other quantiles, each with its own place inside the packet), and its vacuum twin (the same quantile and
 //   the same G2 draw, no kicks);
 //   Many Worlds: at each collision, the sibling branches with the other kick bins (bin means), evolved to the screen.
-import { propagate } from './predict.js?v=2.4.1';
-import { quantileAt, cdfAt, gridLinear } from './quantile.js?v=2.4.1';
-import { pathSeparation, gPath, etaGauss } from './scattering.js?v=2.4.1';
-import { uniform, erf } from './numerics.js?v=2.4.1';
+import { propagate } from './predict.js?v=2.4.2';
+import { quantileAt, cdfAt, gridLinear } from './quantile.js?v=2.4.2';
+import { pathSeparation, gPath, etaGauss } from './scattering.js?v=2.4.2';
+import { uniform, erf } from './numerics.js?v=2.4.2';
 
 export const NS = 160;              // planes s = f/NS
 export const KICK_BINS = 5;         // equal-probability bins of the kick (Many Worlds records)

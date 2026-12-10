@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.2 — 2026-12-10
+
+- **The gas molecule that strikes is one of the gas molecules on the stage.** It flies in on a straight course like every other one, at the same brightness, and nothing marks it before the collision. At the collision it turns green and flies on along the same line. In 2.4.1 it appeared from nowhere at the collision; before that, it was drawn brighter than the rest as it approached.
+
 ## 2.4.1 — 2026-12-10
 
 - **No sign of a collision before it happens.** The gas molecule that will strike is no longer drawn approaching (a bright dot gave it away). It appears at the collision, struck, and flies on.
