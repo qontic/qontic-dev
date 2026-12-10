@@ -5,9 +5,9 @@
 //   collisions: number ~ Poisson(n̄), times uniform over the flight, kicks q ~ N(0, (1/2ℓ)²): ψ → ψ e^{iqx} (|ψ|² and X unchanged);
 //   G2 at s = ½: the molecule passes with probability T₂(X)² (the grating at X); then ψ → T₂ψ and the quantile is recomputed at the same X;
 //   the click at X(1), shown moved by a whole number of periods into the counted screen.
-import { uniform, normal, poisson } from './numerics.js?v=2.2.5';
-import { propagate } from './predict.js?v=2.2.5';
-import { quantileAt, cdfAt } from './quantile.js?v=2.2.5';
+import { uniform, normal, poisson } from './numerics.js?v=2.3.0';
+import { propagate } from './predict.js?v=2.3.0';
+import { quantileAt, cdfAt } from './quantile.js?v=2.3.0';
 
 export function draws(S, seed, index, nbarOfV, dv = 0) {
   let u = 0;

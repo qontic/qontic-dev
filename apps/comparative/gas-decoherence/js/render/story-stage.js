@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.2.5';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.2.5';
-import { gPath } from '../physics/scattering.js?v=2.2.5';
+import { COLORS, sequentialLUT, cyclicColor } from './palette.js?v=2.3.0';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.3.0';
+import { gPath } from '../physics/scattering.js?v=2.3.0';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -342,7 +342,7 @@ export class StoryStage {
       }
       // the two paths that make one fringe: they leave one G1 point, pass two G2 openings ξ apart and meet again at G3
       const show = age < 0 ? 0 : Math.max(0, 1 - age / 0.12);   // the two paths light up at the strike, not before
-      if (show > 0) {
+      if (show > 0 && St.pathsOn) {   // 2.3.0: off unless Display → Two paths at a collision
         const xi = m.xi, x0 = X, pts = s => [g.sX(s), y(x0 + xi / 2 * gPath(s)), y(x0 - xi / 2 * gPath(s))];
         c.globalAlpha = 0.75 * show; c.lineWidth = 2;
         for (const [color, idx] of [[COLORS.pathA, 1], [COLORS.pathB, 2]]) { c.strokeStyle = color; c.beginPath(); for (const s of [0, 0.5, 1]) { const p = pts(s); if (s === 0) c.moveTo(p[0], p[idx]); else c.lineTo(p[0], p[idx]); } c.stroke(); }

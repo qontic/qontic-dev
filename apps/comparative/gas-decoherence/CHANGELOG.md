@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.0 — 2026-12-10
+
+Pablo could not follow the app and expected it to work like N-Slits. Four changes in that direction.
+
+- **Send shows the molecules.** "Send 1,000 molecules" now animates them, many in flight at once, as in N-Slits: their waves (Orthodox, Many Worlds) or their particles and paths (Pilot Wave), with the struck ones marked, and each click added to the screen when its molecule lands. Before, 1,000 or more were computed without any animation. "Skip to the end" (shown during a run) computes the rest at once; the speed control speeds the flights up.
+- **The expected pattern on the screen from the start.** The right panel shows the expected pattern with gas (solid) and without gas (dashed) before any click, and the clicks build up against them.
+- **No blue and pink lines.** The two paths of one fringe at a collision are no longer drawn unless Display → Two paths at a collision is on (from Standard).
+- **Steady time.** The followed molecule and the gas no longer slow down and speed up on their own; Display → Slow motion at G2 and at collisions brings that back (from Standard).
+
 ## 2.2.5 — 2026-12-09
 
 - **The gas stands still when the app is stopped.** It moved even when nothing was running.

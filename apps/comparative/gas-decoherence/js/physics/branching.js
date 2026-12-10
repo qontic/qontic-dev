@@ -8,8 +8,8 @@
 // The amount of branching is the Shannon entropy H = −Σ w log₂ w of the weights (conditional entropies add along the records),
 // and 2^H is the effective number of branches. Independent molecules add their entropies. Probabilities are the weights, never
 // the number of branches.
-import { binProbabilities } from './engine.js?v=2.2.5';
-import { kickBins, KICK_BINS } from './story.js?v=2.2.5';
+import { binProbabilities } from './engine.js?v=2.3.0';
+import { kickBins, KICK_BINS } from './story.js?v=2.3.0';
 
 export const SLICES = 4;
 const h = ws => ws.reduce((a, w) => (w > 0 ? a - w * Math.log2(w) : a), 0);
