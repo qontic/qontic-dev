@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.3 — 2026-12-10
+
+- **No gas-molecule track before or through the collision.** The dotted line of the gas molecule that struck ran on both sides of the collision point, so it read as a course drawn in advance. It now runs only from the collision point to where the struck molecule is.
+- **Repeat.** A box beside "Send one molecule": when ticked, a new molecule is sent after each one, until Stop or until the box is cleared.
+
 ## 2.4.2 — 2026-12-10
 
 - **The gas molecule that strikes is one of the gas molecules on the stage.** It flies in on a straight course like every other one, at the same brightness, and nothing marks it before the collision. At the collision it turns green and flies on along the same line. In 2.4.1 it appeared from nowhere at the collision; before that, it was drawn brighter than the rest as it approached.

@@ -1,9 +1,9 @@
 // Web Worker: histories of many molecules for fast-forward runs (no pictures). Same random numbers as the main thread.
 // With extra: true it also returns, for each molecule, its vacuum twin's click (the same start, quantile and G2 draw, no kicks) and
 // the fringe shift its kicks wrote, Δx = Σ (q/k) L g(s) (µm): the Pilot Wave twin screen and the record-sorted screen use them.
-import { parseParams, setupFrom, nsimFn } from './engine.js?v=2.4.2';
-import { draws, history } from './simulate.js?v=2.4.2';
-import { gPath } from './scattering.js?v=2.4.2';
+import { parseParams, setupFrom, nsimFn } from './engine.js?v=2.4.3';
+import { draws, history } from './simulate.js?v=2.4.3';
+import { gPath } from './scattering.js?v=2.4.3';
 
 onmessage = ({ data }) => {
   const { id, params, seed, first, count, extra = false } = data;

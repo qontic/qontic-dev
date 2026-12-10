@@ -3,8 +3,8 @@
 // Each still picture is drawn from the model (gratings, gas density ∝ pressure, predicted screen curves) and does not show the answer;
 // the Many Worlds picture would (separate branches), so it appears only after an answer.
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=10';
-import { typesetLeaves } from './ui/math.js?v=2.4.2';
-import { QUESTIONS, QUIZ_INTRO } from './quiz-text.js?v=2.4.2';
+import { typesetLeaves } from './ui/math.js?v=2.4.3';
+import { QUESTIONS, QUIZ_INTRO } from './quiz-text.js?v=2.4.3';
 
 const light = () => document.body.classList.contains('qontic-light');
 const ink = () => light()

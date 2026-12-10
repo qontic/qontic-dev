@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.2';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.4.2';
-import { gPath } from '../physics/scattering.js?v=2.4.2';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.3';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.4.3';
+import { gPath } from '../physics/scattering.js?v=2.4.3';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -330,8 +330,8 @@ export class StoryStage {
       const ax = px + dir[0] * speed * age, ay = py + dir[1] * speed * age, before = age < 0;
       if (!before && St.steer?.[j] !== undefined && St.gas?.hidden) St.gas.hidden.add(St.steer[j]);   // from the strike on it is drawn here, in the colour of a molecule that has struck
       c.save(); c.beginPath(); c.rect(g.g1X, g.top, g.g3X - g.g1X, g.bottom - g.top); c.clip();   // its track, short and inside the stage
-      if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // the track it came along, drawn only once it has struck
-        c.moveTo(px - dir[0] * speed * 0.12, py - dir[1] * speed * 0.12); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
+      if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // 2.4.3: only the track it has flown since the strike, from the collision point to where it is now
+        c.moveTo(px, py); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
       c.restore();
       // 2.4.1: nothing marks the gas molecule that will strike before it strikes (the stage does not know the future); it appears, struck, at the collision
       if (false && before && St.gasOn && St.gas) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), OPT.gas === '#f0a24a' ? null : hexToRgb(OPT.gas).map(v => Math.round(255 * v))); c.restore();

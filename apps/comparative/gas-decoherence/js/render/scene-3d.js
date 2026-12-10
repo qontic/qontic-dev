@@ -9,10 +9,10 @@
 // Pilot Wave particle, possible positions, paths and vacuum twin; Many Worlds kicked branches; Orthodox collapse.
 // Visual encodings, said in the caption: height is |ψ|; the lift of Many Worlds branch layers; the height of a click on the screen
 // (the model is one-dimensional across the gratings, so a click's height on the plate is drawn at random); gas particles' heights.
-import { COLORS, sequentialLUT, cyclicColor, hexToRgb, lightRGB } from './palette.js?v=2.4.2';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.4.2';
-import { gPath } from '../physics/scattering.js?v=2.4.2';
-import { PACKET_SIGMA } from './story-stage.js?v=2.4.2';
+import { COLORS, sequentialLUT, cyclicColor, hexToRgb, lightRGB } from './palette.js?v=2.4.3';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.4.3';
+import { gPath } from '../physics/scattering.js?v=2.4.3';
+import { PACKET_SIGMA } from './story-stage.js?v=2.4.3';
 
 const LUT = sequentialLUT();
 const LIN = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
