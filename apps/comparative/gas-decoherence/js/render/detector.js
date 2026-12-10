@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.4.0';
+import { pct } from '../ui/format.js?v=2.4.1';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME, collisionColor } from './palette.js?v=2.4.0';
-import { clickVisibility } from '../ui/plots.js?v=2.4.0';
+import { COLORS, THEME, collisionColor } from './palette.js?v=2.4.1';
+import { clickVisibility } from '../ui/plots.js?v=2.4.1';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -192,14 +192,17 @@ export function renderScreens(view, S, top, bottom, labels) {
   view.pick = S.mode === 'single' ? { x0: cols[0].x0, stripW: cols[0].stripW, top, bottom, w } : null;   // 2.4.0: where the click dots are, for click-to-replay
   const shared = peakOf(cols);   // the pair shares one scale; the sorted classes each have their own (their sizes differ)
   for (const col of cols) {
-    const peak = S.mode === 'sorted' || S.mode === 'trio' ? peakOf([col]) : shared, sx = (col.hx1 - col.hx0) / peak;
+    // 2.4.1: on the single screen the expected pattern keeps one size whatever the number of clicks: the no-gas curve's peak at 85 % of
+    // the panel. The bars are counts on the same scale (counts / N), so they grow into the curve; below 50 clicks N is taken as 50.
+    const pvFix = S.mode === 'single' && !col.trio ? theoryOf(col, 'vac') : null, kFix = pvFix ? (col.hx1 - col.hx0) * 0.85 / Math.max(1e-12, ...pvFix) : 0;
+    const peak = S.mode === 'sorted' || S.mode === 'trio' ? peakOf([col]) : shared, sx = kFix ? kFix / Math.max(col.n, bins / 2) : (col.hx1 - col.hx0) / peak;
     c.save(); c.beginPath(); c.rect(col.hx0, top - 1, col.hx1 - col.hx0 + 1, bottom - top + 2); c.clip();
     c.fillStyle = col.twin ? 'rgba(200,226,236,0.55)' : 'rgba(150,215,225,0.6)';
     for (let b = 0; b < bins; b++) if (col.counts[b]) c.fillRect(col.hx0, bottom - (b + 1) * binH + 0.5, col.counts[b] * sx, Math.max(1, binH - 1));
     const curve = (kind, dash, color) => {
       const p = theoryOf(col, kind); if (!p) return;
       // 2.3.0: the expected pattern is on the screen from the start (as in the double-slit apps); before any click it is drawn to fill the panel
-      const pv = col.n ? null : theoryOf(col, 'vac') || p, k = col.n ? col.n * sx : (col.hx1 - col.hx0) * 0.85 / Math.max(1e-12, ...pv);
+      const pv = col.n || kFix ? null : theoryOf(col, 'vac') || p, k = kFix ? kFix : col.n ? col.n * sx : (col.hx1 - col.hx0) * 0.85 / Math.max(1e-12, ...pv);
       c.strokeStyle = color; c.lineWidth = 1.4; c.setLineDash(dash); c.beginPath();
       for (let b = 0; b < bins; b++) { const yy = bottom - (b + 0.5) * binH, x = col.hx0 + p[b] * k; if (b) c.lineTo(x, yy); else c.moveTo(x, yy); }
       c.stroke(); c.setLineDash([]);

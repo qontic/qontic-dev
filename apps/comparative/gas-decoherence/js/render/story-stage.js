@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.0';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.4.0';
-import { gPath } from '../physics/scattering.js?v=2.4.0';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.1';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.4.1';
+import { gPath } from '../physics/scattering.js?v=2.4.1';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -332,7 +332,8 @@ export class StoryStage {
       if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // the track it came along, drawn only once it has struck
         c.moveTo(px - dir[0] * speed * 0.12, py - dir[1] * speed * 0.12); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
       c.restore();
-      if (before && St.gasOn && St.gas) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), OPT.gas === '#f0a24a' ? null : hexToRgb(OPT.gas).map(v => Math.round(255 * v))); c.restore();
+      // 2.4.1: nothing marks the gas molecule that will strike before it strikes (the stage does not know the future); it appears, struck, at the collision
+      if (false && before && St.gasOn && St.gas) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), OPT.gas === '#f0a24a' ? null : hexToRgb(OPT.gas).map(v => Math.round(255 * v))); c.restore();
         if (St.view === 'pilot') { c.fillStyle = 'rgba(255,214,160,0.9)'; c.beginPath(); c.arc(ax, ay, 1.1, 0, 2 * Math.PI); c.fill(); } }   // before the strike it looks like any other gas molecule
       else {
         // after: the atom's state is two packets, one per path, whose overlap is η (computed); drawn as two discs of radius ρ
@@ -433,8 +434,8 @@ export class StoryStage {
     const path = (T, s1, alive, Xg) => { c.beginPath(); const n = Math.round(Math.min(1, s1) * NS); for (let f = 0; f <= n; f++) { const s = f / NS, X = (!alive && s >= 0.5 ? Xg : T[f]) + shift; if (f) c.lineTo(g.sX(s), y(X)); else c.moveTo(g.sX(s), y(X)); } c.stroke(); };
     if (St.sc > 0) {
       const diverged = m.collisions.length && sc > m.collisions[0].s;
-      if (St.twinOn && diverged) { c.strokeStyle = 'rgba(255,255,255,0.45)'; c.setLineDash([4, 4]); c.lineWidth = 1.2; path(m.twin.X, sc, m.twin.alive, m.twin.Xg); c.setLineDash([]);
-        const Xt = (!m.twin.alive && sc >= 0.5 ? m.twin.Xg : atS(m.twin.X, sc)) + shift; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2; c.beginPath(); c.arc(g.sX(sc), y(Xt), 6.5, 0, 2 * Math.PI); c.stroke(); }
+      if (St.twinOn && diverged) { c.strokeStyle = 'rgba(255,255,255,0.45)'; c.setLineDash([4, 4]); c.lineWidth = 1.2; path(m.twin.X, m.twin.alive ? sc : Math.min(sc, 0.5), m.twin.alive, m.twin.Xg); c.setLineDash([]);
+        const Xt = (!m.twin.alive && sc >= 0.5 ? m.twin.Xg : atS(m.twin.X, sc)) + shift; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2; c.beginPath(); c.arc(g.sX(m.twin.alive ? sc : Math.min(sc, 0.5)), y(Xt), 6.5, 0, 2 * Math.PI); c.stroke(); }   // 2.4.1: a twin that G2 stops stays on its bar
       c.strokeStyle = 'rgba(7,19,29,0.85)'; c.lineWidth = 5; path(m.track.X, sc, m.track.alive, m.track.Xg);   // a dark halo, so the particle's own path stands above the two coloured path lines
       { const cuts = [0, ...m.collisions.map(q => q.s).filter(q => q < sc), sc]; c.lineWidth = 2;   // 2.3.1: the path changes colour at each collision
         for (let i = 0; i + 1 < cuts.length; i++) { c.strokeStyle = collisionColor(i); c.beginPath(); const f0 = Math.floor(cuts[i] * NS), f1 = Math.round(Math.min(1, cuts[i + 1]) * NS);

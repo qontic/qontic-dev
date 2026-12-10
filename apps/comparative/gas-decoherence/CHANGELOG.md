@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.1 — 2026-12-10
+
+- **No sign of a collision before it happens.** The gas molecule that will strike is no longer drawn approaching (a bright dot gave it away). It appears at the collision, struck, and flies on.
+- **A dashed no-gas path that G2 stops now ends at G2.** Before, the dashed path of the same molecule without gas was drawn on through the bar that stopped it.
+- **The expected pattern keeps one size.** On the screen panel the curves no longer rescale with the number of clicks; the bars grow into them.
+- **Many Worlds panel**: it now leads with the number of branches ("about 10^249 branches so far") and what each molecule multiplies it by, with the branching entropy as the explanation.
+
 ## 2.4.0 — 2026-12-10
 
 After a collision every molecule has its own wave, so the waves of thousands of molecules cannot be drawn together. A Send now shows a few molecules truly and counts all of them.
