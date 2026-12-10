@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.3';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.4.3';
-import { gPath } from '../physics/scattering.js?v=2.4.3';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.4';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.4.4';
+import { gPath } from '../physics/scattering.js?v=2.4.4';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -330,8 +330,7 @@ export class StoryStage {
       const ax = px + dir[0] * speed * age, ay = py + dir[1] * speed * age, before = age < 0;
       if (!before && St.steer?.[j] !== undefined && St.gas?.hidden) St.gas.hidden.add(St.steer[j]);   // from the strike on it is drawn here, in the colour of a molecule that has struck
       c.save(); c.beginPath(); c.rect(g.g1X, g.top, g.g3X - g.g1X, g.bottom - g.top); c.clip();   // its track, short and inside the stage
-      if (!before) { c.strokeStyle = rgba(COLORS.gas, 0.35); c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();   // 2.4.3: only the track it has flown since the strike, from the collision point to where it is now
-        c.moveTo(px, py); c.lineTo(ax, ay); c.stroke(); c.setLineDash([]); }
+      // 2.4.4: no track line for the gas molecule at all: a line through the stage read as a course drawn in advance
       c.restore();
       // 2.4.1: nothing marks the gas molecule that will strike before it strikes (the stage does not know the future); it appears, struck, at the collision
       if (false && before && St.gasOn && St.gas) { c.save(); c.globalAlpha = Math.min(1, (St.gas.alpha ?? 0.55) / 0.55); St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), OPT.gas === '#f0a24a' ? null : hexToRgb(OPT.gas).map(v => Math.round(255 * v))); c.restore();
@@ -343,7 +342,7 @@ export class StoryStage {
         const nx = -dir[1], ny = dir[0];
         if (St.pathsOn) { c.globalAlpha = 0.85 * fade;   // with the two paths shown: its state as two packets, one per path
           glow(c, ax + nx * sep / 2, ay + ny * sep / 2, COLORS.pathA, rB + 3, 0, k); glow(c, ax - nx * sep / 2, ay - ny * sep / 2, COLORS.pathB, rB + 3, 0, k); c.globalAlpha = 1; }
-        else if (St.gas && ax > g.g1X && ax < g.g3X && ay > g.top && ay < g.bottom) { const h = hexToRgb(gasStruckColor()).map(v => Math.round(255 * v)), f2 = Math.max(0, 1 - age / 0.4);   // 2.3.1: the gas molecule that has struck flies on in its own colour, carrying the record
+        else if (St.gas && ax > g.g1X && ax < g.g3X && ay > g.top && ay < g.bottom) { const h = hexToRgb(gasStruckColor()).map(v => Math.round(255 * v)), f2 = Math.max(0, Math.min(1, (0.16 - age) / 0.05));   // 2.3.1: the gas molecule that has struck flies on in its own colour, carrying the record
           c.save(); c.globalAlpha = f2; St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), h);
           if (St.view === 'pilot') { c.fillStyle = gasStruckColor(); c.beginPath(); c.arc(ax, ay, 1.6, 0, 2 * Math.PI); c.fill(); } c.restore(); }
         if (fade > 0.3 && age < 0.05 && ax > g.g1X + 40 && ax < g.g3X - 40 && ay > g.top + 30 && ay < g.bottom - 10) St.recordLabel = [ax, ay - sep / 2 - rB - 6];   // only while the atom is near the strike

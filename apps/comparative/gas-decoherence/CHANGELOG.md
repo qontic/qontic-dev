@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.4 — 2026-12-10
+
+- **No track line for the gas molecule that struck.** The dotted line from the collision point to the departing gas molecule stayed on the stage after the molecule had left and read as a course drawn in advance. It is gone: the struck molecule turns green at the collision and flies away, nothing else.
+
 ## 2.4.3 — 2026-12-10
 
 - **No gas-molecule track before or through the collision.** The dotted line of the gas molecule that struck ran on both sides of the collision point, so it read as a course drawn in advance. It now runs only from the collision point to where the struck molecule is.
