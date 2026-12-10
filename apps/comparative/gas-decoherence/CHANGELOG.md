@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 — 2026-12-10
+
+After a collision every molecule has its own wave, so the waves of thousands of molecules cannot be drawn together. A Send now shows a few molecules truly and counts all of them.
+
+- **A few waves, all the clicks.** During a Send the stage draws the waves of at most five molecules in flight, each its own (its packet takes the colour of its collisions), and in Pilot Wave the paths of up to 40. A line on the stage says so. The other molecules of the Send are computed at a steady rate and only leave their clicks, so 1,000 or 10,000 molecules take about half a minute. Sends of up to 100 are drawn in full as before.
+- **Click a click to replay its molecule.** Every click on the screen is a molecule of this run. Clicking it replays its flight on the stage, with its own wave and its collisions; the record is unchanged.
+
 ## 2.3.2 — 2026-12-10
 
 - **One molecule first.** The highlighted button is "Send one molecule" (before, "Follow one molecule", with "Send 1,000 molecules" highlighted).

@@ -1,19 +1,19 @@
-import { pct } from '../ui/format.js?v=2.3.2';
+import { pct } from '../ui/format.js?v=2.4.0';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME, collisionColor } from './palette.js?v=2.3.2';
-import { clickVisibility } from '../ui/plots.js?v=2.3.2';
+import { COLORS, THEME, collisionColor } from './palette.js?v=2.4.0';
+import { clickVisibility } from '../ui/plots.js?v=2.4.0';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
   k0: { label: 'No collision', short: 'k = 0', color: COLORS.unread, fill: 'rgba(219,232,239,0.78)' },
   k1: { label: '≥ 1 collision', short: 'k ≥ 1', color: COLORS.gas, fill: 'rgba(240,162,74,0.78)' } };
 const inSubset = (e, s) => s === 'all' || (s === 'k0' ? e.ncol === 0 : e.ncol > 0);
-function jitter(id) { let h = Math.imul(id + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; }
+export function jitter(id) { let h = Math.imul(id + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; }
 
 export class DetectorView {
   constructor(canvas) { this.canvas = canvas; this.c = canvas.getContext('2d'); this.dots = document.createElement('canvas'); this.key = ''; this.drawnUpTo = 0; this.last = null; }
@@ -189,6 +189,7 @@ export function renderScreens(view, S, top, bottom, labels) {
   }
   const theoryOf = (col, kind) => (col.trio ? (kind === 'gas' ? col.trio.theory(bins) : null) : col.sel !== undefined ? S.theory('shift' + col.sel, bins) : S.theory(kind, bins));   // a sorted group: the no-gas pattern shifted by its quarter period
   const peakOf = cs => Math.max(1, ...cs.flatMap(col => Array.from(col.counts)), ...cs.flatMap(col => Array.from(theoryOf(col, col.twin ? 'vac' : 'gas') || [], q => q * col.n))) * 1.1;
+  view.pick = S.mode === 'single' ? { x0: cols[0].x0, stripW: cols[0].stripW, top, bottom, w } : null;   // 2.4.0: where the click dots are, for click-to-replay
   const shared = peakOf(cols);   // the pair shares one scale; the sorted classes each have their own (their sizes differ)
   for (const col of cols) {
     const peak = S.mode === 'sorted' || S.mode === 'trio' ? peakOf([col]) : shared, sx = (col.hx1 - col.hx0) / peak;

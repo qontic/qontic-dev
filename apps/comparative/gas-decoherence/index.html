@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.3.2">
+<link rel="stylesheet" href="css/inter.css?v=2.4.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.3.2">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.3.2","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.3.2","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.3.2"}}</script>
-<script type="module" src="js/main.js?v=2.3.2"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.4.0">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.4.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.4.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.4.0"}}</script>
+<script type="module" src="js/main.js?v=2.4.0"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -80,7 +80,7 @@
       <div data-level-min="standard" class="ctl-row"><label for="gasSpeeds">Gas speeds</label><select id="gasSpeeds"><option value="slow" selected>slowed across</option><option value="true">true</option></select><button type="button" class="help" data-help="gasSpeeds" aria-label="What this is: Gas speeds"></button></div>
       <div data-level-min="standard" class="ctl-row"><label for="bins">Bins</label><select id="bins"><option>25</option><option>50</option><option selected>100</option><option>200</option></select><button type="button" class="help" data-help="bins" aria-label="What this is: Bins"></button></div>
       <div data-level-min="expert" class="ctl-row" data-only="pilot"><label for="flowCount">Guidance ensemble</label><select id="flowCount" title="Possible positions of the wave in view"><option value="1">1</option><option value="10">10</option><option value="100" selected>100</option><option value="500">500</option><option value="1000">1,000</option><option value="10000">10,000</option><option value="100000">100,000</option></select><button type="button" class="help" data-help="flowCount" aria-label="What this is: Guidance ensemble"></button></div>
-      <div data-level-min="standard" class="ctl-row slider" data-only="pilot"><label for="drawn">Paths drawn</label><input id="drawn" type="range" min="0" max="60" step="5" value="25"><output id="drawnOut"></output><button type="button" class="help" data-help="drawn" aria-label="What this is: Paths drawn"></button></div>
+      <div data-level-min="standard" class="ctl-row slider" data-only="pilot"><label for="drawn">Paths drawn</label><input id="drawn" type="range" min="0" max="60" step="5" value="40"><output id="drawnOut"></output><button type="button" class="help" data-help="drawn" aria-label="What this is: Paths drawn"></button></div>
       <div data-level-min="expert" class="ctl-row" data-only="pilot"><label for="pcolor">Particle colour</label><select id="pcolor"><option value="opening" selected>By G2 opening</option><option value="start">By start position</option><option value="records">By gas records</option></select><button type="button" class="help" data-help="pcolor" aria-label="What this is: Particle colour"></button></div>
       <div class="check-row" data-level-min="standard" data-only="pilot"><label class="check"><input type="checkbox" id="vacuumPath" checked> Dashed path: the same molecule without gas</label><button type="button" class="help" data-help="vacuum" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="expert" data-only="pilot"><label class="check"><input type="checkbox" id="ensemblePaths"> Whole paths of the possible positions</label><button type="button" class="help" data-help="ensemble" aria-label="What this does"></button></div>

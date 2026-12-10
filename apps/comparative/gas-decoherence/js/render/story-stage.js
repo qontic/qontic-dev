@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.3.2';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.3.2';
-import { gPath } from '../physics/scattering.js?v=2.3.2';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.4.0';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.4.0';
+import { gPath } from '../physics/scattering.js?v=2.4.0';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -252,6 +252,9 @@ export class StoryStage {
       const sc = sp.getContext('2d'), img = this.slabImg ??= sc.createImageData(Z, R), zg = this.slabZ ??= Float32Array.from({ length: Z }, (_, z) => Math.exp(-0.5 * ((z + 0.5 - Z / 2) / (Z / 6)) ** 2));
       const H = g.bottom - g.top, zw = Math.max(16, 2.4 * PACKET_SIGMA * (g.g3X - g.g1X));   // ±3 σ of the sprite across zw
       c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = St.view === 'pilot' ? 0.45 : 0.75;
+      if (St.inFlight > St.slabs.length || St.unseen) {   // 2.4.0: say that only a few waves are drawn
+        const k = St.slabs.length, t = `the wave${k === 1 ? '' : 's'} of ${k} molecule${k === 1 ? '' : 's'} shown; ${St.unseen ? 'many more' : St.inFlight} in flight`; c.save(); c.globalAlpha = 1; c.font = '400 12px Inter, sans-serif'; const tw = c.measureText(t).width;
+        c.fillStyle = 'rgba(7,19,29,0.75)'; c.fillRect(g.g1X + 6, g.bottom - 24, tw + 12, 18); c.fillStyle = '#dbe8ef'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t, g.g1X + 12, g.bottom - 15); c.restore(); }
       for (const sl of St.slabs) {
         const d = img.data, tint = sl.n > 0 || OPT.probe !== '#ffffff' ? hexToRgb(collisionColor(sl.n)).map(v => Math.round(255 * v)) : [150, 235, 220];   // the packet takes the colour of its number of collisions
         for (let r = 0; r < R; r++) { const v = sl.col[r], a = v < 0.03 ? 0 : Math.min(1, Math.sqrt(v)); for (let z = 0; z < Z; z++) { const o = 4 * (r * Z + z); d[o] = tint[0]; d[o + 1] = tint[1]; d[o + 2] = tint[2]; d[o + 3] = 255 * a * zg[z]; } }

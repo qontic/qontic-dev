@@ -2,7 +2,7 @@
 // Frames are composed from the app's canvases (and, for the dashboard, the panels' text) into one output canvas,
 // recorded with MediaRecorder at the chosen frame rate and resolution; a timer runs while recording and the video is
 // offered for download when it stops.
-import { COLORS } from '../render/palette.js?v=2.3.2';
+import { COLORS } from '../render/palette.js?v=2.4.0';
 
 const TEXT_SELECTOR = 'h1, h2, h3, figcaption, label, output, p, summary, button, select, .stage-title, .readout, .tree-crumbs button, .iview-head strong, .iview-head span';
 

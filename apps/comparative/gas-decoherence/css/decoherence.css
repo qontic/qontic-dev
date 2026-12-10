@@ -460,3 +460,7 @@ html.qontic-light #sendOne.qontic-app-toggle:hover { background: #075c69; border
 [data-tab="display"] .color-title { font-size: 13px; }
 [data-tab="display"] .swatch { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
 [data-tab="display"] .swatch input[type="color"] { width: 28px; height: 20px; padding: 0; border: 1px solid var(--gd-border-hi, #5a7a8a); border-radius: 4px; background: none; cursor: pointer; }
+
+/* 2.4.0: clicks on the screen reach the canvas (click-to-replay) */
+.detector-cell .det-spacer, .detector-cell .det-head { pointer-events: none; }
+.detector-cell canvas#detector { cursor: pointer; }
