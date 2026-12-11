@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.1 — 2026-12-11
+
+- **Followed molecules mostly reach the screen again.** In 2.5.0 every followed molecule was shown, and G2 stops about 64 % of them, so runs of stopped molecules were common. Now only molecules that would pass G2 without gas are followed; the others are counted as stopped, not shown. A followed molecule can still be stopped when a collision moves it onto a bar.
+- **Core → "Show molecules that G2 stops (64 %)"** brings them back.
+- The choice uses the no-gas flight only, so it does not bias the collisions or the clicks.
+
 ## 2.5.0 — 2026-12-10
 
 - **The gas on the stage makes the collisions.** Until now the app drew a molecule's collisions from the collision rate first and then steered a gas molecule to the chosen place and time. Now the molecule you follow (Send one molecule, Repeat, Start) starts with no collisions decided. The gas molecules fly freely, and a collision happens when one of them reaches the molecule. The wave, the path and the click are computed again from that moment.

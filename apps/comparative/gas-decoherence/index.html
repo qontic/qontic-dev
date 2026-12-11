@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.5.0">
+<link rel="stylesheet" href="css/inter.css?v=2.5.1">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.5.0">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.5.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.5.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.5.0"}}</script>
-<script type="module" src="js/main.js?v=2.5.0"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.5.1">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.5.1","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.5.1","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.5.1"}}</script>
+<script type="module" src="js/main.js?v=2.5.1"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -28,6 +28,7 @@
       <div class="ctl-row slider"><label for="gasDim">Show gas<span class="help" data-help="gasAtoms" role="button" tabindex="0" aria-label="What this does"></span></label><input id="gasDim" type="range" min="0" max="100" step="5" value="10"><output id="gasDimOut">10 %</output></div>
       <div class="ctl-row" data-level-min="standard"><label for="gas">Gas<span class="help" data-help="gas" role="button" tabindex="0" aria-label="What the gas choice does"></span></label><select id="gas"></select></div>
       <div class="run-row"><button type="button" class="qontic-app-toggle" id="sendOne">Send one molecule</button><label class="check repeat-one" title="After each molecule, send the next one, until Stop"><input type="checkbox" id="repeatOne"> Repeat</label></div>
+      <label class="check show-stops" title="The second grating stops about 64 % of the molecules. Unticked, only molecules that would pass it without gas are followed; the others are counted, not shown."><input type="checkbox" id="showStops"> Show molecules that G2 stops (64 %)</label>
       <div class="run-row send-row" id="sizes"><select id="sendCount" aria-label="How many molecules to send" data-level-min="standard"><option value="1">1</option><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select><button type="button" class="qontic-app-toggle" id="send">Send 1,000 molecules</button></div>
       <div class="run-row"><button type="button" class="qontic-app-toggle" id="skipBtn" hidden>Skip to the end</button></div>
       <div class="run-row"><button type="button" class="qontic-app-toggle" id="sortBtn" aria-pressed="false" title="Sort the clicks by the fringe shift that each molecule's gas records wrote">Sort clicks by gas record</button></div>

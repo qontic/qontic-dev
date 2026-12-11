@@ -1,8 +1,8 @@
 // The three-grating Talbot–Lau apparatus and the numerical grid (port of qontic_gas/apparatus.py).
 // Lengths in µm; s = z/2L is the flight fraction: G1 at s = 0, G2 at s = ½, the G3 plane at s = 1.
 // Paraxial wave i ∂ψ/∂s = −D ∂²ψ/∂x², D = L/k, solved exactly by FFT on a periodic grid of whole periods.
-import { H, AMU, M_C70_U, L_GRATING, V_REF, G2_REF, ELL_REF } from './constants.js?v=2.5.0';
-import { pyRound, interp } from './numerics.js?v=2.5.0';
+import { H, AMU, M_C70_U, L_GRATING, V_REF, G2_REF, ELL_REF } from './constants.js?v=2.5.1';
+import { pyRound, interp } from './numerics.js?v=2.5.1';
 
 export class Setup {
   constructor({ d = 0.991, v = V_REF, L = L_GRATING, open_frac = 475 / 991, g2_frac = G2_REF / 0.991, W = 16.0, N = 768, frames = 120,

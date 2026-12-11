@@ -467,3 +467,6 @@ html.qontic-light #sendOne.qontic-app-toggle:hover { background: #075c69; border
 
 /* 2.4.3: Repeat beside Send one molecule */
 .run-row > .repeat-one { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; margin: 0; font-size: 13px; white-space: nowrap; }
+
+/* 2.5.1 */
+.show-stops { display: flex; align-items: center; gap: 6px; margin: 2px 0 6px; font-size: 13px; }
