@@ -2,9 +2,9 @@
 // pattern in the G3 plane is periodic with period d; its n-th harmonic is the vacuum one times the decoherence factor
 //   P(x) = (1/d) Σ_n c_n R_n e^(2πinx/d),   R_n = exp(−n̄ (1 − I_n)),   I_n = ∫₀¹ η(n ξ g(s)) ds.
 // Expanding R_n = Σ_k Pois(k; n̄) I_n^k splits the pattern by the number k of gas records (used by the record tree).
-import { Setup } from './apparatus.js?v=2.5.2';
-import { fft, ifft, gaussLegendre } from './numerics.js?v=2.5.2';
-import { IGauss, pathSeparation } from './scattering.js?v=2.5.2';
+import { Setup } from './apparatus.js?v=2.6.0';
+import { fft, ifft, gaussLegendre } from './numerics.js?v=2.6.0';
+import { IGauss, pathSeparation } from './scattering.js?v=2.6.0';
 
 export const NH = 12;
 const SPEED = (() => {   // the simulation's speed spread: N(0,1) clipped to ±3 → 31 GL nodes plus two tail masses

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 — 2026-12-11
+
+- **The sorted view is readable.** The four overlaid histograms along the whole screen are replaced by one plot of where the clicks fall within a fringe period (two periods drawn). Each group, sorted by the shift its gas record wrote, is one smooth curve: the four curves keep their fringes and sit a quarter period apart. All clicks together (grey) are nearly flat. "Line the groups up" puts the four curves on top of each other and the grey bars show the fringes again.
+
 ## 2.5.2 — 2026-12-11
 
 - **Repeat is the ↻ button beside Start and Reset**, as in N-Slits, and no longer a box beside "Send one molecule". Off by default: "Send one molecule" sends one. With ↻ on, a new molecule follows each one until Stop.
