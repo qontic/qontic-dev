@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.1 — 2026-12-11
+
+- **The collision label stands still.** "gas molecule with record" rode on the departing gas molecule and crossed the stage too fast to read. The label now reads "struck by a gas molecule" and stays at the place of the strike for about a second.
+
 ## 2.6.0 — 2026-12-11
 
 - **The sorted view is readable.** The four overlaid histograms along the whole screen are replaced by one plot of where the clicks fall within a fringe period (two periods drawn). Each group, sorted by the shift its gas record wrote, is one smooth curve: the four curves keep their fringes and sit a quarter period apart. All clicks together (grey) are nearly flat. "Line the groups up" puts the four curves on top of each other and the grey bars show the fringes again.

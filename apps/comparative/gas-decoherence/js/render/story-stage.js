@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.6.0';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.6.0';
-import { gPath } from '../physics/scattering.js?v=2.6.0';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.6.1';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.6.1';
+import { gPath } from '../physics/scattering.js?v=2.6.1';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -345,7 +345,8 @@ export class StoryStage {
         else if (St.gas && ax > g.g1X && ax < g.g3X && ay > g.top && ay < g.bottom) { const h = hexToRgb(gasStruckColor()).map(v => Math.round(255 * v)), f2 = Math.max(0, Math.min(1, (0.16 - age) / 0.05));   // 2.3.1: the gas molecule that has struck flies on in its own colour, carrying the record
           c.save(); c.globalAlpha = f2; St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), h);
           if (St.view === 'pilot') { c.fillStyle = gasStruckColor(); c.beginPath(); c.arc(ax, ay, 1.6, 0, 2 * Math.PI); c.fill(); } c.restore(); }
-        if (fade > 0.3 && age < 0.05 && ax > g.g1X + 40 && ax < g.g3X - 40 && ay > g.top + 30 && ay < g.bottom - 10) St.recordLabel = [ax, ay - sep / 2 - rB - 6];   // only while the atom is near the strike
+        // 2.6.1: the label stands still at the place of the strike (it used to ride on the departing gas molecule and could not be read)
+        if (age < 0.12 && px > g.g1X + 60 && px < g.g3X - 60) St.recordLabel = [px, Math.max(g.top + 14, py - 18)];
       }
       // the two paths that make one fringe: they leave one G1 point, pass two G2 openings ξ apart and meet again at G3
       const show = age < 0 ? 0 : Math.max(0, 1 - age / 0.12);   // the two paths light up at the strike, not before
@@ -480,7 +481,7 @@ export class StoryStage {
     const ts = St.ts, teach = St.scale === 'teaching';
     L('scale', teach ? (ts.c > 0.97 ? 'scaled model, same Talbot ratio λL/d²' : `scaled model, height ÷${(1 / ts.c).toFixed(1)}`) : `z÷${Math.round(ts.zFactor).toLocaleString('en-US')} · λ ${(St.setup.lam * 1e6).toFixed(1)} pm`, (g.g1X + g.g3X) / 2, g.bottom + 27, { priority: 60, align: 'center', color: COLORS.dim, offsets: [[0, 0]] });
     if (St.arrows?.length && St.arrowGain) L('arrows', `sideways guidance ×${St.arrowGain}`, g.g3X - 6, g.bottom - 10, { priority: 72, align: 'right', color: COLORS.text, background: 'rgba(7,19,29,0.7)', offsets: [[0, 0]] });
-    if (St.recordLabel) { L('rec', `${St.gasNoun ?? 'gas particle'} with record`, St.recordLabel[0], St.recordLabel[1], { priority: 70, align: 'center', color: COLORS.gasPale, background: 'rgba(7,19,29,0.7)' }); St.recordLabel = null; }
+    if (St.recordLabel) { L('rec', `struck by a ${St.gasNoun ?? 'gas particle'}`, St.recordLabel[0], St.recordLabel[1], { priority: 70, align: 'center', color: COLORS.gasPale, background: 'rgba(7,19,29,0.7)' }); St.recordLabel = null; }
   }
 }
 
