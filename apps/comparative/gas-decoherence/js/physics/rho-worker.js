@@ -3,9 +3,9 @@
 //     unread: ρ → η(x − x′)ρ at each of them), at 61 planes, on the carpet grid; with `w`, also ρ(x, x′) itself on an M × M window
 //     [−w, w]² of the molecule's frame (nearest grid points; interleaved re/im), for the under-the-hood panel;
 //   { id, kind: 'carpet', params, nbar } → the harmonics of the beam density at 61 planes (the ensemble carpet).
-import { parseParams, setupFrom } from './engine.js?v=2.5.1';
-import { carpetSetup, ensembleCarpet } from './carpet.js?v=2.5.1';
-import { initialRho, evolveRho, density } from './master.js?v=2.5.1';
+import { parseParams, setupFrom } from './engine.js?v=2.5.2';
+import { carpetSetup, ensembleCarpet } from './carpet.js?v=2.5.2';
+import { initialRho, evolveRho, density } from './master.js?v=2.5.2';
 
 const STEPS = 60;
 self.onmessage = ({ data }) => {

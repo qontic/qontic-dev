@@ -1,11 +1,11 @@
-import {drawGasCloud} from './guidance-cloud.js?v=2.5.1';
+import {drawGasCloud} from './guidance-cloud.js?v=2.5.2';
 // Stage of the gas-decoherence app: the Talbot–Lau interferometer on linear axes (z compressed by a stated factor).
 // What is computed: the carpet (the sum of the |ψ(x, s)|² of the molecules that have landed, so it forms as they land),
 // the molecule in view as the slab of its wave at the current plane s(t) with its own history behind it, the Pilot Wave
 // particles (js/physics/simulate.js Flight), the collisions of the molecule in view. Illustrative (named in the captions
 // behind the Labels toggle): the gas particles between the gratings, the scattered atom and the scattered wavelets.
 // All canvas text goes through the label registry (js/ui/labels.js).
-import { COLORS, sequentialLUT, THEME, OPT, hexToRgb } from './palette.js?v=2.5.1';
+import { COLORS, sequentialLUT, THEME, OPT, hexToRgb } from './palette.js?v=2.5.2';
 
 const LUT = sequentialLUT();
 const TAIL = 0.2, TAIL_STEPS = 8;   // Pilot Wave trails fade over the last Δs = 0.2 of the flight
