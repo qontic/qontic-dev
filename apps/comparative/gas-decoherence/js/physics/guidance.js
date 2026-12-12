@@ -6,7 +6,7 @@
 // G2 at s = ½ multiplies ψ by T₂(x); a particle passes when u < T₂(X)² and otherwise stops on the bar.
 // Records (decoherence): with the gas states ⟨E_j|E_i⟩ the guidance uses Σ_ij ψ_i* ψ_j′ ⟨E_i|E_j⟩; for the actual gas
 // record (the kick that happened) this reduces to the single conditional wave used here.
-import { fft, ifft } from './numerics.js?v=2.7.2';
+import { fft, ifft } from './numerics.js?v=2.7.3';
 
 export class GuidedWave {
   constructor(S, re, im, { D = S.D } = {}) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.3 — 2026-12-11
+
+- **First-screen text.** The line above the stage at Basic now says what the experiment is and what to press first.
+- **The gratings have names and jobs:** "Grating 1 · prepares the beam", "Grating 2 · the slits", "Grating 3 + screen" (G1, G2, G3 on a narrow stage).
+- The plot under the controls is titled "Fringe contrast remaining, V / V₀" (was "Fringes left", read as left-hand side). The stage note at Basic reads "scaled model" without the Talbot ratio.
+
 ## 2.7.2 — 2026-12-11
 
 - **The right panel says what it shows.** Heading "Fringe contrast V: how deep the stripes are"; "predicted: 30 %" and "without gas: 57 %" (then "your clicks: 33 % ± 8 %") in place of "predicted V" and "no gas: V₀"; a legend under the plot for the bars, the solid curve and the dashed curve, with the no-gas contrast and one line on why it is not 100 %; the count reads "348 clicks · 1,000 sent". Nine of ten reviewing students could not tell what V was.

@@ -1,8 +1,8 @@
 // The fringes left against the gas pressure: V/V0 = e^(-p/p0) for the chosen gas (the model curve), the 2003 measurement for
 // methane (Hornberger et al. 2003, Fig. 2, divided by their fitted V0), and the student's own runs, one point per pressure, each the
 // visibility of that run's clicks divided by the model's V0, with its statistical error.
-import { COLORS, THEME } from '../render/palette.js?v=2.7.2';
-import { FIG2, FIG2_FIT } from '../physics/constants.js?v=2.7.2';
+import { COLORS, THEME } from '../render/palette.js?v=2.7.3';
+import { FIG2, FIG2_FIT } from '../physics/constants.js?v=2.7.3';
 
 export function drawVp(canvas, dpr, { p0, p, gas, runs }) {
   const W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
@@ -14,7 +14,7 @@ export function drawVp(canvas, dpr, { p0, p, gas, runs }) {
   for (const r of [0, 0.25, 0.5, 0.75, 1]) { c.beginPath(); c.moveTo(L, Y(r)); c.lineTo(W - R, Y(r)); c.stroke(); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(`${Math.round(100 * r)} %`, L - 4, Y(r)); }
   for (let q = 0; q <= pMax; q++) { c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(q), X(q), H - B + 4); }
   c.fillText('gas pressure (10⁻⁶ mbar)', (L + W - R) / 2, H - 13);
-  c.fillStyle = ink; c.font = '600 12px Inter, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('Fringes left, V / V₀', 2, 2); c.font = '400 11px Inter, sans-serif'; c.fillStyle = dim;
+  c.fillStyle = ink; c.font = '600 12px Inter, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('Fringe contrast remaining, V / V₀', 2, 2); c.font = '400 11px Inter, sans-serif'; c.fillStyle = dim;
   if (Number.isFinite(p)) { c.strokeStyle = light ? 'rgba(29,52,66,0.35)' : 'rgba(219,232,239,0.3)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(p), T); c.lineTo(X(p), H - B); c.stroke(); c.setLineDash([]); }
   if (p0 > 0) {   // the model: e^(-p/p0)
     c.strokeStyle = COLORS.theory; c.lineWidth = 1.6; c.beginPath();

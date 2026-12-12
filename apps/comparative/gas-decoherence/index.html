@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.7.2">
+<link rel="stylesheet" href="css/inter.css?v=2.7.3">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.7.2">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.7.2","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.7.2","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.7.2"}}</script>
-<script type="module" src="js/main.js?v=2.7.2"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.7.3">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.7.3","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.7.3","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.7.3"}}</script>
+<script type="module" src="js/main.js?v=2.7.3"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -88,12 +88,12 @@
       <div class="check-row" data-level-min="expert" data-only="pilot"><label class="check"><input type="checkbox" id="arrowsToggle"> Guidance arrows (sideways)</label><button type="button" class="help" data-help="arrows" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="expert"><label class="check"><input type="checkbox" id="moleculePanel"> Under the hood: entanglement, ρ(x, x′), γ</label><button type="button" class="help" data-help="hood" aria-label="What this does"></button></div>
     </div>
-    <div class="vp-card" data-level-max="basic"><canvas id="vpPlot" role="img" aria-label="Fringes left against gas pressure: the model, the 2003 measurement and your runs"></canvas><p class="vp-cap"><span class="vp-key vp-model"></span>model <span class="vp-key vp-data"></span>2003 measured <span class="vp-key vp-run"></span>your runs</p></div>
+    <div class="vp-card" data-level-max="basic"><canvas id="vpPlot" role="img" aria-label="Fringe contrast remaining against gas pressure: the model, the 2003 measurement and your runs"></canvas><p class="vp-cap"><span class="vp-key vp-model"></span>model <span class="vp-key vp-data"></span>2003 measured <span class="vp-key vp-run"></span>your runs</p></div>
       </aside>
   <div class="splitter splitter-v" id="splitLeft" role="separator" aria-orientation="vertical" aria-label="Resize controls" tabindex="0" title="Drag to resize. Double-click resets."></div>
 
   <div class="qapp-stage" id="stage">
-    <div class="stage-cell" id="stageCell"><p class="stage-question" data-level-max="basic"><b>Gas molecules bump the C₇₀ on its way. Do the fringes survive?</b> Set the pressure, send molecules, then sort the clicks by gas record.</p><div class="stage-box" id="stageBox">
+    <div class="stage-cell" id="stageCell"><p class="stage-question" data-level-max="basic"><b>Big C₇₀ molecules fly one at a time through three gratings to a screen. Do their fringes survive a little gas?</b> Many landings make stripes (fringes): each molecule behaved like a wave. Press “Send one molecule” and watch. Then press “Send 1,000 molecules” and look at the stripes on the right.</p><div class="stage-box" id="stageBox">
             <canvas id="overlay" role="img" aria-label="Talbot–Lau interferometer with gas"></canvas><canvas id="positionHistogram" role="img" aria-label="Positions of the focused ensemble by spatial bin" hidden></canvas></div><div class="stage-strip" id="stageStrip"><div class="stage-status rc-status" id="stageStatus" aria-live="polite"><p><b id="realName"></b> <span id="realText"></span></p><p><button type="button" class="info-btn" id="eventInfo" aria-label="Explain this on the Physics page" title="Explain this on the Physics page">i</button> <span id="eventText"></span></p></div><p class="rc-cap3d" id="caption3d" hidden></p><p class="note-3d" id="note3d" role="status" hidden></p><div class="gas-row" data-level-min="standard"><p class="readout" id="gasLine" aria-live="polite"></p><button type="button" class="help" data-help="softened" aria-label="Why the kicks are softened"></button></div></div></div>
     <div class="splitter splitter-v" id="splitRight" role="separator" aria-orientation="vertical" aria-label="Resize detector" tabindex="0" title="Drag to resize. Double-click resets."></div>
     <div class="detector-cell" id="detectorCell"><div class="det-head" id="detHead"></div><div class="det-spacer"></div><canvas id="detector" role="img" aria-label="Detector screen and histogram"></canvas><p class="model-row sort-note" id="sortNote" hidden>Left: every click, coloured by the fringe shift its gas record wrote (0, ¼, ½ or ¾ of a period). Right: where the clicks fall within one fringe period (two periods drawn; dots: clicks, line: fitted wave). Each colour keeps its fringes, shifted; all clicks together (grey) are nearly flat.</p><p class="model-row det-legend" id="detLegend"><span class="lg lg-bar"></span>your clicks <span class="lg lg-solid"></span>predicted with gas <span class="lg lg-dash"></span>without gas (<span id="legendV0">57 %</span>)<br>Contrast 100 % would mean fully dark between the bright stripes; this interferometer does not reach that even without gas.</p><p class="model-row" id="modelRow" data-level-min="standard">No gas: model 57 %, measured 39 % (2003): G3's mask<button type="button" class="help" data-help="modelrow" aria-label="Model against measurement"></button></p><details class="rc-legend" data-level-min="standard"><summary>What the colours mean</summary><canvas id="legend" role="img" aria-label="What the colours mean: teal the molecule's wave with its crests; the particle and the clicks white (black in the light theme); amber the gas particles and their records; blue and pink the two paths of one fringe; grey a mixture; faint the last molecules' waves; the strip under the stage the collisions and γ"></canvas></details></div>

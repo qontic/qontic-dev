@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.7.2';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.7.2';
-import { gPath } from '../physics/scattering.js?v=2.7.2';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.7.3';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.7.3';
+import { gPath } from '../physics/scattering.js?v=2.7.3';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -474,12 +474,14 @@ export class StoryStage {
 
   labelsFor(c, g, St, labels, y) {
     const L = (id, text, x, yy, o) => labels.add(id, text, x, yy, o), head = { priority: 100, color: COLORS.text, weight: 600, size: 13, offsets: [[0, 0]] };
-    L('g1', 'G1', g.sX(0), g.top - 9, { ...head, align: 'center' });
-    L('g2', 'G2', g.sX(0.5), g.top - 9, { ...head, align: 'center' });
-    L('g3', 'G3 · screen', g.g3X, g.top - 9, { ...head, align: 'right' });
+    // 2.7.3: the gratings by name and job (students did not know what G stood for, or why there are three); short names on a narrow stage
+    const wide = g.g3X - g.g1X >= 560;
+    L('g1', wide ? 'Grating 1 · prepares the beam' : 'G1', wide ? g.sX(0) - 8 : g.sX(0), g.top - 9, { ...head, align: wide ? 'left' : 'center' });
+    L('g2', wide ? 'Grating 2 · the slits' : 'G2', g.sX(0.5), g.top - 9, { ...head, align: 'center' });
+    L('g3', wide ? 'Grating 3 + screen' : 'G3 · screen', g.g3X, g.top - 9, { ...head, align: 'right' });
     L('src', 'C₇₀', g.sourceX + 3, g.mid - 30, { priority: 95, align: 'center', color: COLORS.text, weight: 600, size: 13, offsets: [[0, 0]] });
     const ts = St.ts, teach = St.scale === 'teaching';
-    L('scale', teach ? (ts.c > 0.97 ? 'scaled model, same Talbot ratio λL/d²' : `scaled model, height ÷${(1 / ts.c).toFixed(1)}`) : `z÷${Math.round(ts.zFactor).toLocaleString('en-US')} · λ ${(St.setup.lam * 1e6).toFixed(1)} pm`, (g.g1X + g.g3X) / 2, g.bottom + 27, { priority: 60, align: 'center', color: COLORS.dim, offsets: [[0, 0]] });
+    L('scale', teach ? (ts.c > 0.97 ? (document.body.dataset.qonticLevel === 'basic' || !document.body.dataset.qonticLevel ? 'scaled model' : 'scaled model, same Talbot ratio λL/d²') : `scaled model, height ÷${(1 / ts.c).toFixed(1)}`) : `z÷${Math.round(ts.zFactor).toLocaleString('en-US')} · λ ${(St.setup.lam * 1e6).toFixed(1)} pm`, (g.g1X + g.g3X) / 2, g.bottom + 27, { priority: 60, align: 'center', color: COLORS.dim, offsets: [[0, 0]] });
     if (St.arrows?.length && St.arrowGain) L('arrows', `sideways guidance ×${St.arrowGain}`, g.g3X - 6, g.bottom - 10, { priority: 72, align: 'right', color: COLORS.text, background: 'rgba(7,19,29,0.7)', offsets: [[0, 0]] });
     if (St.recordLabel) { L('rec', `struck by a ${St.gasNoun ?? 'gas particle'}`, St.recordLabel[0], St.recordLabel[1], { priority: 70, align: 'center', color: COLORS.gasPale, background: 'rgba(7,19,29,0.7)' }); St.recordLabel = null; }
   }
