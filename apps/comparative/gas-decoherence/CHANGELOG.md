@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0 — 2026-12-12
+
+- **Look ahead; show molecules that get through G2.** Since 2.5.1 the app followed molecules chosen to pass G2 without gas. That cannot be done in a laboratory, and it made a collision before G2 look like the cause of a stop (Pablo). Now no molecule is chosen by its no-gas fate. Before a molecule is shown, its flight from G1 to G2 is computed through the gas as it is on the stage; the first molecule that passes is shown, and its collisions before G2 happen at the computed moments with the same gas molecules. This is what the experiment's detector does: it only sees molecules that got through.
+- Every followed molecule now reaches the screen, struck before G2 or not. Tick "Show molecules that G2 stops (64 %)" to see all of them, with no look-ahead.
+- No gas molecule is steered: they fly on straight lines, so the computed flight and the shown flight are the same (the striking gas molecule is within half a pixel of the molecule at the strike).
+
 ## 2.7.3 — 2026-12-11
 
 - **First-screen text.** The line above the stage at Basic now says what the experiment is and what to press first.
