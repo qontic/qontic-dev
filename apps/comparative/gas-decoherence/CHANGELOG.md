@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.1 — 2026-12-11
+
+- **The gas is drawn as plain dots, at 50 %** (Pablo's decision after the review: students could not see the gas at 10 %, and the striped wavelets read as insects). The gas molecule that struck is a larger dot in its own colour.
+- The "Show gas" help is three sentences (it was about 120 words).
+
 ## 2.7.0 — 2026-12-11
 
 - **One molecule sent, one molecule counted.** One press of "Send one molecule" used to leave about 4 clicks: besides the molecule you watched, the app recorded molecules it did not show (stopped by G2, or entering near the edge of the window). Eight of ten reviewing students stopped trusting the counter. Now a molecule that is not followed leaves no trace. Each press adds one molecule and at most one click. The same holds for Repeat and Start.

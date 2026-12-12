@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.7.0';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.7.0';
-import { gPath } from '../physics/scattering.js?v=2.7.0';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.7.1';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.7.1';
+import { gPath } from '../physics/scattering.js?v=2.7.1';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -343,8 +343,8 @@ export class StoryStage {
         if (St.pathsOn) { c.globalAlpha = 0.85 * fade;   // with the two paths shown: its state as two packets, one per path
           glow(c, ax + nx * sep / 2, ay + ny * sep / 2, COLORS.pathA, rB + 3, 0, k); glow(c, ax - nx * sep / 2, ay - ny * sep / 2, COLORS.pathB, rB + 3, 0, k); c.globalAlpha = 1; }
         else if (St.gas && ax > g.g1X && ax < g.g3X && ay > g.top && ay < g.bottom) { const h = hexToRgb(gasStruckColor()).map(v => Math.round(255 * v)), f2 = Math.max(0, Math.min(1, (0.16 - age) / 0.05));   // 2.3.1: the gas molecule that has struck flies on in its own colour, carrying the record
-          c.save(); c.globalAlpha = f2; St.gas.wavelet(c, ax, ay, dir[0], dir[1], c.getTransform(), h);
-          if (St.view === 'pilot') { c.fillStyle = gasStruckColor(); c.beginPath(); c.arc(ax, ay, 1.6, 0, 2 * Math.PI); c.fill(); } c.restore(); }
+          // 2.7.1: the gas molecule that struck: a dot like the others, larger and in its own colour, with a soft halo
+          c.save(); c.globalAlpha = f2; c.fillStyle = gasStruckColor(); c.beginPath(); c.arc(ax, ay, 3, 0, 2 * Math.PI); c.fill(); c.globalAlpha = 0.3 * f2; c.beginPath(); c.arc(ax, ay, 7, 0, 2 * Math.PI); c.fill(); c.restore(); }
         // 2.6.1: the label stands still at the place of the strike (it used to ride on the departing gas molecule and could not be read)
         if (age < 0.12 && px > g.g1X + 60 && px < g.g3X - 60) St.recordLabel = [px, Math.max(g.top + 14, py - 18)];
       }
