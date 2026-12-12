@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.0 — 2026-12-11
+
+- **One molecule sent, one molecule counted.** One press of "Send one molecule" used to leave about 4 clicks: besides the molecule you watched, the app recorded molecules it did not show (stopped by G2, or entering near the edge of the window). Eight of ten reviewing students stopped trusting the counter. Now a molecule that is not followed leaves no trace. Each press adds one molecule and at most one click. The same holds for Repeat and Start.
+- First step of the corrections from the ten-student review of 2.6.1.
+
 ## 2.6.1 — 2026-12-11
 
 - **The collision label stands still.** "gas molecule with record" rode on the departing gas molecule and crossed the stage too fast to read. The label now reads "struck by a gas molecule" and stays at the place of the strike for about a second.

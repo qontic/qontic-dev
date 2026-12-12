@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.6.1';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.6.1';
-import { gPath } from '../physics/scattering.js?v=2.6.1';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.7.0';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.7.0';
+import { gPath } from '../physics/scattering.js?v=2.7.0';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
