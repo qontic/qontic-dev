@@ -470,3 +470,9 @@ html.qontic-light #sendOne.qontic-app-toggle:hover { background: #075c69; border
 
 /* 2.5.1 */
 .show-stops { display: flex; align-items: center; gap: 6px; margin: 2px 0 6px; font-size: 13px; }
+
+/* 2.7.2: legend of the single screen */
+.det-legend .lg { display: inline-block; width: 16px; height: 0; margin: 0 4px 3px 6px; vertical-align: middle; border-top: 2px solid var(--gd-text, #dbe8ef); }
+.det-legend .lg:first-child { margin-left: 0; }
+.det-legend .lg-bar { height: 8px; border: 0; background: rgba(150,215,225,0.55); margin-bottom: 1px; }
+.det-legend .lg-dash { border-top-style: dashed; }

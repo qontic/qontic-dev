@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.7.1';
+import { pct } from '../ui/format.js?v=2.7.2';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME, collisionColor } from './palette.js?v=2.7.1';
-import { clickVisibility } from '../ui/plots.js?v=2.7.1';
+import { COLORS, THEME, collisionColor } from './palette.js?v=2.7.2';
+import { clickVisibility } from '../ui/plots.js?v=2.7.2';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -229,7 +229,7 @@ export function renderScreens(view, S, top, bottom, labels) {
     if (col.title) labels.add('t-' + col.id, col.title, col.x0, top - 11, { priority: 40, color: col.twin || (col.trio && !col.trio.current) ? COLORS.dim : COLORS.text, weight: 600, offsets: [[0, 0]] });
     if (col.trio && !col.trio.current) { c.fillStyle = 'rgba(7,19,29,0.25)'; continue; }   // one count label, under the current pressure
     if (col.trio) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.strokeRect(col.x0 - 1, top - 1, col.hx1 - col.x0 + 2, bottom - top + 2); }
-    labels.add('n-' + col.id, (n === 1 || col.trio) && col.early ? `earlier ${col.early.toLocaleString('en-US')} · new ${(col.n - col.early).toLocaleString('en-US')}` : `${col.n.toLocaleString('en-US')} click${col.n === 1 ? '' : 's'}`, col.hx1, bottom + 11, { priority: 30, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
+    labels.add('n-' + col.id, (n === 1 || col.trio) && col.early ? `earlier ${col.early.toLocaleString('en-US')} · new ${(col.n - col.early).toLocaleString('en-US')}` : `${col.n.toLocaleString('en-US')} click${col.n === 1 ? '' : 's'}${S.mode === 'single' && rec.launched > col.n ? ` · ${rec.launched.toLocaleString('en-US')} sent` : ''}`, col.hx1, bottom + 11, { priority: 30, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
   }
   const gcol = cols.find(col => col.id === 'gas');
   if (S.ghost && gcol) {   // in the trio: on the current pressure's screen, where this run's clicks land   // the previous run (another setting), scaled to the same number of clicks, until Reset
@@ -244,8 +244,8 @@ export function renderScreens(view, S, top, bottom, labels) {
     view.last = { columns: [{ subset: 'all', counts: Array.from(counts), expected: Array.from(prob, q => q * Math.max(nn, 1e-9)), n: nn }], bins: S.bins, w, screens: cols.map(col => ({ id: col.id, n: col.n })) }; }
   if (S.mode === 'single') {
     const cv0 = cols[0].vis;   // the model's prediction, and once there are enough clicks the visibility measured on them
-    labels.add('vis', `predicted V = ${pct(S.V)}`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
-    labels.add('vis0', cv0 ? `clicks: ${pct(Math.max(0, cv0.V))} ± ${pct(cv0.err)}` : `no gas: V₀ = ${pct(S.V0)}`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: cv0 ? COLORS.text : COLORS.dim, offsets: [[0, 0]] });
+    labels.add('vis', `predicted: ${pct(S.V)}`, cols[0].x0, top - 11, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
+    labels.add('vis0', cv0 ? `your clicks: ${pct(Math.max(0, cv0.V))} ± ${pct(cv0.err)}` : `without gas: ${pct(S.V0)}`, cols[0].hx1, top - 11, { priority: 45, align: 'right', color: cv0 ? COLORS.text : COLORS.dim, offsets: [[0, 0]] });
   }
   labels.end(c, { x: 0, y: 0, w: W, h: H });
 }

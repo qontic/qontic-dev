@@ -4,8 +4,8 @@
 // Decoherence function η(Δx): the coherence a collision leaves between two paths Δx apart.
 //   Gaussian teaching model η = exp(−Δx²/8ℓ²);  van der Waals eikonal η̃(r̃) on the universal grid of the reference.
 // The localisation rate F(Δx) = Γ_tot (1 − η(Δx)) grows as Δx² for small Δx and saturates at Γ_tot = n σ_eff v.
-import { HBAR, H, AMU, KB, MEV_NM6, M_C70_U, GASES, T_REF, V_REF, L_GRATING, ELL_REF, RATE_MODELS } from './constants.js?v=2.7.1';
-import { hyp1f1, erf, interp, normal } from './numerics.js?v=2.7.1';
+import { HBAR, H, AMU, KB, MEV_NM6, M_C70_U, GASES, T_REF, V_REF, L_GRATING, ELL_REF, RATE_MODELS } from './constants.js?v=2.7.2';
+import { hyp1f1, erf, interp, normal } from './numerics.js?v=2.7.2';
 
 const gamma = z => {   // Γ(z), Lanczos
   const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,

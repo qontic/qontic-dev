@@ -10,11 +10,11 @@
 //     vanish), and zooming re-roots the drawing at the fork that holds the selected branch, with a stub at the trunk for
 //     the weight of everything outside the drawing.
 // The scale depends only on the canvas and the number of levels, so a fork opens and closes in place as the pressure changes.
-import { layoutForks } from './fork-layout.js?v=2.7.1';
-import { layoutStem } from './fork-stem.js?v=2.7.1';
-import { subtreeAt, stemSteps } from '../physics/record-tree.js?v=2.7.1';
-import { COLORS, THEME } from './palette.js?v=2.7.1';
-import { LabelRegistry } from '../ui/labels.js?v=2.7.1';
+import { layoutForks } from './fork-layout.js?v=2.7.2';
+import { layoutStem } from './fork-stem.js?v=2.7.2';
+import { subtreeAt, stemSteps } from '../physics/record-tree.js?v=2.7.2';
+import { COLORS, THEME } from './palette.js?v=2.7.2';
+import { LabelRegistry } from '../ui/labels.js?v=2.7.2';
 
 const CLASS_COLORS = [COLORS.unread, COLORS.gasPale, COLORS.gas, COLORS.gasDeep];   // 0, 1, 2, 3+ gas records
 const prefix = (p, q) => p.length <= q.length && p.every((v, i) => v === q[i]);

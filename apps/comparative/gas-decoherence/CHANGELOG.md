@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.2 — 2026-12-11
+
+- **The right panel says what it shows.** Heading "Fringe contrast V: how deep the stripes are"; "predicted: 30 %" and "without gas: 57 %" (then "your clicks: 33 % ± 8 %") in place of "predicted V" and "no gas: V₀"; a legend under the plot for the bars, the solid curve and the dashed curve, with the no-gas contrast and one line on why it is not 100 %; the count reads "348 clicks · 1,000 sent". Nine of ten reviewing students could not tell what V was.
+
 ## 2.7.1 — 2026-12-11
 
 - **The gas is drawn as plain dots, at 50 %** (Pablo's decision after the review: students could not see the gas at 10 %, and the striped wavelets read as insects). The gas molecule that struck is a larger dot in its own colour.
