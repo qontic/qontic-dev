@@ -3,10 +3,10 @@ import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=resources-20260916';
 import { mountQonticControls } from './qontic-controls.js?v=0.3';
-import { APP_RELEASE } from './release.js?v=0.25';
-import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag, raisedGivenResult } from './physics.js?v=0.25';
-import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.25';
-import { waveBranches, computeField, paintField } from './waves.js?v=0.25';
+import { APP_RELEASE } from './release.js?v=0.25.1';
+import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag, raisedGivenResult } from './physics.js?v=0.25.1';
+import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.25.1';
+import { waveBranches, computeField, paintField } from './waves.js?v=0.25.1';
 
 // Study arm (IUSE design). ?arm=orthodox gives the comparison arm: the same app,
 // setups, tasks and timing, but only the orthodox account with decoherence.
@@ -221,7 +221,7 @@ const flashHint = () => { hint.classList.remove('mz-flash'); void hint.offsetWid
 
 // The first run (beam splitter in, nothing in the arms) counts as soon as atoms are
 // sent, so changing the setup while the first atom flies does not lock the app again.
-const markFirstRun = () => { if (isCalibration() && !state.calibrated) { state.calibrated = true; saveFirstRun(); syncPanel(); } };
+const markFirstRun = () => { if (isCalibration() && !state.calibrated) { state.calibrated = true; saveFirstRun(); syncPanel(); if (state.pendingLink) { const go = state.pendingLink; state.pendingLink = null; setTimeout(go, 1200); } } };
 document.getElementById('mz-one').addEventListener('click', () => { if (!canRun()) return flashHint(); markFirstRun(); logEvent('send', { atoms: 1 }); launch(); state.paused = false; state.running = true; ui.setRunning(true); });
 document.getElementById('mz-many').addEventListener('click', () => {
   if (!canRun()) return flashHint();
@@ -256,7 +256,7 @@ function syncPanel() {
   document.getElementById('mz-many').disabled = !locked;
   const t = tally();
   hint.textContent = !state.display.predict ? 'Prediction mode is off (Advanced tab): send atoms freely.'
-    : isCalibration() ? (state.calibrated ? 'Every atom reaches D1: with nothing in the arms, D2 stays dark. Now choose another setup and predict.' : 'First, send a few atoms through the plain interferometer and see where they go. No prediction needed.')
+    : isCalibration() ? (state.calibrated ? 'Every atom reaches D1: with nothing in the arms, D2 stays dark. Now choose another setup and predict.' : (state.pendingLink ? 'First, send a few atoms through the plain interferometer and see where they go. No prediction needed. The setup from your link comes next.' : 'First, send a few atoms through the plain interferometer and see where they go. No prediction needed.'))
     : needsCalibration() ? 'First, send a few atoms with the second beam splitter in place and nothing in the arms. Then come back to this setup.'
     : !locked ? 'Choose an answer and a confidence, then lock your prediction to run this setup.'
     : t.total < 100 ? `Send at least 100 atoms to compare with your prediction (${t.total} so far).` : ONE_ACCOUNT ? 'Change the setup to explore further.' : 'Change the setup or the interpretation to explore further.';
@@ -441,7 +441,7 @@ function line(a, b, color, width = 1, dash = []) {
 }
 function label(text, p, color, align = 'center', size = 14) {
   const q = T(p);
-  ctx.fillStyle = tc(color); ctx.font = `${Math.max(11, size * view.k)}px Inter, Arial, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillStyle = tc(color); ctx.font = `${Math.max(12, size * view.k)}px Inter, Arial, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.fillText(text, q.x, q.y);
 }
 function plate(center, angle, color, dashed = false) {
@@ -464,7 +464,7 @@ function drawApparatus(c, s, result) {
     const hit = WORLD ? arrived && WORLD.outcome === name.toLowerCase() : arrived && result === name.toLowerCase();
     ctx.fillStyle = hit ? c.flash : 'transparent'; ctx.strokeStyle = hit ? c.flash : c.optic; ctx.lineWidth = 2 * view.k;
     ctx.beginPath(); ctx.arc(p.x, p.y, size / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (state.display.labels) label(name, { x: d.x + 34, y: d.y }, c.text, 'left', 16);
+    if (state.display.labels && view.k > .15) label(name, { x: d.x + 34, y: d.y }, c.text, 'left', 16); // tiny Many Worlds copies: the tag above names the detector
     const minor = state.display.labels && view.k > .45;
     if (minor && state.setup.bs2 && state.setup.object === 'none' && showTuning() && Math.abs(state.setup.delta) < 1e-3)
       label(name === 'D1' ? 'bright port' : 'dark port', { x: d.x, y: d.y + 32 }, c.muted, 'center', 12);
@@ -827,11 +827,13 @@ function drawMW(c, s, result, R, compact = false) {
     WORLD = null; state.display.labels = savedLabels;
     ctx.restore();
     if (info.list.length > 1 && info.progress > .6 && info.zoom < .5) {
-      ctx.globalAlpha = Math.min(alpha, 1); ctx.fillStyle = tc(wd.id === info.actual ? c.wave : c.text);
+      ctx.globalAlpha = Math.max(.9, Math.min(alpha, 1)); ctx.fillStyle = tc(wd.id === info.actual ? c.wave : c.text); // labels stay readable on faded copies
       ctx.font = '12px Inter, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
       const short = compact || rect.w < 230;
       const parts = [fraction(wd.w), wd.record ? (short ? wd.record.split(' ').slice(-1)[0] : wd.record) : null, wd.outcome ? (short ? wd.outcome.toUpperCase() : `${wd.outcome.toUpperCase()} clicked`) : null].filter(Boolean);
-      ctx.fillText(parts.join(' · '), rect.x + 2, rect.y - 3);
+      // Narrow copies: drop the record word, then the outcome, until the tag fits above its copy.
+      const tries = [parts, parts.filter((_, i) => i !== 1 || !wd.record), [parts[0]]];
+      const tag = (tries.find(t => ctx.measureText(t.join(' · ')).width <= rect.w + 4) || tries[2]).join(' · '); ctx.fillText(tag, Math.max(rect.x - 4, Math.min(rect.x + 2, rect.x + rect.w - ctx.measureText(tag).width)), rect.y - 3);
       ctx.globalAlpha = 1;
     }
   });
@@ -883,24 +885,27 @@ function frame(now) {
     resultsPanel.hidden = true; // the panel would cover a quarter: the counts go in the caption below
     const views = ['orthodox', 'pilot-wave', 'many-worlds', 'spontaneous-collapse'];
     const qw = width / 2, qh = (height - 34) / 2;
+    const narrow = qw < 320; // phones: the answers are too long for a quadrant and go in the caption below
+    const band = narrow ? 0 : 52;
     views.forEach((name, i) => {
       V = name;
       const x0 = (i % 2) * qw, y0 = Math.floor(i / 2) * qh;
-      const kk = Math.min((qw - 12) / 1000, (qh - 80) / 600); // the bottom 52 px of each quadrant hold its answer
+      const kk = Math.min((qw - 12) / 1000, (qh - 28 - band) / 600); // the bottom band of each quadrant holds its answer
       view = { k: kk, ox: x0 + (qw - 1000 * kk) / 2, oy: y0 + 22 };
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, qw, qh); ctx.clip();
-      if (name === 'many-worlds') drawMW(c, s, result, { x: x0 + 6, y: y0 + 22, w: qw - 12, h: qh - 80 }, true);
+      if (name === 'many-worlds') drawMW(c, s, result, { x: x0 + 6, y: y0 + 22, w: qw - 12, h: qh - 28 - band }, true);
       else { drawApparatus(c, s, result); drawWave(c, s, result); drawParticle(c, s); }
       ctx.restore();
-      ctx.fillStyle = c.panel; ctx.fillRect(x0 + 1, y0 + qh - 54, qw - 2, 53); // keep the answer clear of drawn labels
+      if (!narrow) { ctx.fillStyle = c.panel; ctx.fillRect(x0 + 1, y0 + qh - 54, qw - 2, 53); } // keep the answer clear of drawn labels
       ctx.fillStyle = tc(name === state.view ? c.wave : c.text);
       ctx.font = '600 13px Inter, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText(VIEW_LABEL[name], x0 + 10, y0 + 6);
       ctx.fillStyle = tc(c.muted); ctx.font = '12px Inter, Arial, sans-serif'; ctx.textBaseline = 'bottom';
-      wrapText(answerFor(name, s, result), x0 + 10, y0 + qh - 6, qw - 20, 15);
+      if (!narrow) wrapText(answerFor(name, s, result), x0 + 10, y0 + qh - 6, qw - 20, 15);
       ctx.strokeStyle = c.beam; ctx.lineWidth = 1; ctx.strokeRect(x0 + .5, y0 + .5, qw - 1, qh - 1);
     });
-    { const t = tally(); caption.textContent = questionFor() + ` Detector counts, identical in all four: D1 ${t.d1}, D2 ${t.d2}${state.setup.object === 'bomb' ? `, bomb ${t.bomb}` : ''} (${t.total} atoms).`; }
+    { const t = tally(); caption.textContent = questionFor() + ` Detector counts, identical in all four: D1 ${t.d1}, D2 ${t.d2}${state.setup.object === 'bomb' ? `, bomb ${t.bomb}` : ''} (${t.total} atoms).`
+      + (narrow ? views.map(n => `\n${VIEW_LABEL[n]}: ${answerFor(n, s, result)}`).join('') : ''); }
   }
   requestAnimationFrame(frame);
 }
@@ -923,11 +928,16 @@ mountQonticMedia({
   },
 });
 // Open a shared link at its setup: press the same buttons a student would.
+// A first-time visitor runs the plain interferometer first; the link's setup is then applied.
 (() => {
   const press = (group, value) => document.querySelector(`[data-setup="${group}"] button[data-value="${value}"]`)?.click();
-  if (['in', 'out'].includes(PARAMS.get('bs2'))) press('bs2', PARAMS.get('bs2'));
-  if (['none', 'marker', 'bomb'].includes(PARAMS.get('object'))) press('object', PARAMS.get('object'));
-  if (['micro', 'macro'].includes(PARAMS.get('flag'))) press('markerSize', PARAMS.get('flag'));
+  const applyLinked = () => {
+    if (['in', 'out'].includes(PARAMS.get('bs2'))) press('bs2', PARAMS.get('bs2'));
+    if (['none', 'marker', 'bomb'].includes(PARAMS.get('object'))) press('object', PARAMS.get('object'));
+    if (['micro', 'macro'].includes(PARAMS.get('flag'))) press('markerSize', PARAMS.get('flag'));
+  };
+  const linked = (PARAMS.get('bs2') === 'out') || ['marker', 'bomb'].includes(PARAMS.get('object'));
+  if (linked && state.display.predict && !state.calibrated) state.pendingLink = applyLinked; else applyLinked();
   const pv = parseFloat(PARAMS.get('p'));
   if (pv >= +flagInput.min && pv <= +flagInput.max) { flagInput.value = pv; flagInput.dispatchEvent(new Event('input')); }
   if (PARAMS.get('compare') === 'all') press('compare', 'all');

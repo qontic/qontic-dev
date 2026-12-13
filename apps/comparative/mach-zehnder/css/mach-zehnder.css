@@ -126,10 +126,15 @@
 }
 .mz-app .mz-run--stage { display: flex; gap: 8px; margin: 8px 10px 4px; }
 .mz-app .mz-run--stage button { flex: 1; min-height: 44px; }
-/* Phones: the counts become one line just under the send buttons, clear of the drawing. */
+/* Phones: buttons, counts, picture and caption are stacked, so nothing covers the send buttons or the drawing. */
 @media (max-width: 760px) {
-  .mz-app .mz-run--stage ~ .results-panel { top: 62px; left: 12px; right: 12px; bottom: auto; width: auto; }
+  .mz-app .visualization:has(.mz-run--stage) { display: flex; flex-direction: column; min-height: 0; }
+  .mz-app .mz-run--stage { order: 0; position: relative; z-index: 2; }
+  .mz-app .mz-run--stage ~ .results-panel { order: 1; position: static; width: auto; margin: 0 10px 4px; }
   .mz-app .mz-run--stage ~ .results-panel .results-head { display: none; }
   .mz-app .mz-run--stage ~ .results-panel .results-body { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 10px; font-size: 13px; }
   .mz-app .mz-run--stage ~ .results-panel .results-body output { margin-right: 6px; }
+  .mz-app .mz-run--stage ~ .mz-canvas { order: 2; position: relative; inset: auto; height: 400px; flex: none; }
+  .mz-app .mz-run--stage ~ .canvas-caption { order: 3; position: static; margin: 4px 14px 12px; white-space: pre-line; font-size: 13px; line-height: 1.45; }
 }
+

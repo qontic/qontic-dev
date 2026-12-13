@@ -1,5 +1,14 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.25.1 — 2026-12-13
+Fixes from a three-student review of 0.25 (Kofi, Leila, Priya).
+- Phones: the send buttons could not be tapped (the canvas lay on top of them). The phone stage is now stacked in normal flow: send buttons, counts, picture, caption.
+- Phones, side-by-side view: the four answers no longer start mid-sentence inside the small quadrants; they are listed in full in the caption below the picture, which no longer overlaps the drawing.
+- A shared link opened by a first-time visitor: the plain run comes first, the hint says the link's setup comes next, and the setup is then applied automatically.
+- Many Worlds copies: weight and outcome tags stay readable on faded copies, shorten to fit narrow copies instead of running together, and are no longer clipped; detector names are left out of the tiny copies, whose tag names the detector.
+- Canvas text: 12 px minimum everywhere.
+- Physics: the Spontaneous Collapse paragraph now holds only the account and its open problem (two fitted constants, experimental limits); its modelling caveats moved to "How the app draws the accounts". Pilot Wave says what the account pays for its explanation, and "trajectories cannot cross" now says "with nothing in the arms". The caveats paragraph says that the computed pilot-wave crossing uses spreading packets while the drawn wave does not.
+
 ## 0.25 — 2026-12-13
 Remaining student-panel problems from the 0.24 review, fixed before the production copy.
 - With the second beam splitter removed, the answer (labels on the detector beams, the tuning line, the caption) stays hidden until a prediction is locked.
