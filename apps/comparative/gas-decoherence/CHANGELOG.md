@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.12.0 — 2026-12-12
+
+- **A Send shows the beam, not single waves.** Sending many molecules used to draw the waves of up to five of them as coloured blobs; they could not be tied to the clicks, and in the Orthodox view they suggested several things in flight (Pablo). Now no single wave is drawn in a Send. The stage shows the beam: the predicted density of all the molecules from G1 to the screen, at once. Its edge at the screen is the predicted curve of the screen panel, and its stripes there wash out as the pressure rises. In Pilot Wave the paths of up to 40 particles are drawn over it.
+- A single molecule's wave and its collisions are shown by "Send one molecule", as before.
+
 ## 2.11.1 — 2026-12-12
 
 - **Captions keep up with the flight.** What happens to the molecule in view (G1, a strike, G2, the click) is said at once and replaces whatever sentence was showing or waiting. Captions used to queue and run seconds behind (the G2 sentence could appear near the screen).

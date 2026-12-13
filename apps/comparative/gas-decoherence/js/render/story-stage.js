@@ -7,9 +7,9 @@
 // striking atom, the two outgoing record packets (their overlap is the computed η).
 // Colours, one meaning each: teal sequential map = the molecule's wave; white = the particle and the clicks; amber = gas particles and
 // the records they carry; periwinkle and pink = the two paths that make one fringe; grey = no definite phase (a mixture), stopped.
-import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.11.1';
-import { NS, psiAt, atS } from '../physics/story.js?v=2.11.1';
-import { gPath } from '../physics/scattering.js?v=2.11.1';
+import { COLORS, sequentialLUT, cyclicColor, collisionColor, collisionMarkColor, gasStruckColor, hexToRgb, OPT } from './palette.js?v=2.12.0';
+import { NS, psiAt, atS } from '../physics/story.js?v=2.12.0';
+import { gPath } from '../physics/scattering.js?v=2.12.0';
 
 const LUT = sequentialLUT();
 const PHASE = Uint8Array.from({ length: 768 }, (_, k) => Math.round(255 * cyclicColor(2 * Math.PI * Math.floor(k / 3) / 256)[k % 3]));   // hue of the phase (OKLab circle)
@@ -207,7 +207,7 @@ export class StoryStage {
     const m = St.mol, e = St.e, sc = St.sc, k = Math.round(c.getTransform().a * 100) / 100;
     // the beam of many molecules (batches): the ensemble carpet
     if (St.carpetImg && St.trailsOn) { c.save(); c.globalAlpha = St.carpetAlpha; c.imageSmoothingEnabled = true; c.drawImage(St.carpetImg, ...region); c.restore(); }
-    if (St.backdrop && St.trailsOn) { c.save(); c.globalAlpha = St.backdropAlpha ?? 0.22; c.imageSmoothingEnabled = true; c.drawImage(St.backdrop, ...region); c.restore(); }   // the average of many molecules
+    if (St.backdrop && (St.trailsOn || St.beamOn)) { c.save(); c.globalAlpha = St.beamOn ? 0.42 : St.backdropAlpha ?? 0.22; c.imageSmoothingEnabled = true; c.drawImage(St.backdrop, ...region); c.restore(); }   // the average of many molecules
     if (St.pastWakes?.length && St.trailsOn) {   // the wakes of the last molecules, fading: the stage keeps the waves that crossed it
       c.save(); c.imageSmoothingEnabled = true;
       St.pastWakes.slice(0, 2).forEach((pw, i) => { const k = [0.16, 0.07][i] * (i === 0 && St.phase === 'landed' ? 1 - St.fade : 1);   // the last two molecules' waves, faint
