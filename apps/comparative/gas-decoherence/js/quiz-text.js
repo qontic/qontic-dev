@@ -73,7 +73,7 @@ export const QUESTIONS = [
   },
   {
     id: 'sort', kind: 'explain',
-    question: 'At 0.5 × 10⁻⁶ mbar, “Sort clicks by gas record” splits the clicks into four groups by the fringe shift each molecule’s records wrote, and each group shows fringes again. Why?',
+    question: 'At 0.5 × 10⁻⁶ mbar, “Sort clicks by gas kick” splits the clicks into four groups by the fringe shift each molecule’s records wrote, and each group shows fringes again. Why?',
     caption: 'The predicted screen at 0.5 × 10⁻⁶ mbar, all clicks together (weak fringes).',
     answers: [{ id: 'shift', label: 'Each group holds molecules whose fringes were shifted by about the same amount' }, { id: 'untouched', label: 'Sorting keeps only the molecules no gas struck' }, { id: 'undo', label: 'Reading the record undoes the kicks' }],
     answer: 'shift',

@@ -1,7 +1,7 @@
-import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.8.2';
-import {drawPointers} from './render/pointers.js?v=2.8.2';
-import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.8.2';
-import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.8.2';
+import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.9.0';
+import {drawPointers} from './render/pointers.js?v=2.9.0';
+import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.9.0';
+import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.9.0';
 // Gas Decoherence: application state, controls, the stage and the animation loop.
 // Physics: js/physics/. Every molecule has one history (entry place, Pilot Wave quantile, collisions and kicks, G2 pass,
 // click) shared by the three views; switching view changes what is drawn, never the record.
@@ -11,40 +11,40 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.8.2';
-import { mountGasQuiz } from './quiz.js?v=2.8.2';
-import { setMathText, typesetLeaves } from './ui/math.js?v=2.8.2';
-import { pct } from './ui/format.js?v=2.8.2';
-import { gasNoun } from './gas-noun.js?v=2.8.2';
-import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.8.2';
-import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.8.2';
-import { draws, history, Flight } from './physics/simulate.js?v=2.8.2';
-import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.8.2';
-import { visibility } from './physics/predict.js?v=2.8.2';
-import { uniform, normal } from './physics/numerics.js?v=2.8.2';
-import { captureRadius, sweep } from './physics/live-gas.js?v=2.8.2';
-import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.8.2';
-import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.8.2';
-import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.8.2';
-import { jitter, DetectorView, renderScreens } from './render/detector.js?v=2.8.2';
-import { COLORS, hexToRgb, applyTheme, THEME, OPT } from './render/palette.js?v=2.8.2';
-import { ForkTreeView } from './render/fork-tree.js?v=2.8.2';
-import { CollisionLab } from './render/lab.js?v=2.8.2';
-import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.8.2';
-import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.8.2';
-import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.8.2';
-import { storyPace } from './ui/pace.js?v=2.8.2';
-import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.8.2';
-import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.8.2';
-import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.8.2';
-import { drawLegend } from './render/ladder.js?v=2.8.2';
-import { LabelRegistry } from './ui/labels.js?v=2.8.2';
-import { mountLayout } from './ui/layout.js?v=2.8.2';
-import { mountMedia } from './ui/media.js?v=2.8.2';
-import { drawVp } from './ui/vp-plot.js?v=2.8.2';
-import { clickVisibility } from './ui/plots.js?v=2.8.2';
-import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.8.2';
-import { mountHelp } from './ui/help.js?v=2.8.2';
+import { APP_RELEASE } from './release.js?v=2.9.0';
+import { mountGasQuiz } from './quiz.js?v=2.9.0';
+import { setMathText, typesetLeaves } from './ui/math.js?v=2.9.0';
+import { pct } from './ui/format.js?v=2.9.0';
+import { gasNoun } from './gas-noun.js?v=2.9.0';
+import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.9.0';
+import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.9.0';
+import { draws, history, Flight } from './physics/simulate.js?v=2.9.0';
+import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.9.0';
+import { visibility } from './physics/predict.js?v=2.9.0';
+import { uniform, normal } from './physics/numerics.js?v=2.9.0';
+import { captureRadius, sweep } from './physics/live-gas.js?v=2.9.0';
+import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.9.0';
+import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.9.0';
+import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.9.0';
+import { jitter, DetectorView, renderScreens } from './render/detector.js?v=2.9.0';
+import { COLORS, hexToRgb, applyTheme, THEME, OPT } from './render/palette.js?v=2.9.0';
+import { ForkTreeView } from './render/fork-tree.js?v=2.9.0';
+import { CollisionLab } from './render/lab.js?v=2.9.0';
+import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.9.0';
+import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.9.0';
+import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.9.0';
+import { storyPace } from './ui/pace.js?v=2.9.0';
+import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.9.0';
+import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.9.0';
+import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.9.0';
+import { drawLegend } from './render/ladder.js?v=2.9.0';
+import { LabelRegistry } from './ui/labels.js?v=2.9.0';
+import { mountLayout } from './ui/layout.js?v=2.9.0';
+import { mountMedia } from './ui/media.js?v=2.9.0';
+import { drawVp } from './ui/vp-plot.js?v=2.9.0';
+import { clickVisibility } from './ui/plots.js?v=2.9.0';
+import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.9.0';
+import { mountHelp } from './ui/help.js?v=2.9.0';
 
 export const APP_VERSION = APP_RELEASE.version;   // js/release.js; also the ?v= of every app file the page loads (tests/versions.test.mjs --write sets them)
 export const RELEASE_DATE = APP_RELEASE.date;
@@ -124,7 +124,7 @@ function theoryBins(subset, bins) {
 }
 
 // ------------------------------------------------------------------ workers: fast-forwarded clicks, reduced states, the carpet
-const sim = new Worker(new URL('./physics/sim-worker.js?v=2.8.2', import.meta.url), { type: 'module' });
+const sim = new Worker(new URL('./physics/sim-worker.js?v=2.9.0', import.meta.url), { type: 'module' });
 sim.onmessage = ({ data }) => {
   if (data.id !== S.batchId) return;
   S.pending = 0;
@@ -137,7 +137,7 @@ sim.onmessage = ({ data }) => {
   addEnsemble(data.count);
   noteCount();
 };
-const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.8.2', import.meta.url), { type: 'module' });
+const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.9.0', import.meta.url), { type: 'module' });
 let rhoSeq = 0; const rhoWaiting = new Map();
 rhoW.onmessage = ({ data }) => { const cb = rhoWaiting.get(data.id); rhoWaiting.delete(data.id); if (cb && !data.error) cb(data); };
 const askRho = (msg, cb) => { const id = ++rhoSeq; rhoWaiting.set(id, cb); rhoW.postMessage({ id, ...msg }); };
@@ -161,7 +161,7 @@ function requestReduced(e,dr){
   if(!dr.times.length)return;
   if(S.reduced.get(e.index)?.done)return;
   activeReduced?.terminate();
-  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.8.2',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.9.0',import.meta.url),{type:'module'});
   activeReduced=worker;
   const epoch=S.batchId, slot={frames:new Array(NF+1),last:-1,done:false};
   S.reduced.set(e.index,slot);
@@ -392,7 +392,7 @@ function startStory(e, dr, { replay = false, stopped = false, live = false, plan
   S.flights.set(e.id, F); S.story = st;
   setFocus(e, dr);
   st.first = S.storyCount === 0;   // the run's first molecule goes slowly (js/ui/pace.js)
-  if (!S.storyCount++) captionHold('C₇₀ molecules (cages of 70 carbon atoms, 1 nm wide) fly one at a time from the oven through three gratings to the screen. Amber dots: ' + G(true) + '.', 'sec-paper', 4);
+  if (!S.storyCount++) captionHold('C₇₀ molecules (cages of 70 carbon atoms, 1 nm wide) fly one at a time from the oven through three gratings to the screen.' + (S.gas.n > 0 && S.prm.gas !== 'none' ? ' The small dots: ' + G(true) + '.' : ''), 'sec-paper', 4);
 }
 /** One plain sentence at the moment it applies, with a link to the paragraph of the Physics page that explains it. */
 function caption(text, sec) { S.captionUntil = -Infinity; S.captionNext = null; S.heldQ = []; captionNow(text, sec); }   // a user's action speaks at once
@@ -554,13 +554,15 @@ function advanceStory(F, dtSim) {
   const X = F.flight.X + F.e.shift, tr = F.trail;
   if (st.s >= 0) { if (!tr.length || s - tr.at(-1)[0] >= 1 / 400 || st.s >= 1) tr.push([F.flight.passed && !F.flight.alive ? 0.5 : s, X]); }
   while (st.seen < mol.collisions.length && mol.collisions[st.seen].s <= st.s) {
-    const c = mol.collisions[st.seen++], first = !S.kickNoted; S.kickNoted = true;
-    const ov = c.eta < 0.005 ? 'The two recoils do not overlap: a full record of the path. This molecule adds no fringes; those no ' + G() + ' struck still do.' : c.eta > 0.9 ? `The two recoils overlap ${pct(c.eta)}: almost no record.` : `The two recoils overlap ${pct(c.eta)}: a partial record.`;   // η, the overlap of the atom's recoil states for the two paths
-    const soft = first ? { text: 'The kick is drawn 30–50 times softer than a real one, so that it moves the wave visibly in this 10 µm window; a real kick records the path just as surely.' } : null;
-    const rec = first ? 'A ' + G() + ' strikes. It recoils differently for the two paths of one fringe (blue, pink), so it records the path.' : 'Another ' + G() + ' strikes and records the path.';
+    // 2.9.0: plain words (ten of ten reviewers could not read "unread collisions", "gas record", "records the path"). The overlap of
+    // the recoils and the note on the kick's size are for Standard and Expert; the first hit of a molecule says "A", later ones "Another".
+    const c = mol.collisions[st.seen++], first = !S.kickNoted, basic = (document.body.dataset.qonticLevel ?? 'basic') === 'basic'; S.kickNoted = true;
+    const ov = basic ? null : (c.eta < 0.005 ? 'The two recoils do not overlap: the gas molecule\'s flight tells the two paths apart fully. This molecule adds no fringes; those no ' + G() + ' struck still do.' : c.eta > 0.9 ? `The two recoils overlap ${pct(c.eta)}: the flight of the ${G()} tells almost nothing.` : `The two recoils overlap ${pct(c.eta)}: the flight of the ${G()} tells the paths apart in part.`) + (S.slowMo ? ' (Slow motion.)' : '');   // η, the overlap of the atom's recoil states for the two paths
+    const soft = first && !basic ? { text: 'The kick is drawn 30–50 times softer than a real one, so that it moves the wave visibly in this 10 µm window.' } : null;
+    const rec = (st.seen === 1 ? 'A ' : 'Another ') + G() + ' strikes: its kick shifts this molecule\'s fringes.';   // the captions show one sentence at a time, so the first carries the point
     const mixNote = S.view === 'orthodox' && S.colorMode !== 'crests' && !S.mixNoted++ ? { text: `Grey: a mixture has no single phase, so ${S.colorMode === 'phase' ? 'phase as hue' : 'the interference colouring'} has nothing to show on it.` } : null;
-    const per = S.view === 'orthodox' ? ' Nobody reads the record, so the molecule alone no longer has a wave of its own and its colour greys.' : S.view === 'pilot' ? ' The kick tilts the wave, and the particle bends with it.' : ' The wave splits into kicked branches, one per record.';
-    captionSeq([rec + per, mixNote, ov + ' (Slow motion.)', soft], 'sec-stage-gas');
+    const per = S.view === 'orthodox' ? ' Nobody measures how the ' + G() + ' flew off, so the shift stays unknown and the stripes of all the molecules together fade.' : S.view === 'pilot' ? ' The kick tilts the wave, and the particle bends with it.' : ' The wave now has a branch for each way the ' + G() + ' can fly off; we follow one.';
+    captionSeq([rec + per, mixNote, ov, soft], 'sec-stage-gas');
   }
   if (st.stopped && st.s >= 0.5) {   // G2 absorbs it on a bar: the flight ends here, with no click
     st.s = 0.5; st.g2seen = true; st.phase = 'landed'; st.tLanded = -2.2; st.atG2 = true;   // the mark stays a little longer than a click's fade
@@ -572,7 +574,7 @@ function advanceStory(F, dtSim) {
       'Send another molecule to see one pass.'], 'sec-apparatus');
     return false;
   }
-  if (!st.g2seen && prev < 0.5 && st.s >= 0.5) { st.g2seen = true; caption(`G2 stops ${pct(1 - S.pred.transmission_G2)} of molecules. ` + (S.view === 'pilot' ? 'The wave passes several slits and its parts overlap into fringes. The particle goes through one slit, guided by the whole wave.' : mol.collisions.some(c => c.s < 0.5 && c.eta < 0.2) ? 'This one\'s wave passes several slits. The gas has already recorded its path, so the parts no longer make fringes.' : 'This one\'s wave passes several slits at once; the parts overlap and make fringes.'), 'sec-g2'); }
+  if (!st.g2seen && prev < 0.5 && st.s >= 0.5) { st.g2seen = true; caption(($('showStops')?.checked ? `G2 stops ${pct(1 - S.pred.transmission_G2)} of molecules. ` : '') + (S.view === 'pilot' ? 'The wave passes several slits and its parts overlap into fringes. The particle goes through one slit, guided by the whole wave.' : mol.collisions.some(c => c.s < 0.5 && c.eta < 0.2) ? 'This one\'s wave passes several slits. A gas molecule has already struck it, so its fringes will be shifted.' : 'This one\'s wave passes several slits at once; the parts overlap and make fringes.'), 'sec-g2'); }
   if (st.s >= 1) {
     st.phase = 'landed'; st.tLanded = 0;
     { const w0 = S.setup.visWindow(), K = 16, hb = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w0) / (2 * w0) * K))); (S.mwHist ??= []).push({ id: F.e.id, model: st.model, fol: followedPath(st.model, mol.collisions, 1, mol.track.alive, mol.track.alive ? hb : null) }); if (S.mwHist.length > 12) S.mwHist.shift(); S.mwWeightLog = (S.mwWeightLog ?? 0) + Math.log10(Math.max(1e-300, S.mwHist.at(-1).fol.weight)); S.mwDrawn = (S.mwDrawn ?? 0) + 1; (S.surprisal ??= []).push([S.mwDrawn, -S.mwWeightLog / Math.log10(2)]); }
@@ -582,9 +584,9 @@ function advanceStory(F, dtSim) {
     const more = off.length && !S.moreNoted++ ? `Meanwhile the oven sent ${off.length} more molecule${off.length > 1 ? 's' : ''} outside this window; ${off.length > 1 ? 'their clicks are' : 'its click is'} added, not drawn.` : '';   // said once
     const view = S.view, struck = mol.collisions.length > 0;
     const nLand = ++S.landings, first = nLand === 1 && !S.renderMode ? [{ text: 'Send 1,000 molecules to build the fringes (stripes).' }] : [];   // the student's first minute: one click is not a pattern
-    const hint = nLand === 2 && S.detView !== 'sorted' ? [{ text: 'With gas the fringes are weaker than without (the dashed curve).' }, { text: 'Sorting the clicks by gas record (Core) brings them back.' }] : [];
+    const hint = nLand === 2 && S.detView !== 'sorted' ? [{ text: 'With gas the fringes are weaker than without (the dashed curve).' }, { text: 'Sorting the clicks by the kick each molecule got (Core) brings them back.' }] : [];
     if (hint && !S.renderMode) { const b = $('sortBtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
-    if (view === 'orthodox') { S.collapse = { t0: S.time }; captionSeq(['State update: the click is recorded, and the formalism replaces the wave by that one result.', more, ...first, ...hint], 'sec-orthodox'); }
+    if (view === 'orthodox') { S.collapse = { t0: S.time }; captionSeq(['The click: the molecule is found at one place. The standard rule replaces the wave by that one result.', more, ...first, ...hint], 'sec-orthodox'); }
     else if (view === 'pilot') captionSeq([struck ? 'The particle lands where its path leads. The hollow ring: where it would have landed without the gas.' : 'No ' + G() + ' struck it: the particle lands on the fringes.', more, ...first, ...hint], 'sec-pilot');
     else {
       const w = S.setup.visWindow(), K = 16, shift = mol.collisions.reduce((a, c) => a + c.shift, 0), hitBin = Math.min(K - 1, Math.max(0, Math.floor((F.e.hit + w) / (2 * w) * K)));
@@ -772,9 +774,9 @@ function sortedContrast() {
 function sortLabel() {
   const gas = S.prm.gas !== 'none' && S.prm.p > 0;
   if (!gas && S.detView === 'sorted') setSorted(false);
-  const b = $('sortBtn'); if (b.disabled === gas) { b.disabled = !gas; b.title = gas ? 'Sort the clicks by the fringe shift that each molecule\'s gas records wrote' : 'No gas, no records: nothing to sort'; }
+  const b = $('sortBtn'); if (b.disabled === gas) { b.disabled = !gas; b.title = gas ? 'Sort the clicks by how far the gas kicks shifted each molecule\'s fringes' : 'No gas, no kicks: nothing to sort'; }
   const on = S.detView === 'sorted', sc = sortedContrast();
-  const t = on ? 'Show all clicks together' : sc && S.prm.gas !== 'none' && S.prm.p > 0 ? `Sort by gas record → fringes ${pct(sc.sorted)}` : 'Sort clicks by gas record';
+  const t = on ? 'Show all clicks together' : sc && S.prm.gas !== 'none' && S.prm.p > 0 ? `Sort by gas kick → fringes ${pct(sc.sorted)}` : 'Sort clicks by gas kick';
   if ($('sortBtn').textContent !== t) $('sortBtn').textContent = t;
 }
 function setSorted(on) {
@@ -783,7 +785,7 @@ function setSorted(on) {
   const sc = sortedContrast(), more = on && S.record.detected < 2500 && S.prm.gas !== 'none' && S.prm.p > 0;
   $('unshiftBtn').hidden = !on; if (!on) { S.unshiftOn = false; $('unshiftBtn').setAttribute('aria-pressed', 'false'); $('unshiftBtn').textContent = 'Line the groups up'; }
   if (more) send(10000, { instant: true });   // four groups need a few thousand clicks to show their fringes
-  if (on) captionSeqAll([`Sorted into four groups, one colour each, by the shift each molecule's gas records wrote.${more ? ' Sorting needs many clicks, so 10,000 more molecules are sent.' : ''}`, sc ? `Each group has fringes again: ${pct(sc.sorted)} on average, against ${pct(sc.all)} for the same clicks together.` : 'Each group has fringes again.',
+  if (on) captionSeqAll([`Sorted into four groups, one colour each, by how far the gas kicks shifted each molecule's fringes.${more ? ' Sorting needs many clicks, so 10,000 more molecules are sent.' : ''}`, sc ? `Each group has fringes again: ${pct(sc.sorted)} on average, against ${pct(sc.all)} for the same clicks together.` : 'Each group has fringes again.',
     'The groups are shifted from each other, so together they wash out. Press "Line the groups up" to move each group back by its shift.', 'The 2003 experiment never read the gas, and in practice the records are lost; the app can sort because it keeps every record.'], 'sec-record', true);
   else if (was) caption(`All clicks together again: fringe visibility V = ${pct(S.pred.V)}, as in the screen's heading.`, 'sec-record');   // replaces the sorting sentences
 }
@@ -886,8 +888,8 @@ async function loadPhysics() {   // only KaTeX is loaded here
   physicsLoaded = true;
   const art = $('physicsContent');
   try {
-    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.8.2', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.8.2', import.meta.url).href);
+    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.9.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.9.0', import.meta.url).href);
     for (const el of document.querySelectorAll('#physicsContent .tex, #pageRationale .tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
     document.body.dataset.math = 'rendered';
   } catch (err) {
@@ -901,9 +903,9 @@ async function loadPhysics() {   // only KaTeX is loaded here
 // ------------------------------------------------------------------ the story stage: what each view draws of the molecule in view
 const storyStage = new StoryStage();
 const REAL = {
-  orthodox: ['Orthodox', 'The standard formalism: it gives the probability of each click. After unread collisions the molecule alone has no wave of its own, so the fringes fade.'],
+  orthodox: ['Orthodox', 'The standard quantum rule: the wave gives only the chance of each landing. A gas molecule that hits shifts the fringes by an amount nobody measures, so the stripes of all the molecules together fade.'],
   pilot: ['Pilot Wave', 'Each molecule has a position at all times, guided by the wave; a collision kicks the wave that guides it.'],
-  mw: ['Many Worlds', 'The joint wave of molecule and gas never collapses; each collision splits it into branches, one per record.'],
+  mw: ['Many Worlds', 'The joint wave of molecule and gas never collapses; each collision splits it into branches, one for each way the gas molecule can fly off.'],
 };
 function teachScale() { const w = S.setup.visWindow(); return teachingScale(S.setup, (geom.bottom - geom.top) / (2 * w / S.setup.d), (geom.g3X - geom.g1X) / 2); }
 function storyState() {
@@ -1082,7 +1084,7 @@ async function setMode3d(on) {
     S.loading3d = true; sync3dControls();
     try {
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
-      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.8.2'), timeout]);
+      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.9.0'), timeout]);
       S.scene3d = await Promise.race([createScene3D($('stageBox'), { reducedMotion: !S.renderMode && matchMedia('(prefers-reduced-motion: reduce)').matches }), timeout]);
       S.scene3d.onFree(() => sync3dControls()); S.scene3d.setTheme(THEME.light);
       if (S.renderMode) S.scene3d.setShot(S.renderShot ?? 'auto', { snap: true });
@@ -1564,8 +1566,8 @@ window.__deco.setMode3d = setMode3d;
 let katexLoading = null;
 function loadKatexForHelp() {
   if (window.katex) return Promise.resolve();
-  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.8.2', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.8.2', import.meta.url).href));
+  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.9.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.9.0', import.meta.url).href));
 }
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => physicsSection(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
 if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.0 — 2026-12-12
+
+- **Plain words for what a collision does.** All ten reviewers of 2.8.1 could not read "After unread collisions the molecule alone has no wave of its own", "gas record" or "records the path". The Orthodox line now reads: "The standard quantum rule: the wave gives only the chance of each landing. A gas molecule that hits shifts the fringes by an amount nobody measures, so the stripes of all the molecules together fade." The collision caption: "A gas molecule strikes: its kick shifts this molecule's fringes. Nobody measures how the gas molecule flew off, so the shift stays unknown and the stripes of all the molecules together fade."
+- "Sort clicks by gas record" is now "Sort clicks by gas kick".
+- The first hit of each molecule says "A gas molecule strikes", later ones "Another". The notes on overlapping recoils and on the kick's drawn size appear at Standard and Expert only. "G2 stops 64 % of molecules" appears only when stopped molecules are shown. "State update…" is now "The click: the molecule is found at one place. The standard rule replaces the wave by that one result." The opening caption no longer names gas dots when there is no gas.
+
 ## 2.8.2 — 2026-12-12
 
 - **The legend no longer covers the plot at Standard and Expert.** The legend added in 2.7.2 was printed over the bottom of the histogram and the click count at those levels (six reviewers in the second review; it had been checked at Basic only). At Standard and Expert it now sits inside "What the colours mean", with a line on the click-dot colours.
