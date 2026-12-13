@@ -126,4 +126,10 @@
 }
 .mz-app .mz-run--stage { display: flex; gap: 8px; margin: 8px 10px 4px; }
 .mz-app .mz-run--stage button { flex: 1; min-height: 44px; }
-@media (max-width: 760px) { .mz-app .mz-run--stage ~ .results-panel { top: 68px; } }
+/* Phones: the counts become one line just under the send buttons, clear of the drawing. */
+@media (max-width: 760px) {
+  .mz-app .mz-run--stage ~ .results-panel { top: 62px; left: 12px; right: 12px; bottom: auto; width: auto; }
+  .mz-app .mz-run--stage ~ .results-panel .results-head { display: none; }
+  .mz-app .mz-run--stage ~ .results-panel .results-body { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 10px; font-size: 13px; }
+  .mz-app .mz-run--stage ~ .results-panel .results-body output { margin-right: 6px; }
+}

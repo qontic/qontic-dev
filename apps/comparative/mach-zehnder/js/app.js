@@ -3,10 +3,10 @@ import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=resources-20260916';
 import { mountQonticControls } from './qontic-controls.js?v=0.3';
-import { APP_RELEASE } from './release.js?v=0.24';
-import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag, raisedGivenResult } from './physics.js?v=0.24';
-import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.24';
-import { waveBranches, computeField, paintField } from './waves.js?v=0.24';
+import { APP_RELEASE } from './release.js?v=0.25';
+import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag, raisedGivenResult } from './physics.js?v=0.25';
+import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.25';
+import { waveBranches, computeField, paintField } from './waves.js?v=0.25';
 
 // Study arm (IUSE design). ?arm=orthodox gives the comparison arm: the same app,
 // setups, tasks and timing, but only the orthodox account with decoherence.
@@ -178,7 +178,7 @@ function buildOptions() {
 }
 buildOptions();
 const glossary = document.getElementById('mz-glossary');
-GLOSSARY.filter(([term]) => (!ONE_ACCOUNT && !TWO_ACCOUNTS) || !GLOSSARY_ONLY[term]).filter(([term]) => !TEXTBOOK || !['Decoherence', 'Configuration space', 'Entangled'].includes(term)).forEach(([term, def]) => { const dt = document.createElement('dt'); dt.textContent = term; const dd = document.createElement('dd'); dd.textContent = def; glossary.append(dt, dd); });
+GLOSSARY.filter(([term]) => (!ONE_ACCOUNT && !TWO_ACCOUNTS) || !GLOSSARY_ONLY[term]).filter(([term]) => !TEXTBOOK || !['Decoherence', 'Path × flag panel', 'Entangled'].includes(term)).forEach(([term, def]) => { const dt = document.createElement('dt'); dt.textContent = term; const dd = document.createElement('dd'); dd.textContent = def; glossary.append(dt, dd); });
 const confBox = document.getElementById('mz-confidence');
 const confNames = ['Guessing', 'Unsure', 'Somewhat sure', 'Sure', 'Certain'];
 for (let i = 1; i <= 5; i++) {
@@ -265,7 +265,7 @@ function syncPanel() {
   document.querySelectorAll('[data-bomb-row]').forEach(n => { n.hidden = state.setup.object !== 'bomb'; });
   const deg = Math.round(state.setup.delta * 180 / Math.PI);
   document.getElementById('mz-tuning').textContent = !state.setup.bs2
-    ? 'Removed: nothing recombines. The upper beam heads to D2 and the lower beam to D1.'
+    ? (canRun() ? 'Removed: nothing recombines. The upper beam heads to D2 and the lower beam to D1.' : 'Removed: nothing recombines.')
     : !showTuning() ? ''
     : 'In place, tuned so that with nothing in the arms every atom reaches D1 and D2 stays dark.';
   const flagNote = document.getElementById('mz-flag-note');
@@ -294,6 +294,11 @@ function syncPanel() {
   if (selfBox) selfBox.hidden = !EXPLAIN_ON || isCalibration();
   if (state.view === 'spontaneous-collapse' && state.setup.object === 'marker' && state.setup.markerSize === 'macro' && state.setup.bs2)
     text = 'A macroscopic flag moves many particles, so the state collapses at the flag: the atom is then in one arm only, a single part reaches the second beam splitter, and D1 and D2 are equally likely.';
+  if (state.compare && !ONE_ACCOUNT) {
+    // Side by side: each account answers under its own panel; this line points there instead of showing one account.
+    setText(document.getElementById('mz-explain-label'), 'Each account:');
+    text = 'its answer is under its panel above. Choose One account to read an account’s full explanation.';
+  }
   setText(document.getElementById('mz-explain'), text);
 }
 
@@ -341,8 +346,10 @@ function renderLog() {
   if (!entries.length) { body.innerHTML = '<tr><td colspan="5">No predictions yet. Lock a prediction, then send at least 100 atoms.</td></tr>'; return; }
   entries.slice().reverse().forEach(e => {
     const tr = document.createElement('tr');
-    const setup = `${e.setup.secondBeamSplitter ? 'BS2 in' : 'BS2 out'}, ${e.setup.upperArm}`;
-    const pred = OPTIONS.find(([o]) => o === e.prediction)?.[1] || e.prediction;
+    // the names the student saw on the buttons, not the internal ones
+    const armName = { none: 'Nothing', marker: 'Which-way flag', bomb: 'Bomb' }[e.setup.upperArm] || e.setup.upperArm;
+    const setup = `Second beam splitter ${e.setup.secondBeamSplitter ? 'in place' : 'removed'}; upper arm: ${armName}`;
+    const pred = e.prediction === 'd1' && e.setup.upperArm === 'bomb' ? 'No atom is ever absorbed; all reach D1' : OPTIONS.find(([o]) => o === e.prediction)?.[1] || e.prediction;
     const result = e.status === 'pending' ? 'No result (fewer than 100 atoms)' : e.correct ? 'Matched' : 'Did not match';
     [new Date(e.lockedAt || e.time).toLocaleString(), setup, pred, String(e.confidence), result].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
     body.append(tr);
@@ -411,6 +418,10 @@ const colors = () => {
   return light ? { beam: '#9db6c4', optic: '#2b6476', text: '#284c5d', muted: '#5c7686', wave: '#1594a8', a: '#b7791f', b: '#7b5cc4', particle: '#0e2a38', flash: '#d97706', panel: '#ffffffcc', bomb: '#b4432f' }
     : { beam: '#23465b', optic: '#7cc9d6', text: '#d9edf7', muted: '#7f98a8', wave: '#58d5e8', a: '#e0ad27', b: '#b49cff', particle: '#ffffff', flash: '#ffd166', panel: '#08151fcc', bomb: '#ff7a5c' };
 };
+// Light theme: canvas text uses darker shades of the line colours, so every label reaches 4.5:1.
+const LIGHT_TEXT = { '#1594a8': '#0b6c7a', '#d97706': '#a64b04', '#b7791f': '#85590f', '#7b5cc4': '#5b3fa6', '#b4432f': '#9a3826', '#5c7686': '#4f6878' };
+const isLight = () => document.documentElement.classList.contains('qontic-light') || document.body.classList.contains('qontic-light');
+const tc = color => (isLight() && LIGHT_TEXT[color]) || color;
 let view = { k: 1, ox: 0, oy: 0 };
 let V = 'orthodox';
 let WORLD = null; // many-worlds tile being drawn: { outcome, exploded }
@@ -430,7 +441,7 @@ function line(a, b, color, width = 1, dash = []) {
 }
 function label(text, p, color, align = 'center', size = 14) {
   const q = T(p);
-  ctx.fillStyle = color; ctx.font = `${Math.max(8, size * view.k)}px Inter, Arial, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillStyle = tc(color); ctx.font = `${Math.max(11, size * view.k)}px Inter, Arial, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.fillText(text, q.x, q.y);
 }
 function plate(center, angle, color, dashed = false) {
@@ -457,7 +468,7 @@ function drawApparatus(c, s, result) {
     const minor = state.display.labels && view.k > .45;
     if (minor && state.setup.bs2 && state.setup.object === 'none' && showTuning() && Math.abs(state.setup.delta) < 1e-3)
       label(name === 'D1' ? 'bright port' : 'dark port', { x: d.x, y: d.y + 32 }, c.muted, 'center', 12);
-    if (minor && !state.setup.bs2)
+    if (minor && !state.setup.bs2 && canRun())
       label(state.view === 'pilot-wave' ? (name === 'D1' ? 'atoms from the upper arm arrive here' : 'atoms from the lower arm arrive here') : (name === 'D1' ? 'lower beam heads here' : 'upper beam heads here'), { x: d.x, y: d.y + 32 }, c.muted, 'center', 12);
   });
   if (state.display.labels && view.k > .45 && state.setup.bs2 && showTuning()) {
@@ -468,13 +479,13 @@ function drawApparatus(c, s, result) {
     const p = T(G.OBJ);
     ctx.strokeStyle = c.a; ctx.lineWidth = 2 * view.k;
     ctx.strokeRect(p.x - 14 * view.k, p.y - 14 * view.k, 28 * view.k, 28 * view.k);
-    if (state.display.labels && view.k > .45) label(partial() ? `Flag · path information ${Math.round(state.setup.flagD * 100)}%` : 'Flag', { x: G.OBJ.x - 22, y: G.OBJ.y - 4 }, c.a, 'right');
+    if (state.display.labels && view.k > .3) label(partial() ? `Flag · path information ${Math.round(state.setup.flagD * 100)}%` : 'Flag', { x: G.OBJ.x - 22, y: G.OBJ.y - 4 }, c.a, 'right');
   }
   if (state.setup.object === 'bomb') {
     const exploded = WORLD ? WORLD.exploded : state.atom && result === 'bomb' && s >= G.sObj;
     const p = T(G.OBJ);
     ctx.fillStyle = exploded ? c.flash : c.bomb; ctx.beginPath(); ctx.arc(p.x, p.y, (exploded ? 22 : 13) * view.k, 0, Math.PI * 2); ctx.fill();
-    if (state.display.labels && view.k > .45) label(exploded ? 'Bomb exploded' : 'Bomb', { x: G.OBJ.x - 24, y: G.OBJ.y - 4 }, c.bomb, 'right');
+    if (state.display.labels && view.k > .3) label(exploded ? 'Bomb exploded' : 'Bomb', { x: G.OBJ.x - 24, y: G.OBJ.y - 4 }, c.bomb, 'right');
   }
   if (state.display.labels && view.k > .45) {
     label('Source', { x: G.S.x - 9, y: G.S.y + 36 }, c.muted, 'center', 12);
@@ -594,14 +605,14 @@ function drawConfigPanel(c, s, result) {
   ctx.beginPath(); ctx.roundRect(p.x, p.y, w * view.k, h * view.k, 8 * view.k); ctx.fill(); ctx.stroke();
   const obj = state.setup.object;
   const rows = obj === 'marker' ? ['Flag down', 'Flag raised'] : obj === 'bomb' ? ['Bomb intact', 'Bomb exploded'] : ['No record'];
-  label(V === 'orthodox' ? 'Joint state: path × ' + (obj === 'none' ? 'arms' : obj === 'marker' ? 'flag' : obj) : 'Configuration space', { x: x0 + 12, y: y0 + 16 }, c.text, 'left', 12);
+  label((V === 'pilot-wave' ? 'Path × ' : 'Joint state: path × ') + (obj === 'none' ? 'arms' : obj === 'marker' ? 'flag' : obj) + (V === 'pilot-wave' ? ' (positions)' : ''), { x: x0 + 12, y: y0 + 16 }, c.text, 'left', 12);
   const colX = { U: x0 + 110, L: x0 + 170, meet: x0 + 232, in: x0 + 140 };
   const rowY = rows.map((_, i) => y0 + 70 + i * 62);
-  rows.forEach((r, i) => { label(r, { x: x0 + 12, y: rowY[i] }, c.muted, 'left', 11); line({ x: x0 + 92, y: rowY[i] }, { x: x0 + w - 10, y: rowY[i] }, c.beam, 1, [3, 4]); });
+  rows.forEach((r, i) => { label(r, { x: x0 + 12, y: rowY[i] }, c.muted, 'left', 12); line({ x: x0 + 92, y: rowY[i] }, { x: x0 + w - 10, y: rowY[i] }, c.beam, 1, [3, 4]); });
   if (view.k > .55) {
-    label('upper', { x: colX.U, y: y0 + 36 }, c.muted, 'center', 10);
-    label('lower', { x: colX.L, y: y0 + 36 }, c.muted, 'center', 10);
-    label('at BS2', { x: colX.meet, y: y0 + 36 }, c.muted, 'center', 10);
+    label('upper', { x: colX.U, y: y0 + 36 }, c.muted, 'center', 12);
+    label('lower', { x: colX.L, y: y0 + 36 }, c.muted, 'center', 12);
+    label('at BS2', { x: colX.meet, y: y0 + 36 }, c.muted, 'center', 12);
   }
   if (!state.atom) return;
   const list = visibleBranches(s, result);
@@ -618,14 +629,14 @@ function drawConfigPanel(c, s, result) {
   });
   if (!list.length && result === 'bomb' && s >= G.sObj && rows.length > 1) spots.push({ x: colX.U, y: rowY[1], color: c.bomb, alpha: .9, absorbed: true });
   spots.forEach(sp => {
-    if (sp.absorbed) { blob(sp, 14, sp.color, .9); if (view.k > .55) label('absorbed', { x: sp.x + 40, y: sp.y }, sp.color, 'left', 10); return; }
+    if (sp.absorbed) { blob(sp, 14, sp.color, .9); if (view.k > .55) label('absorbed', { x: sp.x + 40, y: sp.y }, sp.color, 'left', 12); return; }
     blob(sp, 20, sp.color, sp.alpha);
   });
   if (atBS2 && s < G.total) {
     const meetRows = spots.filter(sp => !sp.absorbed && sp.x === colX.meet).map(sp => sp.y);
     const overlap = meetRows.length > 1 && meetRows.every(y => y === meetRows[0]);
     const apart = V === 'orthodox' ? 'different flag states: no interference' : 'parts cannot overlap';
-    label(partial() && state.setup.bs2 ? 'parts partly overlap: partial interference' : partial() ? 'parts partly overlap; nothing recombines' : overlap ? 'parts overlap: they interfere' : meetRows.length > 1 ? apart : 'one part only', { x: x0 + w / 2, y: y0 + h - 12 }, overlap ? c.wave : c.a, 'center', 11);
+    label(partial() && state.setup.bs2 ? 'parts partly overlap: partial interference' : partial() ? 'parts partly overlap; nothing recombines' : overlap ? 'parts overlap: they interfere' : meetRows.length > 1 ? apart : 'one part only', { x: x0 + w / 2, y: y0 + h - 12 }, overlap ? c.wave : c.a, 'center', 12);
   }
   if (V === 'pilot-wave') {
     const a = state.atom.o;
@@ -649,7 +660,7 @@ function mwText(s) {
   return null;
 }
 function captionText(s, result) {
-  if (!state.atom) return !showTuning() ? 'First, send a few atoms with the second beam splitter in place and nothing in the arms, and see where they go.' : state.setup.bs2 ? 'The interferometer is tuned so that D2 stays dark. Choose a setup, make a prediction, then send atoms.' : 'With the second beam splitter removed, the upper beam heads to D2 and the lower beam to D1. Make a prediction, then send atoms.';
+  if (!state.atom) return !showTuning() ? 'First, send a few atoms with the second beam splitter in place and nothing in the arms, and see where they go.' : state.setup.bs2 ? 'The interferometer is tuned so that D2 stays dark. Choose a setup, make a prediction, then send atoms.' : !canRun() ? 'The second beam splitter is removed. Make a prediction, then send atoms.' : 'With the second beam splitter removed, the upper beam heads to D2 and the lower beam to D1. Make a prediction, then send atoms.';
   if (result === 'bomb' && s >= G.sObj) return 'The bomb absorbed the atom and exploded.';
   if (V === 'many-worlds') { const t = mwText(s); if (t) return t; }
   if (s >= G.total - 1) return result === 'd1' ? 'D1 clicked.' : 'D2 clicked.' + (state.setup.object === 'bomb' && state.setup.bs2 ? ' The bomb is live, and it absorbed nothing.' : '');
@@ -707,9 +718,9 @@ function drawCollapseClock(c, s, result) {
   ctx.fillStyle = c.panel; ctx.strokeStyle = c.beam; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect(p.x, p.y, w * view.k, h * view.k, 8 * view.k); ctx.fill(); ctx.stroke();
   label('Collapse clock (GRW)', { x: x0 + 12, y: y0 + 16 }, c.text, 'left', 12);
-  label('In superposition:', { x: x0 + 12, y: y0 + 42 }, c.muted, 'left', 11);
-  label(st.what, { x: x0 + 12, y: y0 + 60 }, c.text, 'left', 11);
-  label('Expected time to collapse:', { x: x0 + 12, y: y0 + 86 }, c.muted, 'left', 11);
+  label('In superposition:', { x: x0 + 12, y: y0 + 42 }, c.muted, 'left', 12);
+  label(st.what, { x: x0 + 12, y: y0 + 60 }, c.text, 'left', 12);
+  label('Expected time to collapse:', { x: x0 + 12, y: y0 + 86 }, c.muted, 'left', 12);
   label(formatTime(tau) + (st.collapsed ? '  → collapsed' : ''), { x: x0 + 12, y: y0 + 104 }, st.collapsed ? c.flash : c.text, 'left', 12);
   // log scale from 10 ns to 10^15 s
   const bx = x0 + 14, bw = w - 28, by = y0 + 140, frac = Math.max(0, Math.min(1, (Math.log10(tau) + 8) / 23));
@@ -816,8 +827,8 @@ function drawMW(c, s, result, R, compact = false) {
     WORLD = null; state.display.labels = savedLabels;
     ctx.restore();
     if (info.list.length > 1 && info.progress > .6 && info.zoom < .5) {
-      ctx.globalAlpha = Math.min(alpha, 1); ctx.fillStyle = wd.id === info.actual ? c.wave : c.text;
-      ctx.font = '11px Inter, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.globalAlpha = Math.min(alpha, 1); ctx.fillStyle = tc(wd.id === info.actual ? c.wave : c.text);
+      ctx.font = '12px Inter, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
       const short = compact || rect.w < 230;
       const parts = [fraction(wd.w), wd.record ? (short ? wd.record.split(' ').slice(-1)[0] : wd.record) : null, wd.outcome ? (short ? wd.outcome.toUpperCase() : `${wd.outcome.toUpperCase()} clicked`) : null].filter(Boolean);
       ctx.fillText(parts.join(' · '), rect.x + 2, rect.y - 3);
@@ -875,16 +886,17 @@ function frame(now) {
     views.forEach((name, i) => {
       V = name;
       const x0 = (i % 2) * qw, y0 = Math.floor(i / 2) * qh;
-      const kk = Math.min((qw - 12) / 1000, (qh - 54) / 600);
+      const kk = Math.min((qw - 12) / 1000, (qh - 80) / 600); // the bottom 52 px of each quadrant hold its answer
       view = { k: kk, ox: x0 + (qw - 1000 * kk) / 2, oy: y0 + 22 };
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, qw, qh); ctx.clip();
-      if (name === 'many-worlds') drawMW(c, s, result, { x: x0 + 6, y: y0 + 22, w: qw - 12, h: qh - 58 }, true);
+      if (name === 'many-worlds') drawMW(c, s, result, { x: x0 + 6, y: y0 + 22, w: qw - 12, h: qh - 80 }, true);
       else { drawApparatus(c, s, result); drawWave(c, s, result); drawParticle(c, s); }
       ctx.restore();
-      ctx.fillStyle = name === state.view ? c.wave : c.text;
+      ctx.fillStyle = c.panel; ctx.fillRect(x0 + 1, y0 + qh - 54, qw - 2, 53); // keep the answer clear of drawn labels
+      ctx.fillStyle = tc(name === state.view ? c.wave : c.text);
       ctx.font = '600 13px Inter, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText(VIEW_LABEL[name], x0 + 10, y0 + 6);
-      ctx.fillStyle = c.muted; ctx.font = '12px Inter, Arial, sans-serif'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = tc(c.muted); ctx.font = '12px Inter, Arial, sans-serif'; ctx.textBaseline = 'bottom';
       wrapText(answerFor(name, s, result), x0 + 10, y0 + qh - 6, qw - 20, 15);
       ctx.strokeStyle = c.beam; ctx.lineWidth = 1; ctx.strokeRect(x0 + .5, y0 + .5, qw - 1, qh - 1);
     });
@@ -899,7 +911,27 @@ mountQonticMedia({
   getCanvases: () => [canvas], filename: 'qontic-mach-zehnder',
   beginRecording: () => { const previous = state.running; if (canRun()) resume(); return previous; },
   endRecording: previous => { if (!previous) pause(); },
+  // A shared link carries the setup and the account shown (study parameters such as ?arm= are kept).
+  getShareUrl: () => {
+    const u = new URL(location.href.split('#')[0]);
+    u.searchParams.set('bs2', state.setup.bs2 ? 'in' : 'out'); u.searchParams.set('object', state.setup.object);
+    if (state.setup.object === 'marker') { u.searchParams.set('flag', state.setup.markerSize); if (partialFlag(state.setup)) u.searchParams.set('p', state.setup.flagD.toFixed(2)); else u.searchParams.delete('p'); }
+    else { u.searchParams.delete('flag'); u.searchParams.delete('p'); }
+    if (state.compare) u.searchParams.set('compare', 'all'); else u.searchParams.delete('compare');
+    if (!ONE_ACCOUNT) u.searchParams.set('start', state.view);
+    return u.toString();
+  },
 });
+// Open a shared link at its setup: press the same buttons a student would.
+(() => {
+  const press = (group, value) => document.querySelector(`[data-setup="${group}"] button[data-value="${value}"]`)?.click();
+  if (['in', 'out'].includes(PARAMS.get('bs2'))) press('bs2', PARAMS.get('bs2'));
+  if (['none', 'marker', 'bomb'].includes(PARAMS.get('object'))) press('object', PARAMS.get('object'));
+  if (['micro', 'macro'].includes(PARAMS.get('flag'))) press('markerSize', PARAMS.get('flag'));
+  const pv = parseFloat(PARAMS.get('p'));
+  if (pv >= +flagInput.min && pv <= +flagInput.max) { flagInput.value = pv; flagInput.dispatchEvent(new Event('input')); }
+  if (PARAMS.get('compare') === 'all') press('compare', 'all');
+})();
 // Phones: the send buttons move to just under the picture, so the detectors and the button are on screen together.
 (() => {
   const run = document.querySelector('.mz-run'), home = run.parentNode, next = run.nextSibling

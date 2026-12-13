@@ -1,5 +1,18 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.25 — 2026-12-13
+Remaining student-panel problems from the 0.24 review, fixed before the production copy.
+- With the second beam splitter removed, the answer (labels on the detector beams, the tuning line, the caption) stays hidden until a prediction is locked.
+- One name for the joint panel: "Path × flag panel" in the canvas title, the Physics text, the Display label and the glossary.
+- The four account paragraphs are now each the account's explanation and its open problem. The modelling caveats (idealized optics, ideal amplitudes, schematic drawing, the two-Gaussian pilot-wave crossing) moved into one paragraph, "How the app draws the accounts", that covers all four.
+- Reference 7 now gives all ten authors and the title, checked against Crossref (doi 10.1103/93zb-lws3).
+- Share links carry the setup (second beam splitter, upper-arm object, flag size and strength, side-by-side view, account) and the page opens at it.
+- Side-by-side view: each quadrant keeps a clear band for its answer, so drawn labels no longer run into it; small canvas text raised to 12 px (11 px minimum on phones).
+- Light theme: canvas text uses darker shades of the line colours (all labels at least 4.5:1).
+- Phones: the detector counts are one line under the send buttons instead of a box over the upper arm.
+- The prediction log names the buttons the student pressed.
+- Shared: a 2 px focus ring on every control in qontic-controls (shared/qontic-controls.css v9).
+
 ## 0.24 — 2026-12-07
 
 Fixes from a five-student review of 0.23 (project doc 2026-12-07-mach-zehnder-0.24-student-review). Detector statistics unchanged.
