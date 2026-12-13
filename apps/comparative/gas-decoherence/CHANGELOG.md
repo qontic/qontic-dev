@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.1 — 2026-12-12
+
+- **A colour key at Basic.** Under the screen: "Colour of a wave and of its click = gas hits: 0, 1, 2, 3, 4", each with its colour. Seven of ten reviewers could not tell what the pink, violet and blue waves and dots meant. At Standard and Expert the key is inside "What the colours mean". It follows the colours chosen in Display and hides when "Colour by collisions" is off.
+
 ## 2.9.0 — 2026-12-12
 
 - **Plain words for what a collision does.** All ten reviewers of 2.8.1 could not read "After unread collisions the molecule alone has no wave of its own", "gas record" or "records the path". The Orthodox line now reads: "The standard quantum rule: the wave gives only the chance of each landing. A gas molecule that hits shifts the fringes by an amount nobody measures, so the stripes of all the molecules together fade." The collision caption: "A gas molecule strikes: its kick shifts this molecule's fringes. Nobody measures how the gas molecule flew off, so the shift stays unknown and the stripes of all the molecules together fade."

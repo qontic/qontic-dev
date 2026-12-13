@@ -479,3 +479,6 @@ html.qontic-light #sendOne.qontic-app-toggle:hover { background: #075c69; border
 
 /* 2.8.2: the screen's legend inside "What the colours mean" at Standard and Expert */
 .rc-legend .rc-lines { margin: 2px 0 4px; font: 400 12px/1.35 Inter, sans-serif; }
+
+/* 2.9.1: colour key for the number of gas hits */
+.ck { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px 0 7px; vertical-align: baseline; }
