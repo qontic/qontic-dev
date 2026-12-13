@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.14.0 — 2026-12-13
+
+- **Fewer controls (Pablo approved the list).** Basic: pressure, show gas, send one molecule, add to the statistics, the two sorts and the contrast-versus-pressure plot. Standard adds the gas, how many to add, "Show molecules that G2 stops", four display options (colour by collisions, slow motion after a collision, dashed no-gas path, detector view, bins) and a Plots panel with two plots, contrast against pressure and the G3 mask scan, both compared with the 2003 data.
+- **Moved to Expert:** gas temperature (now labelled "Gas temperature (pressure held fixed)"), rate model, random seed (the whole Advanced tab), scale, crests, wave trails, two paths at a collision, gas layer depth, gas speeds, colour pickers, paths drawn, the plot picker, the Branching panel and the 3D view.
+- **Removed from the interface:** the Wigner function, guidance ensemble size, particle colour modes, the plots "Clicks vs time" and "Coherence along the flight", and the unused skip-animation rows. The code stays.
+- Going down a level puts the settings it hides back to their defaults and closes the 3D view and the Branching panel.
+
 ## 2.13.0 — 2026-12-13
 
 - **Two clearly different actions (Pablo).** "Send one molecule" follows one molecule, with its wave or particle. "Add 1,000 to the statistics" (was "Send 1,000 molecules") computes the clicks at once and adds them to the screen: no single wave, no particle paths, no animation to wait for. At Standard the number can be 100, 1,000 or 10,000.

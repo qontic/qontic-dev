@@ -1,7 +1,7 @@
-import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.13.0';
-import {drawPointers} from './render/pointers.js?v=2.13.0';
-import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.13.0';
-import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.13.0';
+import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.14.0';
+import {drawPointers} from './render/pointers.js?v=2.14.0';
+import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.14.0';
+import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.14.0';
 // Gas Decoherence: application state, controls, the stage and the animation loop.
 // Physics: js/physics/. Every molecule has one history (entry place, Pilot Wave quantile, collisions and kicks, G2 pass,
 // click) shared by the three views; switching view changes what is drawn, never the record.
@@ -11,39 +11,39 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.13.0';
-import { mountGasQuiz } from './quiz.js?v=2.13.0';
-import { setMathText, typesetLeaves } from './ui/math.js?v=2.13.0';
-import { pct } from './ui/format.js?v=2.13.0';
-import { gasNoun } from './gas-noun.js?v=2.13.0';
-import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.13.0';
-import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.13.0';
-import { draws, history, Flight } from './physics/simulate.js?v=2.13.0';
-import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.13.0';
-import { visibility } from './physics/predict.js?v=2.13.0';
-import { uniform, normal } from './physics/numerics.js?v=2.13.0';
-import { captureRadius, sweep } from './physics/live-gas.js?v=2.13.0';
-import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.13.0';
-import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.13.0';
-import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.13.0';
-import { jitter, DetectorView, renderScreens } from './render/detector.js?v=2.13.0';
-import { COLORS, hexToRgb, applyTheme, THEME, OPT, collisionColor } from './render/palette.js?v=2.13.0';
-import { ForkTreeView } from './render/fork-tree.js?v=2.13.0';
-import { CollisionLab } from './render/lab.js?v=2.13.0';
-import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.13.0';
-import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.13.0';
-import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.13.0';
-import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.13.0';
-import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.13.0';
-import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.13.0';
-import { drawLegend } from './render/ladder.js?v=2.13.0';
-import { LabelRegistry } from './ui/labels.js?v=2.13.0';
-import { mountLayout } from './ui/layout.js?v=2.13.0';
-import { mountMedia } from './ui/media.js?v=2.13.0';
-import { drawVp } from './ui/vp-plot.js?v=2.13.0';
-import { clickVisibility } from './ui/plots.js?v=2.13.0';
-import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.13.0';
-import { mountHelp } from './ui/help.js?v=2.13.0';
+import { APP_RELEASE } from './release.js?v=2.14.0';
+import { mountGasQuiz } from './quiz.js?v=2.14.0';
+import { setMathText, typesetLeaves } from './ui/math.js?v=2.14.0';
+import { pct } from './ui/format.js?v=2.14.0';
+import { gasNoun } from './gas-noun.js?v=2.14.0';
+import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.14.0';
+import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.14.0';
+import { draws, history, Flight } from './physics/simulate.js?v=2.14.0';
+import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.14.0';
+import { visibility } from './physics/predict.js?v=2.14.0';
+import { uniform, normal } from './physics/numerics.js?v=2.14.0';
+import { captureRadius, sweep } from './physics/live-gas.js?v=2.14.0';
+import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.14.0';
+import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.14.0';
+import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.14.0';
+import { jitter, DetectorView, renderScreens } from './render/detector.js?v=2.14.0';
+import { COLORS, hexToRgb, applyTheme, THEME, OPT, collisionColor } from './render/palette.js?v=2.14.0';
+import { ForkTreeView } from './render/fork-tree.js?v=2.14.0';
+import { CollisionLab } from './render/lab.js?v=2.14.0';
+import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.14.0';
+import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.14.0';
+import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.14.0';
+import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.14.0';
+import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.14.0';
+import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.14.0';
+import { drawLegend } from './render/ladder.js?v=2.14.0';
+import { LabelRegistry } from './ui/labels.js?v=2.14.0';
+import { mountLayout } from './ui/layout.js?v=2.14.0';
+import { mountMedia } from './ui/media.js?v=2.14.0';
+import { drawVp } from './ui/vp-plot.js?v=2.14.0';
+import { clickVisibility } from './ui/plots.js?v=2.14.0';
+import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.14.0';
+import { mountHelp } from './ui/help.js?v=2.14.0';
 
 export const APP_VERSION = APP_RELEASE.version;   // js/release.js; also the ?v= of every app file the page loads (tests/versions.test.mjs --write sets them)
 export const RELEASE_DATE = APP_RELEASE.date;
@@ -124,7 +124,7 @@ function theoryBins(subset, bins) {
 }
 
 // ------------------------------------------------------------------ workers: fast-forwarded clicks, reduced states, the carpet
-const sim = new Worker(new URL('./physics/sim-worker.js?v=2.13.0', import.meta.url), { type: 'module' });
+const sim = new Worker(new URL('./physics/sim-worker.js?v=2.14.0', import.meta.url), { type: 'module' });
 sim.onmessage = ({ data }) => {
   if (data.id !== S.batchId) return;
   S.pending = 0;
@@ -138,7 +138,7 @@ sim.onmessage = ({ data }) => {
   addEnsemble(data.count);
   noteCount();
 };
-const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.13.0', import.meta.url), { type: 'module' });
+const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.14.0', import.meta.url), { type: 'module' });
 let rhoSeq = 0; const rhoWaiting = new Map();
 rhoW.onmessage = ({ data }) => { const cb = rhoWaiting.get(data.id); rhoWaiting.delete(data.id); if (cb && !data.error) cb(data); };
 const askRho = (msg, cb) => { const id = ++rhoSeq; rhoWaiting.set(id, cb); rhoW.postMessage({ id, ...msg }); };
@@ -162,7 +162,7 @@ function requestReduced(e,dr){
   if(!dr.times.length)return;
   if(S.reduced.get(e.index)?.done)return;
   activeReduced?.terminate();
-  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.13.0',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.14.0',import.meta.url),{type:'module'});
   activeReduced=worker;
   const epoch=S.batchId, slot={frames:new Array(NF+1),last:-1,done:false};
   S.reduced.set(e.index,slot);
@@ -909,8 +909,8 @@ async function loadPhysics() {   // only KaTeX is loaded here
   physicsLoaded = true;
   const art = $('physicsContent');
   try {
-    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.13.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.13.0', import.meta.url).href);
+    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.14.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.14.0', import.meta.url).href);
     for (const el of document.querySelectorAll('#physicsContent .tex, #pageRationale .tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
     document.body.dataset.math = 'rendered';
   } catch (err) {
@@ -1108,7 +1108,7 @@ async function setMode3d(on) {
     S.loading3d = true; sync3dControls();
     try {
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
-      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.13.0'), timeout]);
+      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.14.0'), timeout]);
       S.scene3d = await Promise.race([createScene3D($('stageBox'), { reducedMotion: !S.renderMode && matchMedia('(prefers-reduced-motion: reduce)').matches }), timeout]);
       S.scene3d.onFree(() => sync3dControls()); S.scene3d.setTheme(THEME.light);
       if (S.renderMode) S.scene3d.setShot(S.renderShot ?? 'auto', { snap: true });
@@ -1443,7 +1443,7 @@ mountQonticMedia({ stage: $('stage'), controls: ctl, filename: 'gas-decoherence'
 { // the 2D | 3D switch sits with the template's buttons at the top right (as in N-Slits), not in the controls
   const bar = document.getElementById('qontic-media-tools'), ref = bar?.querySelector('button');
   if (bar && ref) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = ref.className; b.id = 'dim3d'; b.setAttribute('aria-pressed', 'false');
+    const b = document.createElement('button'); b.type = 'button'; b.className = ref.className; b.id = 'dim3d'; b.dataset.levelMin = 'expert'; b.setAttribute('aria-pressed', 'false');   // 2.14.0: the 3D view is an Expert tool
     b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 15 6-5 5 3 7-6v9l-7 5-5-3-6 4z"/><path d="M3 15v7m6-12v8m5-5v8m7-14v9"/></svg>';
     b.addEventListener('click', () => { if (!S.loading3d) setMode3d(!S.mode3d); });
     bar.insertBefore(b, ref); sync3dControls();
@@ -1596,8 +1596,8 @@ window.__deco.setMode3d = setMode3d;
 let katexLoading = null;
 function loadKatexForHelp() {
   if (window.katex) return Promise.resolve();
-  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.13.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.13.0', import.meta.url).href));
+  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.14.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.14.0', import.meta.url).href));
 }
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => physicsSection(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
 if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});
@@ -1616,19 +1616,19 @@ function levelSetting(id, min, value, event = null) {
   } };
 }
 const levelSettings = [
-  levelSetting('sendCount', 'standard', '1000'), levelSetting('gas', 'standard', DEFAULTS.gas), levelSetting('temperature', 'standard', String(DEFAULTS.T), 'input'), levelSetting('model', 'standard', DEFAULTS.model),
-  levelSetting('seed', 'standard', '1'), levelSetting('scale', 'standard', 'teaching'),
-  levelSetting('detView', 'standard', 'all'), levelSetting('bins', 'standard', '100'), levelSetting('trailsOn', 'standard', false), levelSetting('colByCol', 'standard', true), levelSetting('gasDepth', 'standard', '7'), levelSetting('gasSpeeds', 'standard', 'slow'), 
-  levelSetting('crests', 'standard', true), levelSetting('drawn', 'standard', '40', 'input'), levelSetting('vacuumPath', 'standard', true),
+  levelSetting('sendCount', 'standard', '1000'), levelSetting('gas', 'standard', DEFAULTS.gas), levelSetting('temperature', 'expert', String(DEFAULTS.T), 'input'), levelSetting('model', 'expert', DEFAULTS.model),
+  levelSetting('seed', 'expert', '1'), levelSetting('scale', 'expert', 'teaching'),
+  levelSetting('detView', 'standard', 'all'), levelSetting('bins', 'standard', '100'), levelSetting('trailsOn', 'expert', false), levelSetting('colByCol', 'standard', true), levelSetting('gasDepth', 'expert', '7'), levelSetting('gasSpeeds', 'expert', 'slow'), 
+  levelSetting('crests', 'expert', true), levelSetting('drawn', 'expert', '40', 'input'), levelSetting('vacuumPath', 'standard', true),
   ...['d', 'v', 'dv', 'L', 'a', 'g2', 'ell', 'mass', 'strength', 'det', 'screen'].map(id => levelSetting(id, 'expert', String(DEFAULTS[id]), 'input')),
-  levelSetting('fastForward', 'expert', false), levelSetting('pathsToggle', 'standard', false), levelSetting('slowMo', 'standard', true), levelSetting('colorMode', 'expert', 'crests'), levelSetting('cloudToggle', 'expert', false),
+  levelSetting('fastForward', 'expert', false), levelSetting('pathsToggle', 'expert', false), levelSetting('slowMo', 'standard', true), levelSetting('colorMode', 'expert', 'crests'), levelSetting('cloudToggle', 'expert', false),
   levelSetting('pcolor', 'expert', 'opening'), levelSetting('ensemblePaths', 'expert', false), levelSetting('arrowsToggle', 'expert', false),
-  levelSetting('moleculePanel', 'expert', false),
+  levelSetting('moleculePanel', 'expert', false), levelSetting('showStops', 'standard', false), levelSetting('hoodWigner', 'expert', false), levelSetting('probeColor', 'expert', '#ffffff', 'input'), levelSetting('gasColor', 'expert', '#f0a24a', 'input'),
 ];
 const levels = mountQonticLevels({
   controls: ctl, storageKey: 'qontic-gas-decoherence', settings: levelSettings,
-  minimumLevel: () => EXPERT_KEYS.some(k => params.has(k)) ? 'expert' : params.get('scale') === 'lab' || ['seed', 'T', 'model'].some(k => params.has(k)) ? 'standard' : 'basic',   // a link opens at the level that shows its settings
-  onChange: level => { shareState(); if (level === 'basic' && S.bottom) setBottom(S.bottom); if (level !== 'expert' && S.bottom === 'lab') setBottom('lab'); sendLabel(); requestAnimationFrame(layoutChanged); },
+  minimumLevel: () => EXPERT_KEYS.some(k => params.has(k)) ? 'expert' : params.get('scale') === 'lab' || ['seed', 'T', 'model'].some(k => params.has(k)) ? 'expert' : 'basic',   // a link opens at the level that shows its settings
+  onChange: level => { shareState(); if (level === 'basic' && S.bottom) setBottom(S.bottom); if (level !== 'expert' && (S.bottom === 'lab' || S.bottom === 'tree')) setBottom(S.bottom); if (level !== 'expert' && S.mode3d) setMode3d(false); sendLabel(); requestAnimationFrame(layoutChanged); },
 });
 mountQonticDefaults({ host: $('controls'), clear: () => { levels.forget(); try { localStorage.removeItem('qontic-gas-decoherence-layout'); } catch { /* storage blocked */ } },
   title: 'Put every setting back to its first-visit value, the level (Basic) and the panel sizes included' });
