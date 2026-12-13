@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.14.1 — 2026-12-13
+
+- **One screen resolution for every view (Pablo).** In Many Worlds the branches at the screen are the outcomes the screen tells apart, so they now use the screen panel's bins (100 by default, set by "Bins" at Standard). They used a fixed 16, which drew coarser boxes on the stage than the histogram beside it and made the branch numbers depend on a choice the student could not see. The branch counts in the Branching panel (Expert) follow the same bins.
+
 ## 2.14.0 — 2026-12-13
 
 - **Fewer controls (Pablo approved the list).** Basic: pressure, show gas, send one molecule, add to the statistics, the two sorts and the contrast-versus-pressure plot. Standard adds the gas, how many to add, "Show molecules that G2 stops", four display options (colour by collisions, slow motion after a collision, dashed no-gas path, detector view, bins) and a Plots panel with two plots, contrast against pressure and the G3 mask scan, both compared with the 2003 data.
