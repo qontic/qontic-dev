@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.1 — 2026-12-12
+
+- **Captions keep up with the flight.** What happens to the molecule in view (G1, a strike, G2, the click) is said at once and replaces whatever sentence was showing or waiting. Captions used to queue and run seconds behind (the G2 sentence could appear near the screen).
+- **The finished flight stays on the stage.** After a molecule lands, its path, its collision marks and (in Pilot Wave) the dashed no-gas path with its ring stay until the next molecule is sent or a setting changes. The wave itself is gone, as before.
+
 ## 2.11.0 — 2026-12-12
 
 - **The hit can be seen.** Right after a gas molecule strikes, time slows for a moment (to 0.3× and back within a twentieth of the flight), and the gas molecule that struck leaves as a larger dot with a short tail pointing back to the place of the strike. Reviewers could not see which gas molecule had hit, or see it leave.
