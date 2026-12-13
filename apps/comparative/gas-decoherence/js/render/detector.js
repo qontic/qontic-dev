@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.9.1';
+import { pct } from '../ui/format.js?v=2.10.0';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME, collisionColor } from './palette.js?v=2.9.1';
-import { clickVisibility } from '../ui/plots.js?v=2.9.1';
+import { COLORS, THEME, collisionColor } from './palette.js?v=2.10.0';
+import { clickVisibility } from '../ui/plots.js?v=2.10.0';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -101,11 +101,12 @@ function renderSorted(c, S, W, H, top, bottom, labels) {
   const bins = Math.min(S.bins, 60), col = THEME.light ? GROUP_COLORS.light : GROUP_COLORS.dark;
   const x0 = 2, stripW = Math.max(18, Math.min(90, (W - 4) * 0.3)), hx0 = x0 + stripW + 4, hx1 = W - 6;
   const counts = [0, 1, 2, 3].map(() => new Float64Array(bins)), total = new Float64Array(bins), xs = [[], [], [], []], all = [];
-  const dots = [];
+  const dots = [], stat = [];
+  // 2.10.0: every click counts in the groups' numbers, also one that lining up moves out of the drawn screen (the count used to drop)
   const take = (x, dx, id, early) => {
-    if (!Number.isFinite(x)) return; const k = cls(dx), X = x - t * k * d / 4; if (!(Math.abs(X) <= w)) return;
-    const b = Math.floor((X + w) / (2 * w) * bins); if (b < 0 || b >= bins) return;
-    counts[k][b]++; total[b]++; xs[k].push(x); all.push(X); dots.push([X, k, id + (early ? 7919 : 0)]);
+    if (!Number.isFinite(x)) return; const k = cls(dx), X = x - t * k * d / 4;
+    xs[k].push(x); all.push(X); stat.push([X, k]);
+    if (Math.abs(X) <= w) dots.push([X, k, id + (early ? 7919 : 0)]);
   };
   const pf = S.prefill; if (pf) for (let i = 0; i < pf.count; i++) take(pf.alive[i] ? pf.hit[i] : NaN, pf.dx ? pf.dx[i] : 0, i, true);
   for (const id of S.record.hits) { const e = S.record.events[id]; take(e.hit, e.dx ?? 0, e.id, false); }
@@ -117,7 +118,7 @@ function renderSorted(c, S, W, H, top, bottom, labels) {
   // the groups' fringes and their quarter-period shifts are plain. Each curve is its group's clicks per bin over the group's mean
   // (the groups differ in size); the grey bars are all the clicks, over their mean. No fringes = a straight line at the middle.
   const NB = 16, fold = [0, 1, 2, 3].map(() => new Float64Array(NB)), foldAll = new Float64Array(NB);
-  for (const [X, k] of dots) { const b = Math.min(NB - 1, Math.floor((((X / d) % 1 + 1) % 1) * NB)); fold[k][b]++; foldAll[b]++; }
+  for (const [X, k] of stat) { const b = Math.min(NB - 1, Math.floor((((X / d) % 1 + 1) % 1) * NB)); fold[k][b]++; foldAll[b]++; }
   const rows = 2 * NB, rh = (bottom - top) / rows, xr = v => hx0 + Math.min(2, v) / 2 * (hx1 - hx0), yc = r => bottom - (r + 0.5) * rh;
   const rel = a => { const m = a.reduce((p, q) => p + q, 0) / NB; return m > 0 ? Array.from(a, v => v / m) : null; };
   c.save(); c.beginPath(); c.rect(hx0, top - 1, hx1 - hx0 + 1, bottom - top + 2); c.clip();
@@ -127,7 +128,7 @@ function renderSorted(c, S, W, H, top, bottom, labels) {
   c.beginPath(); c.moveTo(xr(1), top); c.lineTo(xr(1), bottom); c.moveTo(hx0, (top + bottom) / 2); c.lineTo(hx1, (top + bottom) / 2); c.stroke(); c.setLineDash([]);
   // per group: the clicks per bin (dots) and the cosine fitted to the group's clicks (line): 1 + V cos(2πx/d − φ)
   const zs = [0, 1, 2, 3].map(() => [0, 0, 0]);
-  for (const [X, k] of dots) { const a = 2 * Math.PI * X / d; zs[k][0] += Math.cos(a); zs[k][1] += Math.sin(a); zs[k][2]++; }
+  for (const [X, k] of stat) { const a = 2 * Math.PI * X / d; zs[k][0] += Math.cos(a); zs[k][1] += Math.sin(a); zs[k][2]++; }
   for (let k = 0; k < 4; k++) {
     const g = zs[k][2] >= 40 ? rel(fold[k]) : null; if (!g) continue;
     const [re, im, n] = zs[k], Vk = Math.min(1, 2 * Math.sqrt(Math.max(0, re * re + im * im - n)) / n), ph = Math.atan2(im, re);
@@ -138,13 +139,37 @@ function renderSorted(c, S, W, H, top, bottom, labels) {
   }
   c.globalAlpha = 1; c.restore();
   c.font = '500 10.5px Inter, sans-serif'; c.fillStyle = COLORS.dim; c.textAlign = 'right'; c.textBaseline = 'middle';
-  c.fillText('1 period', hx1 - 3, (top + bottom) / 2 - 8); c.fillText('mean', xr(1) - 3, bottom - 8);
+  c.fillText('mean', xr(1) - 3, bottom - 8);
+  c.save(); c.translate(hx1 - 5, (top + bottom) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('position within one fringe period (shown twice)', 0, 0); c.restore();
   const V = k => xs[k].length >= 100 ? clickVisibility(xs[k], d, null) : null, Vall = all.length >= 200 ? clickVisibility(all, d, null) : null;
   c.font = '600 11.5px Inter, sans-serif'; c.textBaseline = 'alphabetic';
   const cw = (W - 4) / 4;
-  for (let k = 0; k < 4; k++) { const v = V(k); c.fillStyle = col[k]; c.textAlign = 'left'; c.fillText(v ? `${k}/4 · ${pct(Math.max(0, v.V))}` : `${k}/4 · ${xs[k].length}`, x0 + k * cw, top - 24); }
+  // one line per group: its fringe shift in periods and the contrast of its clicks (always a contrast; '–' until it has 100 clicks)
+  for (let k = 0; k < 4; k++) { const v = V(k); c.fillStyle = col[k]; c.textAlign = 'left'; c.fillText(`${['0', '¼', '½', '¾'][k]} · ${v ? pct(Math.max(0, v.V)) : '–'}`, x0 + k * cw, top - 24); }
   labels.add('vis', `${t > 0.5 ? 'lined up' : 'all clicks'}: V = ${Vall ? pct(Math.max(0, Vall.V)) : '–'}`, x0, top - 8, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
   labels.add('n-sorted', `${all.length.toLocaleString('en-US')} clicks`, hx1, top - 8, { priority: 30, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
+  labels.end(c, { x: 0, y: 0, w: W, h: H });
+}
+
+/**
+ * 2.10.0: the first sort. Two screens side by side over the same height as the stage: the clicks of molecules no gas molecule struck,
+ * and the clicks of those struck at least once, each with its own contrast. Bars: clicks per bin, each screen on its own scale.
+ */
+function renderSplit(c, S, W, H, top, bottom, labels) {
+  const w = S.w, d = S.d, bins = Math.min(S.bins, 60), gap = 8, cw = (W - 8 - gap) / 2, bh = (bottom - top) / bins;
+  const grp = [{ xs: [], h: new Float64Array(bins), name: 'not struck' }, { xs: [], h: new Float64Array(bins), name: 'struck' }];
+  const take = (x, ncol) => { if (!Number.isFinite(x)) return; const g = grp[ncol > 0 ? 1 : 0]; g.xs.push(x); const b = Math.floor((x + w) / (2 * w) * bins); if (b >= 0 && b < bins) g.h[b]++; };
+  const pf = S.prefill; if (pf) for (let i = 0; i < pf.count; i++) take(pf.alive[i] ? pf.hit[i] : NaN, pf.ncol[i]);
+  for (const id of S.record.hits) { const e = S.record.events[id]; take(e.hit, e.ncol); }
+  grp.forEach((g, j) => {
+    const x0 = 2 + j * (cw + gap), pk = Math.max(1, ...g.h), v = g.xs.length >= 100 ? clickVisibility(g.xs, d, null) : null;
+    c.fillStyle = THEME.light ? '#eef3f6' : '#0a1c28'; c.fillRect(x0, top, cw, bottom - top);
+    c.fillStyle = j ? collisionColor(1) : (THEME.light ? 'rgba(29,52,66,0.7)' : 'rgba(219,232,239,0.85)'); c.globalAlpha = j ? 0.75 : 1;
+    for (let b = 0; b < bins; b++) if (g.h[b]) c.fillRect(x0, bottom - (b + 1) * bh + 0.5, (cw - 4) * g.h[b] / pk, Math.max(1, bh - 1));
+    c.globalAlpha = 1; c.strokeStyle = '#2b5368'; c.strokeRect(x0 + 0.5, top + 0.5, cw - 1, bottom - top - 1);
+    labels.add('split-h' + j, `${g.name}: ${v ? pct(Math.max(0, v.V)) : '–'}`, x0, top - 8, { priority: 50, color: COLORS.text, weight: 600, offsets: [[0, 0]] });
+    labels.add('split-n' + j, `${g.xs.length.toLocaleString('en-US')} clicks`, x0 + cw, bottom + 11, { priority: 30, align: 'right', color: COLORS.dim, offsets: [[0, 0]] });
+  });
   labels.end(c, { x: 0, y: 0, w: W, h: H });
 }
 
@@ -154,6 +179,7 @@ export function renderScreens(view, S, top, bottom, labels) {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = view.c; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.lineWidth = 1; c.setLineDash([]); c.clearRect(0, 0, W, H); labels.begin();
   if (S.mode === 'sorted') return renderSorted(c, S, W, H, top, bottom, labels);
+  if (S.mode === 'split') return renderSplit(c, S, W, H, top, bottom, labels);
   const w = S.w, mid = (top + bottom) / 2, half = (bottom - top) / 2, yOf = x => mid - x / w * half, rec = S.record, pf = S.prefill, d = S.d;
   const cls = dx => { const f = ((dx / d) % 1 + 1) % 1; return Math.floor(f * 4 + 0.5) % 4; };
   const defs = S.mode === 'pair' ? [{ id: 'twin', title: `no collisions · V = ${pct(S.V0)}`, titles: [`no collisions · V = ${pct(S.V0)}`, `no collisions · ${pct(S.V0)}`, `V₀ = ${pct(S.V0)}`], twin: true }, { id: 'gas', title: `with gas · V = ${pct(S.V)}`, titles: [`with gas · V = ${pct(S.V)}`, `with gas · ${pct(S.V)}`, `V = ${pct(S.V)}`] }]

@@ -1,7 +1,7 @@
-import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.9.1';
-import {drawPointers} from './render/pointers.js?v=2.9.1';
-import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.9.1';
-import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.9.1';
+import {drawKickPrefix,kickPrefix} from './render/kick-record.js?v=2.10.0';
+import {drawPointers} from './render/pointers.js?v=2.10.0';
+import { drawPositionHistogram, showPositionHistogram } from './render/position-histogram.js?v=2.10.0';
+import {gasCohort,gasHistogram} from './render/guidance-cloud.js?v=2.10.0';
 // Gas Decoherence: application state, controls, the stage and the animation loop.
 // Physics: js/physics/. Every molecule has one history (entry place, Pilot Wave quantile, collisions and kicks, G2 pass,
 // click) shared by the three views; switching view changes what is drawn, never the record.
@@ -11,40 +11,40 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.9.1';
-import { mountGasQuiz } from './quiz.js?v=2.9.1';
-import { setMathText, typesetLeaves } from './ui/math.js?v=2.9.1';
-import { pct } from './ui/format.js?v=2.9.1';
-import { gasNoun } from './gas-noun.js?v=2.9.1';
-import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.9.1';
-import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.9.1';
-import { draws, history, Flight } from './physics/simulate.js?v=2.9.1';
-import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.9.1';
-import { visibility } from './physics/predict.js?v=2.9.1';
-import { uniform, normal } from './physics/numerics.js?v=2.9.1';
-import { captureRadius, sweep } from './physics/live-gas.js?v=2.9.1';
-import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.9.1';
-import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.9.1';
-import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.9.1';
-import { jitter, DetectorView, renderScreens } from './render/detector.js?v=2.9.1';
-import { COLORS, hexToRgb, applyTheme, THEME, OPT, collisionColor } from './render/palette.js?v=2.9.1';
-import { ForkTreeView } from './render/fork-tree.js?v=2.9.1';
-import { CollisionLab } from './render/lab.js?v=2.9.1';
-import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.9.1';
-import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.9.1';
-import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.9.1';
-import { storyPace } from './ui/pace.js?v=2.9.1';
-import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.9.1';
-import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.9.1';
-import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.9.1';
-import { drawLegend } from './render/ladder.js?v=2.9.1';
-import { LabelRegistry } from './ui/labels.js?v=2.9.1';
-import { mountLayout } from './ui/layout.js?v=2.9.1';
-import { mountMedia } from './ui/media.js?v=2.9.1';
-import { drawVp } from './ui/vp-plot.js?v=2.9.1';
-import { clickVisibility } from './ui/plots.js?v=2.9.1';
-import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.9.1';
-import { mountHelp } from './ui/help.js?v=2.9.1';
+import { APP_RELEASE } from './release.js?v=2.10.0';
+import { mountGasQuiz } from './quiz.js?v=2.10.0';
+import { setMathText, typesetLeaves } from './ui/math.js?v=2.10.0';
+import { pct } from './ui/format.js?v=2.10.0';
+import { gasNoun } from './gas-noun.js?v=2.10.0';
+import { GASES, DEFAULTS, FLIGHT_SECONDS_1X } from './physics/constants.js?v=2.10.0';
+import { parseParams, setupFrom, predict, nsimFn, recordHarmonics, environmentSummary, binProbabilities } from './physics/engine.js?v=2.10.0';
+import { draws, history, Flight } from './physics/simulate.js?v=2.10.0';
+import { thermalWavelength, collisionRate, IGauss, pathSeparation, gPath, vThermal, numberDensity, etaGauss } from './physics/scattering.js?v=2.10.0';
+import { visibility } from './physics/predict.js?v=2.10.0';
+import { uniform, normal } from './physics/numerics.js?v=2.10.0';
+import { captureRadius, sweep } from './physics/live-gas.js?v=2.10.0';
+import { recordTree, branchCount, branchCountText } from './physics/record-tree.js?v=2.10.0';
+import { MoleculeRecord, VIEW_LABEL } from './record.js?v=2.10.0';
+import { drawStage, stageGeometry, Carpet, GasField, historyImage, column, clearSprites as clearStageSprites } from './render/stage.js?v=2.10.0';
+import { jitter, DetectorView, renderScreens } from './render/detector.js?v=2.10.0';
+import { COLORS, hexToRgb, applyTheme, THEME, OPT, collisionColor } from './render/palette.js?v=2.10.0';
+import { ForkTreeView } from './render/fork-tree.js?v=2.10.0';
+import { CollisionLab } from './render/lab.js?v=2.10.0';
+import { storyMolecule, teachingScale, NS as STORY_NS, atS } from './physics/story.js?v=2.10.0';
+import { openingParts, velocityFine, wigner } from './physics/fields.js?v=2.10.0';
+import { drawJoint, drawRho, drawRhoPair, drawGauge, drawWigner } from './render/hood.js?v=2.10.0';
+import { storyPace } from './ui/pace.js?v=2.10.0';
+import { branchingModel, followedPath, screenProbs } from './physics/branching.js?v=2.10.0';
+import { StoryStage, storyGeometry, carpetImage, densityCarpet, zoomImage, clearSprites as clearStorySprites } from './render/story-stage.js?v=2.10.0';
+import { drawSunburst, drawBranchZoom } from './render/sunburst.js?v=2.10.0';
+import { drawLegend } from './render/ladder.js?v=2.10.0';
+import { LabelRegistry } from './ui/labels.js?v=2.10.0';
+import { mountLayout } from './ui/layout.js?v=2.10.0';
+import { mountMedia } from './ui/media.js?v=2.10.0';
+import { drawVp } from './ui/vp-plot.js?v=2.10.0';
+import { clickVisibility } from './ui/plots.js?v=2.10.0';
+import { PlotManager, PLOTS, PLOT_ORDER, PLOT_DEFAULTS } from './ui/plots.js?v=2.10.0';
+import { mountHelp } from './ui/help.js?v=2.10.0';
 
 export const APP_VERSION = APP_RELEASE.version;   // js/release.js; also the ?v= of every app file the page loads (tests/versions.test.mjs --write sets them)
 export const RELEASE_DATE = APP_RELEASE.date;
@@ -124,7 +124,7 @@ function theoryBins(subset, bins) {
 }
 
 // ------------------------------------------------------------------ workers: fast-forwarded clicks, reduced states, the carpet
-const sim = new Worker(new URL('./physics/sim-worker.js?v=2.9.1', import.meta.url), { type: 'module' });
+const sim = new Worker(new URL('./physics/sim-worker.js?v=2.10.0', import.meta.url), { type: 'module' });
 sim.onmessage = ({ data }) => {
   if (data.id !== S.batchId) return;
   S.pending = 0;
@@ -137,7 +137,7 @@ sim.onmessage = ({ data }) => {
   addEnsemble(data.count);
   noteCount();
 };
-const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.9.1', import.meta.url), { type: 'module' });
+const rhoW = new Worker(new URL('./physics/rho-worker.js?v=2.10.0', import.meta.url), { type: 'module' });
 let rhoSeq = 0; const rhoWaiting = new Map();
 rhoW.onmessage = ({ data }) => { const cb = rhoWaiting.get(data.id); rhoWaiting.delete(data.id); if (cb && !data.error) cb(data); };
 const askRho = (msg, cb) => { const id = ++rhoSeq; rhoWaiting.set(id, cb); rhoW.postMessage({ id, ...msg }); };
@@ -161,7 +161,7 @@ function requestReduced(e,dr){
   if(!dr.times.length)return;
   if(S.reduced.get(e.index)?.done)return;
   activeReduced?.terminate();
-  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.9.1',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./physics/rho-worker.js?v=2.10.0',import.meta.url),{type:'module'});
   activeReduced=worker;
   const epoch=S.batchId, slot={frames:new Array(NF+1),last:-1,done:false};
   S.reduced.set(e.index,slot);
@@ -755,7 +755,7 @@ $('drawn').addEventListener('input', e => { S.drawn = Number(e.target.value); up
 $('pcolor').addEventListener('change', e => { S.pcolor = e.target.value; });
 $('bins').addEventListener('change', e => { S.bins = Number(e.target.value); });
 $('seed').addEventListener('change', e => { S.seed = Math.max(0, Math.floor(Number(e.target.value) || 0)); resetRecord({ keepRunning: S.playing }); shareState(); });
-$('detView').addEventListener('change', e => { S.detView = e.target.value; $('sortBtn').setAttribute('aria-pressed', String(S.detView === 'sorted')); $('unshiftBtn').hidden = S.detView !== 'sorted'; });
+$('detView').addEventListener('change', e => { S.detView = e.target.value; $('sortBtn').setAttribute('aria-pressed', String(S.detView === 'sorted')); $('splitBtn').setAttribute('aria-pressed', String(S.detView === 'split')); $('unshiftBtn').hidden = S.detView !== 'sorted'; });
 $('scale').value = S.scale;
 /** Fringe visibility of the earlier molecules' clicks (the screen's own data, first harmonic of the period d): all together, and the
  *  click-weighted mean over the four groups sorted by the fringe shift their gas records wrote. Measured, not predicted. */
@@ -781,7 +781,7 @@ function sortLabel() {
 }
 function setSorted(on) {
   const was = S.detView === 'sorted';
-  S.detView = on ? 'sorted' : 'all'; $('detView').value = S.detView; $('sortBtn').setAttribute('aria-pressed', String(on)); sortLabel();
+  S.detView = on ? 'sorted' : 'all'; $('detView').value = S.detView; $('sortBtn').setAttribute('aria-pressed', String(on)); $('splitBtn').setAttribute('aria-pressed', 'false'); $('splitBtn').textContent = 'Compare struck and not struck'; sortLabel();
   const sc = sortedContrast(), more = on && S.record.detected < 2500 && S.prm.gas !== 'none' && S.prm.p > 0;
   $('unshiftBtn').hidden = !on; if (!on) { S.unshiftOn = false; $('unshiftBtn').setAttribute('aria-pressed', 'false'); $('unshiftBtn').textContent = 'Line the groups up'; }
   if (more) send(10000, { instant: true });   // four groups need a few thousand clicks to show their fringes
@@ -789,9 +789,21 @@ function setSorted(on) {
     'The groups are shifted from each other, so together they wash out. Press "Line the groups up" to move each group back by its shift.', 'The 2003 experiment never read the gas, and in practice the records are lost; the app can sort because it keeps every record.'], 'sec-record', true);
   else if (was) caption(`All clicks together again: fringe visibility V = ${pct(S.pred.V)}, as in the screen's heading.`, 'sec-record');   // replaces the sorting sentences
 }
+/** 2.10.0: the first sort: not struck against struck, side by side. Needs a few hundred clicks in each group. */
+function setSplit(on) {
+  if (S.detView === 'sorted') setSorted(false);
+  S.detView = on ? 'split' : 'all'; $('detView').value = S.detView; $('splitBtn').setAttribute('aria-pressed', String(on)); $('splitBtn').textContent = on ? 'Show all clicks together' : 'Compare struck and not struck';
+  const more = on && S.record.detected < 600 && S.prm.gas !== 'none' && S.prm.p > 0;
+  if (more) send(3000, { instant: true });
+  if (on) captionSeqAll([`Left: molecules that no ${G()} struck. Right: molecules struck at least once.${more ? ' 3,000 more molecules are sent so that both groups have enough clicks.' : ''}`,
+    'The ones not struck keep the full fringes. The struck ones together show almost none.', 'Are the fringes of the struck ones gone, or only shifted? Press "Sort clicks by gas kick".'], 'sec-record', true);
+  else caption('All clicks together again.', 'sec-record');
+}
+$('splitBtn').addEventListener('click', () => setSplit(S.detView !== 'split'));
 $('sortBtn').addEventListener('click', () => setSorted(S.detView !== 'sorted'));
 $('unshiftBtn').addEventListener('click', () => { S.unshiftOn = !S.unshiftOn; const b = $('unshiftBtn'); b.setAttribute('aria-pressed', String(S.unshiftOn)); b.textContent = S.unshiftOn ? 'Put the groups back' : 'Line the groups up';
-  caption(S.unshiftOn ? 'Each group moved back by the shift its records wrote: the clicks together show fringes again.' : 'The groups back where the molecules landed: together the fringes wash out.', 'sec-record'); });
+  if (S.unshiftOn) captionSeqAll(['Each group moved back by its shift: the clicks together show fringes again.', 'So every molecule still made fringes. The gas only shifted them, each by a different amount, and nobody measured the amounts.'], 'sec-record', true);
+  else caption('The groups back where the molecules landed: together the fringes wash out.', 'sec-record'); });
 $('scale').addEventListener('change', e => { S.scale = e.target.value; shareState(); });
 $('crests').addEventListener('change', e => { S.crests = e.target.checked; });
 $('cloudToggle').addEventListener('change', e => { S.cloudOn = e.target.checked; });
@@ -866,7 +878,10 @@ const ctl = $('sharedControls');
 ctl.addEventListener('qontic:interpretation', e => changeInterpretation(VIEW_OF[e.detail.interpretation] ?? 'orthodox'));
 ctl.addEventListener('qontic:start', () => { if (S.queue <= 0 && !S.flights.size) runStory(); else { S.instant = false; setPlaying(true); } });
 ctl.addEventListener('qontic:stop', () => setPlaying(false));
-function clearScreen() { const was = S.playing, nr = S.record.detected; S.ghost = null; resetRecord(); status(''); if (was) runStory(); caption(`Reset: this run's ${nr.toLocaleString('en-US')} click${nr === 1 ? '' : 's'} cleared.`, 'sec-stage-screen'); }
+function clearScreen() { const was = S.playing, nr = S.record.detected; S.ghost = null; resetRecord(); status('');
+  // 2.10.0: Reset also returns the screen to all clicks together (it used to stay sorted, with nothing to sort)
+  if (S.detView === 'sorted' || S.detView === 'split') { S.detView = 'all'; $('detView').value = 'all'; S.unshiftOn = false; for (const [id, t] of [['sortBtn', null], ['splitBtn', 'Compare struck and not struck'], ['unshiftBtn', 'Line the groups up']]) { const b = $(id); b.setAttribute('aria-pressed', 'false'); if (t) b.textContent = t; } $('unshiftBtn').hidden = true; sortLabel(); }
+  if (was) runStory(); caption(`Reset: this run's ${nr.toLocaleString('en-US')} click${nr === 1 ? '' : 's'} cleared.`, 'sec-stage-screen'); }
 ctl.addEventListener('qontic:reset', clearScreen);
 ctl.addEventListener('qontic:speed', e => { S.speed = Math.max(0.1, Number(e.detail.speed) || 1); configureGas(); });
 ctl.addEventListener('qontic:tab', e => { for (const t of document.querySelectorAll('.qapp-tab')) t.hidden = t.dataset.tab !== e.detail.tab; });
@@ -888,8 +903,8 @@ async function loadPhysics() {   // only KaTeX is loaded here
   physicsLoaded = true;
   const art = $('physicsContent');
   try {
-    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.9.1', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.9.1', import.meta.url).href);
+    if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.10.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+    if (!window.katex) await loadScript(new URL('./vendor/katex/katex.min.js?v=2.10.0', import.meta.url).href);
     for (const el of document.querySelectorAll('#physicsContent .tex, #pageRationale .tex')) { try { window.katex.render(el.textContent, el, { displayMode: el.classList.contains('d'), throwOnError: false }); } catch { /* leave the source */ } }
     document.body.dataset.math = 'rendered';
   } catch (err) {
@@ -1084,7 +1099,7 @@ async function setMode3d(on) {
     S.loading3d = true; sync3dControls();
     try {
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
-      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.9.1'), timeout]);
+      const { createScene3D } = await Promise.race([import('./render/scene-3d.js?v=2.10.0'), timeout]);
       S.scene3d = await Promise.race([createScene3D($('stageBox'), { reducedMotion: !S.renderMode && matchMedia('(prefers-reduced-motion: reduce)').matches }), timeout]);
       S.scene3d.onFree(() => sync3dControls()); S.scene3d.setTheme(THEME.light);
       if (S.renderMode) S.scene3d.setShot(S.renderShot ?? 'auto', { snap: true });
@@ -1155,9 +1170,13 @@ function render(now) {
  *  record-class histograms of the Display tab (no collision, at least one, the three side by side). */
 function drawDetector(o, top, bottom) {
   const base = { record: S.record, w: S.setup.visWindow(), bins: S.bins, detView: S.detView, theoryBins, ghost: S.ghost, labelsOn: S.labelsOn, ...o };
-  if (S.detView === 'all' || S.detView === 'sorted') {
-    const mode = S.detView === 'sorted' ? 'sorted' : S.trio && !S.pfHidden ? 'trio' : 'single';   // 2.0.3: no Pilot Wave twin screen (its twins were post-selected); the dashed twin path stays on the stage
-    const sn = $('sortNote'); if (sn && sn.hidden !== (mode !== 'sorted')) sn.hidden = mode !== 'sorted';   // what a group is
+  if (S.detView === 'all' || S.detView === 'sorted' || S.detView === 'split') {
+    const mode = S.detView === 'sorted' ? 'sorted' : S.detView === 'split' ? 'split' : S.trio && !S.pfHidden ? 'trio' : 'single';   // 2.0.3: no Pilot Wave twin screen (its twins were post-selected); the dashed twin path stays on the stage
+    // what the sorted screens show, in words under them: the two-way sort, the four groups, the four groups lined up
+    { const sn = $('sortNote'), t = mode === 'split' ? 'Left: clicks of molecules that no gas molecule struck. Right: clicks of molecules struck at least once. Each heading gives the fringe contrast of its clicks.'
+        : mode !== 'sorted' ? '' : S.unshiftOn ? 'Lined up: each group moved back by its shift. Every molecule still made fringes; the gas only shifted them, each by a different amount.'
+        : 'Colours: how far the gas kicks shifted a molecule\'s fringes, in periods (0 includes those not struck); the % is that group\'s contrast. Right: each group\'s fringes. Grey: all clicks.';
+      if (sn) { if (sn.hidden !== !t) sn.hidden = !t; if (t && sn.textContent !== t) sn.textContent = t; } document.body.classList.toggle('det-sorting', !!t); }   // the single screen's model line and colour legend make room for the note
     // 2.9.1: the colour key (number of gas hits), in the colours in use now
     { const k = [0, 1, 2, 3, 4].map(n => collisionColor(n)).join(); if (S.ckeyDone !== k) { S.ckeyDone = k; document.querySelectorAll('.ck').forEach(el => { el.style.background = collisionColor(+el.dataset.n); }); document.querySelectorAll('.ckey').forEach(el => { el.hidden = !OPT.byCollisions; }); } }
     // 2.7.2: the legend of the single screen, in words, with the no-gas contrast of the present apparatus
@@ -1169,7 +1188,7 @@ function drawDetector(o, top, bottom) {
   } else { detector.render({ ...base, subsetV: subsetVisibility() }, top, bottom, detLabels); detHead(["this run's clicks, by the number of collisions", "by number of collisions"], o); }
 }
 /** The line over the screens (a DOM line, so it counts as page words, not as a stage label; drawn on the canvas in render mode). */
-const DET_HEAD = { single: ['Fringe contrast V: how deep the stripes are', 'Fringe contrast V'], trio: ['gas pressure (10⁻⁶ mbar) · fringe visibility', 'pressure (10⁻⁶ mbar) · visibility'], pair: ['the same molecules from the same start, without collisions', 'same start, no collisions'], sorted: '' };   // the sorted view writes its own heading (one line per group)
+const DET_HEAD = { single: ['Fringe contrast V: how deep the stripes are', 'Fringe contrast V'], trio: ['gas pressure (10⁻⁶ mbar) · fringe visibility', 'pressure (10⁻⁶ mbar) · visibility'], split: ['Fringe contrast: not struck against struck', 'not struck · struck'], pair: ['the same molecules from the same start, without collisions', 'same start, no collisions'], sorted: '' };   // the sorted view writes its own heading (one line per group)
 /** The first of the variants that fits the width w at the given font (the last one otherwise). */
 function fitVariant(list, w, font) { if (!Array.isArray(list)) return list; measureCtx ??= document.createElement('canvas').getContext('2d'); measureCtx.font = font; return list.find(t => measureCtx.measureText(t).width <= w) ?? list.at(-1); }
 function detHead(text, o) {
@@ -1568,8 +1587,8 @@ window.__deco.setMode3d = setMode3d;
 let katexLoading = null;
 function loadKatexForHelp() {
   if (window.katex) return Promise.resolve();
-  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.9.1', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
-  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.9.1', import.meta.url).href));
+  if (!document.querySelector('link[data-katex]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./vendor/katex/katex.min.css?v=2.10.0', import.meta.url).href; l.dataset.katex = ''; document.head.append(l); }
+  return (katexLoading ??= loadScript(new URL('./vendor/katex/katex.min.js?v=2.10.0', import.meta.url).href));
 }
 const help = mountHelp({ pop: $('helpPop'), text: $('helpText'), eq: $('helpEq'), more: $('helpMore'), onMore: sec => { showPage(1); const go = () => physicsSection(sec)?.scrollIntoView({ block: 'start' }); setTimeout(go, 300); } });
 if (!S.renderMode) loadKatexForHelp().then(() => typesetLeaves($('quiz'))).catch(() => {});
@@ -1616,7 +1635,7 @@ const quiz = S.renderMode ? null : mountGasQuiz({ panel: $('quiz'), tab: $('quiz
   setGas: g => { S.raw.gas = g; $('gas').value = g; rebuild(); },
   setPressure: p => { S.raw.p = p; $('pressure').value = String(p); rebuild(); },
   setSorted, send: n => send(n), start: () => { runStory(); caption('One molecule after another: watch for a gas molecule striking it on the way to the screen.', 'sec-kicks'); }, showPage,
-  setDetView: v => { S.detView = v; $('detView').value = v; $('sortBtn').setAttribute('aria-pressed', String(v === 'sorted')); },
+  setDetView: v => { S.detView = v; $('detView').value = v; $('sortBtn').setAttribute('aria-pressed', String(v === 'sorted')); $('splitBtn').setAttribute('aria-pressed', String(v === 'split')); },
   clear: () => { S.ghost = null; resetRecord(); S.queue = 0; setPlaying(false); },
   predict: q => predict(S.setup, parseParams({ ...S.prm, ...q }), 241),
 } });

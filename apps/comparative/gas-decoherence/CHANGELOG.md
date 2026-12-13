@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.10.0 — 2026-12-12
+
+- **A first, simple sort: "Compare struck and not struck".** Two screens side by side: clicks of molecules that no gas molecule struck, and clicks of molecules struck at least once, each with its fringe contrast (about 57 % against a few per cent). Reviewers who found this split in the Display menu understood it at once. It then asks the question the second sort answers: are the fringes of the struck ones gone, or only shifted?
+- **"Sort clicks by gas kick" is readable.** The four groups are labelled by their fringe shift, "0 · 54 %", "¼ · 51 %", "½", "¾" (it read "0/4", taken for "0 of 4 collisions", and mixed counts with percentages). The plot's axis is labelled "position within one fringe period (shown twice)". The note under it says what each side shows.
+- **The conclusion is stated.** After "Line the groups up": "Every molecule still made fringes. The gas only shifted them, each by a different amount."
+- Fixed: the click count no longer drops when the groups are lined up; Reset returns the screen to all clicks together.
+
 ## 2.9.1 — 2026-12-12
 
 - **A colour key at Basic.** Under the screen: "Colour of a wave and of its click = gas hits: 0, 1, 2, 3, 4", each with its colour. Seven of ten reviewers could not tell what the pink, violet and blue waves and dots meant. At Standard and Expert the key is inside "What the colours mean". It follows the colours chosen in Display and hides when "Colour by collisions" is off.
