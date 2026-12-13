@@ -1,5 +1,11 @@
 # Free Particle — changelog
 
+## 1.18 · 2026-12-13
+Orthodox click times (Pablo's decision of 13 Dec).
+- Orthodox: the click time is drawn from the probability current through the front face of the detector window, J(t) = |ψ(x_f,t)|² v(x_f,t), instead of a per-step chance with an arbitrary rate of 1.2 fs⁻¹. For this free packet J ≥ 0 and integrates to 1; its times agree with the pilot-wave first crossings (tests: mean 77.74 vs 77.70 fs, spread 5.10 vs 5.10 fs). The pixel is still drawn from |ψ|² in the window at that time.
+- Physics text: "How each view decides a click" describes the new rule; the drawn damping shows absorption only.
+- Tests: 20 checks (adds ∫J dt = 1, J ≥ 0, and the two arrival-time comparisons).
+
 ## 1.17 · 2026-12-13
 App Standard cleanup (audit of 13 Dec). No change to the simulation itself.
 - Restore default settings button (back to Basic, default palette and opacity, plain address).

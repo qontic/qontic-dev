@@ -591,39 +591,68 @@ function fpCommitDetectionStats(sectionIdx, expectedSecProb = null) {
 }
 
 // ---------------------------------------------------------------------------
-// Copenhagen: stochastic detection check each frame
-// Probability of detection in dt:  dp = v_group · |ψ(x_det)|² · dt · 2·w_det
-// (approximate: probability flux through detector window)
+// Orthodox: the arrival time at the detector is drawn from the probability
+// current through the front face of the detector window, x_f = x_det − w:
+//   J(t) = |ψ(x_f, t)|² v(x_f, t)   (the y factor integrates to 1).
+// For this free packet J(t) ≥ 0, so J is a probability density in t, and it is
+// the distribution of the times at which pilot-wave particles first cross x_f.
+// At the drawn time the pixel is drawn from |ψ|² inside the window.
 // ---------------------------------------------------------------------------
-function fpCheckCopenhagen(dt_fs = fp.dt_fs) {
-  if (fp.bDetected) return;
+function fpArrivalCurrent(t_fs) {
+  const hb = FP_HBAR_EV_FS, m = FP_MASS_EV, s0 = fp.sigma0_nm;
+  const tau = hb * t_fs / (2 * m * s0 * s0), sig = s0 * Math.sqrt(1 + tau * tau);
+  const xf = fp.detectorX_nm - fp.detectorW_nm;
+  const d = xf - (fp.x0_nm + fp.vGroupX_nm_fs * t_fs);
+  const rho = Math.exp(-d * d / (2 * sig * sig)) / (Math.sqrt(2 * Math.PI) * sig);
+  const v = (hb / m) * (fp.kx_nm + tau * d / (2 * sig * sig));
+  return rho * v;
+}
 
-  // 2D detector stripe mass: ∫_{|x-xd|<=w} |ψ(x,y,t)|² dx dy
-  const det = fpDetectorSectionProbabilities(fp.time_fs);
-  const prob_window = det.total;
-  const secMassProb = det.secMass;
-
-  // Probability of click per time step ~ |ψ|²(window) if not yet detected
-  // We use a small correction factor to avoid over-triggering
-  const clickProb = Math.min(0.5, prob_window * dt_fs * 1.2);
-  if (Math.random() < clickProb) {
-    let sec = 0;
-    if (prob_window > 1e-30) {
-      let r = Math.random();
-      for (let s = 0; s < fp.nSections; s++) {
-        r -= secMassProb[s];
-        if (r <= 0) { sec = s; break; }
-      }
-    } else {
-      sec = Math.floor(Math.random() * fp.nSections);
-    }
-    fp.bDetectedSection  = sec;
-    fp.bPos_y            = (sec + Math.random()) / fp.nSections;
-    fp.bPosY_nm          = fp.yMin_nm + fp.bPos_y * (fp.yMax_nm - fp.yMin_nm);
-    fp.bDetected         = true;
-    fp.bDetectedTime     = fp.time_fs;
-    fpCommitDetectionStats(sec, secMassProb);
+function fpSampleArrivalTime(u = Math.random()) {
+  const xf = fp.detectorX_nm - fp.detectorW_nm;
+  const v = Math.max(1e-6, fp.vGroupX_nm_fs);
+  const tc = (xf - fp.x0_nm) / v;
+  const hb = FP_HBAR_EV_FS, m = FP_MASS_EV, s0 = fp.sigma0_nm;
+  const sigAt = t => s0 * Math.sqrt(1 + (hb * t / (2 * m * s0 * s0)) ** 2);
+  const tMax = Math.max(tc * 3, tc + 12 * sigAt(tc * 3) / v);
+  const n = 4000, dt = tMax / n;
+  const cdf = new Float64Array(n + 1);
+  let prev = Math.max(0, fpArrivalCurrent(0));
+  for (let i = 1; i <= n; i++) {
+    const cur = Math.max(0, fpArrivalCurrent(i * dt));
+    cdf[i] = cdf[i - 1] + 0.5 * (prev + cur) * dt;
+    prev = cur;
   }
+  const target = u * cdf[n];
+  let lo = 0, hi = n;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cdf[mid] < target) lo = mid; else hi = mid; }
+  const span = cdf[hi] - cdf[lo];
+  return (lo + (span > 0 ? (target - cdf[lo]) / span : 0)) * dt;
+}
+
+function fpCheckCopenhagen() {
+  if (fp.bDetected) return;
+  if (fp.orthoArrival_fs == null) fp.orthoArrival_fs = fpSampleArrivalTime();
+  if (fp.time_fs < fp.orthoArrival_fs) return;
+
+  const det = fpDetectorSectionProbabilities(fp.time_fs);
+  const secMassProb = det.secMass;
+  let sec = 0;
+  if (det.total > 1e-30) {
+    let r = Math.random();
+    for (let s = 0; s < fp.nSections; s++) {
+      r -= secMassProb[s];
+      if (r <= 0) { sec = s; break; }
+    }
+  } else {
+    sec = Math.floor(Math.random() * fp.nSections);
+  }
+  fp.bDetectedSection  = sec;
+  fp.bPos_y            = (sec + Math.random()) / fp.nSections;
+  fp.bPosY_nm          = fp.yMin_nm + fp.bPos_y * (fp.yMax_nm - fp.yMin_nm);
+  fp.bDetected         = true;
+  fp.bDetectedTime     = fp.time_fs;
+  fpCommitDetectionStats(sec, secMassProb);
 }
 
 // ---------------------------------------------------------------------------
@@ -1945,6 +1974,7 @@ function fpStep(timestamp = performance.now()) {
 function fpResetParticle() {
   fpClearCollapse();
   // Reset particle but keep stats accumulating
+  fp.orthoArrival_fs = null;
   fp.bDetected     = false;
   fp.bDetectedTime = null;
   fp.mwFired       = false;
@@ -1999,6 +2029,7 @@ function fpRunReset(options = {}) {
   fp.mwChoiceElapsed_ms = 0;
   if (!options.preserveMWZoom) fp.mwZoom = null;
   fp.eventCommitted     = false;
+  fp.orthoArrival_fs    = null; // a new Orthodox arrival time is drawn for the next packet
   if (!options.preserveMWZoom) {
     if (_fpMWZoomTimer) clearTimeout(_fpMWZoomTimer);
     _fpMWZoomTimer = null;
@@ -2052,6 +2083,7 @@ function fpFullReset() {
   fp.mwChoiceElapsed_ms = 0;
   fp.mwZoom              = null;
   fp.eventCommitted     = false;
+  fp.orthoArrival_fs    = null; // a new Orthodox arrival time is drawn for the next packet
   if (_fpMWZoomTimer) clearTimeout(_fpMWZoomTimer);
   _fpMWZoomTimer = null;
   if (_fpMWZoomCanvas) _fpMWZoomCanvas.hidden = true;

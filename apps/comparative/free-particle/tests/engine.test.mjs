@@ -14,8 +14,8 @@ const ctx = {
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(here + 'js/free-particle.js', 'utf8') +
-  '\n;globalThis.__e = { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, HB: FP_HBAR_EV_FS, M: FP_MASS_EV };', ctx);
-const { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, HB, M } = ctx.__e;
+  '\n;globalThis.__e = { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, fpArrivalCurrent, fpSampleArrivalTime, HB: FP_HBAR_EV_FS, M: FP_MASS_EV };', ctx);
+const { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, fpArrivalCurrent, fpSampleArrivalTime, HB, M } = ctx.__e;
 
 let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => { if (ok) { pass++; console.log('ok  ', name, detail); } else { fail++; console.log('FAIL', name, detail); } };
@@ -87,6 +87,36 @@ for (const [x, y, t] of [[-21, 3, 10], [-12, -6, 25], [5, 8, 60]]) {
   const p = fpDetectorSectionProbabilities(80).secMass;
   check('pixel weights sum to 1', close(p.reduce((a, b) => a + b, 0), 1, 1e-9));
   check('pixel weights symmetric about y = 0', close(p[0], p[p.length - 1], 1e-6));
+}
+
+// 7. Orthodox arrival times: the current J(t) through the detector's front face is a probability density
+//    (total 1, never negative here), and its times agree with the pilot-wave first crossings of that face.
+{
+  const xf = fp.detectorX_nm - fp.detectorW_nm;
+  let total = 0, neg = 0;
+  for (let t = 0; t <= 400; t += 0.05) { const j = fpArrivalCurrent(t); total += j * 0.05; if (j < 0) neg++; }
+  check('integral of J(t) = 1', close(total, 1, 2e-3), total.toFixed(5));
+  check('J(t) never negative', neg === 0);
+  const N = 2000, ortho = [], pw = [];
+  for (let i = 0; i < N; i++) ortho.push(fpSampleArrivalTime((i + 0.5) / N));
+  let seed = 777; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const dt = 0.1;
+  for (let i = 0; i < N; i++) {
+    let x = fp.x0_nm + fp.sigma0_nm * gauss(), t = 0;
+    while (x < xf && t < 400) {
+      const v = (s, tt) => fpBohmianVelocity2D(s, 0, tt).vx;
+      const k1 = v(x, t), k2 = v(x + k1 * dt / 2, t + dt / 2), k3 = v(x + k2 * dt / 2, t + dt / 2), k4 = v(x + k3 * dt, t + dt);
+      const xn = x + dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+      if (xn >= xf) { t += dt * (xf - x) / (xn - x); x = xf; break; }
+      x = xn; t += dt;
+    }
+    pw.push(t);
+  }
+  const stats = a => { const m = a.reduce((p, q) => p + q, 0) / a.length; return [m, Math.sqrt(a.reduce((p, q) => p + (q - m) ** 2, 0) / a.length)]; };
+  const [mo, so] = stats(ortho), [mp, sp] = stats(pw);
+  check('Orthodox and pilot-wave mean arrival times agree', Math.abs(mo - mp) < 3 * sp / Math.sqrt(N), `${mo.toFixed(2)} vs ${mp.toFixed(2)} fs`);
+  check('Orthodox and pilot-wave spreads of arrival times agree', Math.abs(so - sp) < 3 * sp / Math.sqrt(2 * N), `${so.toFixed(2)} vs ${sp.toFixed(2)} fs`);
 }
 
 console.log(`# pass ${pass}`); console.log(`# fail ${fail}`);

@@ -1101,15 +1101,19 @@
       <p>
         <strong>Pilot Wave:</strong> the detector fires when the particle enters the
         detector window, in the pixel the particle is in.
-        <strong>Orthodox:</strong> in each time step dt the chance of a click is
-        1.2&nbsp;fs<sup>&minus;1</sup>&nbsp;&times;&nbsp;P<sub>window</sub>&nbsp;&times;&nbsp;dt,
-        where P<sub>window</sub> is the probability inside the window; the pixel is
-        drawn from |&psi;|&sup2; inside the window at that moment. The rate is chosen
-        so that nearly every packet clicks soon after it reaches the window.
+        <strong>Orthodox:</strong> the time of the click is drawn from the probability
+        current through the front face of the detector window, x<sub>f</sub>,
+        J(t)&nbsp;=&nbsp;|&psi;(x<sub>f</sub>,t)|&sup2;&nbsp;v(x<sub>f</sub>,t) [5].
+        For this free packet J is never negative and integrates to 1, so it is a
+        probability density for the arrival time; it is also the distribution of the
+        times at which pilot-wave particles first reach x<sub>f</sub>, so the two views
+        agree on when the detector clicks. At that time the pixel is drawn from
+        |&psi;|&sup2; inside the window. The damping drawn in the window shows where
+        the wave is absorbed; it does not set the click time.
         <strong>Many Worlds:</strong> the branches separate when the probability inside
         the window passes 2&nbsp;%; each pixel&rsquo;s branch has the weight of
         |&psi;|&sup2; inside the window in that pixel.
-        In all three, the expected share of hits in each pixel is very nearly the same. Which moment counts as the arrival time is itself a subtle question in quantum mechanics [5].
+        In all three, the expected share of hits in each pixel is very nearly the same. Which moment counts as the arrival time is in general a subtle question in quantum mechanics [5]; the current is the standard answer when it does not change sign.
       </p>
 
       <h4>Internal units</h4>
@@ -1193,7 +1197,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.17"></script>
+<script src="js/free-particle.js?v=1.18"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1401,6 +1405,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.17"></script>
+<script type="module" src="js/template-adapter.js?v=1.18"></script>
 </body>
 </html>
