@@ -1,5 +1,15 @@
 # Free Particle — changelog
 
+## 1.17 · 2026-12-13
+App Standard cleanup (audit of 13 Dec). No change to the simulation itself.
+- Restore default settings button (back to Basic, default palette and opacity, plain address).
+- The three views are one button each (shared controls 3.3, segmented), as in the other apps.
+- Neutral names: the views text says Orthodox, Pilot Wave and Many Worlds; readouts say "Particle at" and "v particle" instead of "Bohm pos" and "vB"; the hits column is labelled "Hits"; the detector canvas explains D and Hits in its tooltip.
+- Physics tab: removed a wrong claim that the detector damping acts back on the pilot-wave guidance. The damping changes only the size of ψ, not its phase, so the guidance velocity is unchanged (now a test). New section "How each view decides a click" states the rules the code uses.
+- References (Crossref-checked): Bohm 1952; Holland 1993; Everett 1957; Muga et al. 2004 (complex absorbing potentials); Muga and Leavens 2000 (arrival time).
+- Tests: tests/engine.test.mjs (16 checks: k, λ, velocities; packet width against σ₀√(1+τ²); guidance law against Im(∂ₓψ/ψ); damping leaves the guidance unchanged; 4000-particle ensemble follows σ(t); pixel weights).
+- Removed unused development files (netlify.toml, template-layout-check.html, template-preview.html).
+
 ## 1.16 · 2026-11-29
 - Physics tab, exact solution: τ = ħt/(2mσ₀²) and envelope exp(−(x − x̄)²/4σ(t)²), as the app computes and as the spreading formula above it already said (the text had τ = ħt/(mσ₀²) and 4σ₀σ(t)). Checked in the review: σ = 2.702 nm at 62.8 fs for σ₀ = 2 nm.
 

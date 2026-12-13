@@ -1,0 +1,93 @@
+// Physics checks for the Free Particle engine (js/free-particle.js), run with: node tests/engine.test.mjs
+// The engine is a classic browser script; it is loaded here in a bare VM context.
+import vm from 'node:vm';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const here = fileURLToPath(new URL('..', import.meta.url));
+const noop = () => {};
+const ctx = {
+  MutationObserver: class { observe() {} }, ResizeObserver: class { observe() {} },
+  document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, readyState: 'loading', documentElement: { dataset: {} } },
+  console, Math, requestAnimationFrame: noop, localStorage: { getItem: () => null, setItem: noop }, performance: { now: () => 0 }, setTimeout: noop,
+};
+ctx.window = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(here + 'js/free-particle.js', 'utf8') +
+  '\n;globalThis.__e = { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, HB: FP_HBAR_EV_FS, M: FP_MASS_EV };', ctx);
+const { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, HB, M } = ctx.__e;
+
+let pass = 0, fail = 0;
+const check = (name, ok, detail = '') => { if (ok) { pass++; console.log('ok  ', name, detail); } else { fail++; console.log('FAIL', name, detail); } };
+const close = (a, b, rel) => Math.abs(a - b) <= rel * Math.abs(b);
+
+fp.energy_eV = 1; fp.sigma0_nm = 2;
+try { fpUpdatePhysics(); } catch (e) { /* DOM updates at the end are not needed here */ }
+
+// 1. Electron at 1 eV: k, wavelength, group and phase velocity.
+check('k = sqrt(2mE)/hbar = 5.1232 /nm', close(fp.k_nm, 5.1232, 1e-4), fp.k_nm.toFixed(4));
+check('lambda = 1.2264 nm', close(2 * Math.PI / fp.k_nm, 1.2264, 1e-3));
+check('v_group = 0.5931 nm/fs', close(fp.vGroupX_nm_fs, 0.5931, 1e-3));
+check('v_phase = v_group / 2', close(fp.vPhase_nm_fs, fp.vGroupX_nm_fs / 2, 1e-9));
+
+// 2. Spreading: second moment of |psi|^2 along x (absorber off) equals sigma0*sqrt(1+tau^2).
+fp.absorbGamma_fs = 0;
+for (const t of [0, 30, 62.8]) {
+  const xbar = fp.x0_nm + fp.vGroupX_nm_fs * t;
+  let w = 0, m1 = 0, m2 = 0;
+  for (let x = xbar - 30; x <= xbar + 30; x += 0.01) {
+    const p = fpPsi2D(x, 0, t); const d = p.re * p.re + p.im * p.im;
+    w += d; m1 += d * x; m2 += d * x * x;
+  }
+  const sd = Math.sqrt(m2 / w - (m1 / w) ** 2);
+  const tau = HB * t / (2 * M * fp.sigma0_nm ** 2);
+  check(`width at t = ${t} fs`, close(sd, fp.sigma0_nm * Math.sqrt(1 + tau * tau), 1e-4), `${sd.toFixed(4)} nm`);
+}
+{ const tau = HB * 62.8 / (2 * M * 4); check('sigma(62.8 fs) = 2.702 nm for sigma0 = 2 nm', close(2 * Math.sqrt(1 + tau * tau), 2.702, 1e-3)); }
+
+// 3. Guidance law: the app's velocity equals (hbar/m) Im(d_x psi / psi) from the wave function itself.
+for (const [x, y, t] of [[-21, 3, 10], [-12, -6, 25], [5, 8, 60]]) {
+  const h = 1e-5, a = fpPsi2D(x + h, y, t), b = fpPsi2D(x - h, y, t), p = fpPsi2D(x, y, t);
+  const dre = (a.re - b.re) / (2 * h), dim = (a.im - b.im) / (2 * h);
+  const imRatio = (dim * p.re - dre * p.im) / (p.re * p.re + p.im * p.im);
+  check(`guidance v_x at (${x}, ${y}, ${t})`, close(fpBohmianVelocity2D(x, y, t).vx, (HB / M) * imRatio, 1e-5));
+}
+
+// 4. The detector damping changes only the size of psi, not its phase, so it leaves the guidance velocity unchanged.
+{
+  const x = fp.detectorX_nm, t = 80, h = 1e-5;
+  const ratio = g => { fp.absorbGamma_fs = g; const a = fpPsi2D(x + h, 0, t), b = fpPsi2D(x - h, 0, t), p = fpPsi2D(x, 0, t);
+    return (((a.im - b.im) * p.re - (a.re - b.re) * p.im) / (2 * h)) / (p.re * p.re + p.im * p.im); };
+  check('damping does not change Im(d_x psi / psi)', close(ratio(0.02), ratio(0), 1e-4));
+  fp.absorbGamma_fs = 0;
+}
+
+// 5. Equivariance: particles started with |psi(0)|^2 and moved by the guidance law stay |psi(t)|^2-distributed.
+{
+  let seed = 12345; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const N = 4000, T = 62.8, dt = 0.2; const xs = [];
+  for (let i = 0; i < N; i++) {
+    let x = fp.x0_nm + fp.sigma0_nm * gauss();
+    for (let t = 0; t < T - 1e-9; t += dt) {
+      const v = s => fpBohmianVelocity2D(s, 0, t).vx;
+      const k1 = v(x), k2 = fpBohmianVelocity2D(x + k1 * dt / 2, 0, t + dt / 2).vx, k3 = fpBohmianVelocity2D(x + k2 * dt / 2, 0, t + dt / 2).vx, k4 = fpBohmianVelocity2D(x + k3 * dt, 0, t + dt).vx;
+      x += dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+    }
+    xs.push(x);
+  }
+  const mean = xs.reduce((a, b) => a + b, 0) / N, sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / N);
+  const tau = HB * T / (2 * M * fp.sigma0_nm ** 2), target = fp.sigma0_nm * Math.sqrt(1 + tau * tau);
+  check('ensemble width follows sigma(t) (4000 particles, 3 standard errors)', Math.abs(sd - target) < 3 * target / Math.sqrt(2 * N), `${sd.toFixed(3)} vs ${target.toFixed(3)} nm`);
+  check('ensemble centre moves at v_group', Math.abs(mean - (fp.x0_nm + fp.vGroupX_nm_fs * T)) < 3 * target / Math.sqrt(N), mean.toFixed(3));
+}
+
+// 6. Detector pixel weights are a probability distribution.
+{
+  const p = fpDetectorSectionProbabilities(80).secMass;
+  check('pixel weights sum to 1', close(p.reduce((a, b) => a + b, 0), 1, 1e-9));
+  check('pixel weights symmetric about y = 0', close(p[0], p[p.length - 1], 1e-6));
+}
+
+console.log(`# pass ${pass}`); console.log(`# fail ${fail}`);
+if (fail) process.exit(1);

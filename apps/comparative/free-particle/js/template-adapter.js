@@ -1,6 +1,7 @@
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js';
-import '../../../../shared/qontic-controls.js?v=3.2';
+import '../../../../shared/qontic-controls.js?v=3.3';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountDistanceScale, mountCoordinateTools } from '../../../../shared/qontic-overlays.js?v=6';
 import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 
@@ -52,7 +53,7 @@ function mountFreeParticleTemplate() {
   const controls = document.createElement('qontic-controls');
   controls.id = 'fp-shared-controls';
   for (const [name, value] of Object.entries({
-    'show-reset':'true', 'interpretation':'pw', 'theme':document.documentElement.dataset.theme || 'light',
+    'show-reset':'true', 'interpretation':'pw', 'interpretation-style':'segmented', 'theme':document.documentElement.dataset.theme || 'light',
     'show-tabs':'true', 'show-advanced':'false', 'show-appearance':'false', 'active-tab':'core',
     'speed-min':'0.1', 'speed-max':'16', 'speed-step':'0.01', 'speed':String(fp.speed),
     'levels':'basic:Basic,standard:Standard,expert:Expert', 'level':'basic',
@@ -343,7 +344,7 @@ function mountFreeParticleTemplate() {
   controlPanel.after(results);
 
   mountQonticShell({title:'Free Particle', navigation:'breadcrumbs', purpose:'Explore wave-packet spreading and detector outcomes in three quantum interpretations.',
-    version:'Free Particle · Version 1.16 · 2026-11-29', homeHref:'../../../index.html'});
+    version:'Free Particle · Version 1.17 · 2026-12-13', homeHref:'../../../index.html'});
   document.body.classList.add('fp-template');
   sync(); syncPage();
 
@@ -386,6 +387,12 @@ function mountFreeParticleTemplate() {
     ],
     onChange: () => { sync(); window.dispatchEvent(new Event('resize')); },
   });
+  // Restore default settings (App Standard): back to Basic, default palette and opacity, plain address.
+  mountQonticDefaults({ host: controlPanel, clear: () => {
+    for (const key of ['qontic-free-particle-level', 'qontic-free-particle-level-saved', 'qontic-free-particle-palette-v3', 'qontic-free-particle-wave-opacity']) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+  } });
   // Existing resize handler refreshes all canvases after the layout changes.
   window.dispatchEvent(new Event('resize'));
 }

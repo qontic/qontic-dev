@@ -937,7 +937,7 @@
           <div class="canvas-spacer"></div><!-- aspect ratio placeholder -->
           <canvas id="fpWaveCanvas"></canvas>
           <canvas id="fpPartCanvas"></canvas>
-          <canvas id="fpDetCanvas"></canvas>
+          <canvas id="fpDetCanvas" title="D: the detector window. Hits: clicks counted in each detector pixel."></canvas>
           <!-- Many-worlds branches overlay the exact main-canvas footprint. -->
           <div id="fp-mw-grid" class="mw-grid" style="display:none"></div>
         </div>
@@ -961,9 +961,9 @@
           <span class="ig-l">Time</span><span class="ig-v" id="fp-time">0.0 fs</span>
           <span class="ig-l">σ(t)</span><span class="ig-v" id="fp-sigma">&mdash;</span>
           <span class="ig-l">Energy</span><span class="ig-v" id="fp-energy">&mdash; eV</span>
-          <span class="ig-l" id="fp-bpos-label">Bohm pos</span><span class="ig-v" id="fp-bpos">&mdash;</span>
+          <span class="ig-l" id="fp-bpos-label" title="Pilot Wave: the particle's position (x, y)">Particle at</span><span class="ig-v" id="fp-bpos">&mdash;</span>
           <span class="ig-l">k</span><span class="ig-v" id="fp-k">&mdash;</span>
-          <span class="ig-l" id="fp-vbohm-label">vB</span><span class="ig-v" id="fp-vbohm">&mdash;</span>
+          <span class="ig-l" id="fp-vbohm-label" title="Pilot Wave: the particle's velocity from the guidance equation">v<sub>particle</sub></span><span class="ig-v" id="fp-vbohm">&mdash;</span>
           <span class="ig-l">λ</span><span class="ig-v" id="fp-lambda">&mdash;</span>
           <span class="ig-l">vgr</span><span class="ig-v" id="fp-vgroup">&mdash;</span>
           <span class="ig-l">vph</span><span class="ig-v" id="fp-vphase">&mdash;</span>
@@ -1008,18 +1008,18 @@
         modeled as <em>time-of-arrival events</em> in a finite detector window.
       </p>
       <ul>
-        <li><strong>Collapse view:</strong> before the detector
+        <li><strong>Orthodox:</strong> before the detector
           fires there is no particle position.  The wavefunction encodes
           probabilities.  When a detection occurs, the wavefunction collapses
           &mdash; it disappears and the particle is localised at the detector.</li>
-        <li><strong>Pilot-wave view (de Broglie&ndash;Bohm):</strong> the particle
+        <li><strong>Pilot Wave</strong> (de Broglie&ndash;Bohm theory [1, 2]): the particle
           has a definite position at all times, guided by the velocity field
           v(x,t) derived from the wavefunction.  The detector fires when the
           particle&rsquo;s actual trajectory enters the detector window.  In this
           setup the displayed single-particle (conditional/effective) wave
           description is updated after detection, while the ontology remains
           unambiguous (a definite trajectory throughout).</li>
-        <li><strong>Many-worlds view (Everett):</strong> the wavefunction never
+        <li><strong>Many Worlds</strong> (Everett [3]): the wavefunction never
           collapses. At detection, the display separates the possible detector-pixel
           records into subcanvases. One record is followed either randomly according
           to its Born weight or by manual choice, and is enlarged back to the full
@@ -1045,18 +1045,18 @@
       </p>
 
       <h4>Pilot-wave guidance equation</h4>
-      <p>The particle velocity in the pilot-wave view is:</p>
+      <p>The particle velocity in the pilot-wave view is [1, 2]:</p>
       <div class="math">v(x,t) = (&hbar;/m) Im(&part;<sub>x</sub>&psi; / &psi;)</div>
       <p>
         <strong>Wave packet:</strong> different parts of the packet carry different
         local phase gradients.  Particles near the front feel a larger phase
         gradient (higher &ldquo;local k&rdquo;) and are pushed forward; particles
         at the rear are slowed.  This velocity <em>differential</em> is what
-        spreads the packet.  The pilot-wave velocity v<sub>B</sub> at the
+        spreads the packet.  The pilot-wave velocity v<sub>particle</sub> at the
         particle&rsquo;s current position is shown in the readout panel.
       </p>
       <p>
-        At t&nbsp;=&nbsp;0 the packet has no chirp, so every Bohmian particle starts at v&nbsp;=&nbsp;&hbar;k/m. As the chirp builds up, particles ahead of the centre speed up and those behind it slow down, and each particle&rsquo;s distance from the centre grows in proportion to &sigma;(t).  In an ensemble all
+        At t&nbsp;=&nbsp;0 the packet has no chirp, so every particle starts at v&nbsp;=&nbsp;&hbar;k/m. As the chirp builds up, particles ahead of the centre speed up and those behind it slow down, and each particle&rsquo;s distance from the centre grows in proportion to &sigma;(t).  In an ensemble all
         particles spread exactly with |&psi;|&sup2;, reproducing the Born-rule
         statistics.
       </p>
@@ -1074,7 +1074,7 @@
       <h4>Effective absorbing detector</h4>
       <p>
         In a rigorous treatment the detector would enter the Hamiltonian as an
-        imaginary (absorbing) potential&nbsp;&minus;i&thinsp;W(x), so that the
+        imaginary (absorbing) potential&nbsp;&minus;i&thinsp;W(x) [4], so that the
         Schr&ouml;dinger equation becomes
       </p>
       <div class="math">i&hbar; &part;<sub>t</sub>&psi; = (H<sub>0</sub> &minus; iW)&psi;</div>
@@ -1092,15 +1092,37 @@
         &gamma;&nbsp;=&nbsp;0.02&nbsp;fs<sup>&minus;1</sup> is a fixed absorption
         rate (corresponding to an imaginary-potential strength
         W&nbsp;&asymp;&nbsp;&gamma;&hbar;&nbsp;&asymp;&nbsp;13&nbsp;meV).
-        This is not a full numerical PDE solve but correctly captures the
-        qualitative physics: the wave amplitude is reduced in the detector region
-        as the packet passes, providing backreaction on the guidance field in the
-        pilot-wave view.
+        This is not a numerical solution of the Schr&ouml;dinger equation. The damping
+        changes only the size of &psi;, not its phase, so it does not change the
+        pilot-wave velocity (&hbar;/m)&nbsp;Im(&part;<sub>x</sub>&psi;/&psi;): it shows
+        where the wave is absorbed, but it does not decide the clicks.
+      </p>
+      <h4>How each view decides a click</h4>
+      <p>
+        <strong>Pilot Wave:</strong> the detector fires when the particle enters the
+        detector window, in the pixel the particle is in.
+        <strong>Orthodox:</strong> in each time step dt the chance of a click is
+        1.2&nbsp;fs<sup>&minus;1</sup>&nbsp;&times;&nbsp;P<sub>window</sub>&nbsp;&times;&nbsp;dt,
+        where P<sub>window</sub> is the probability inside the window; the pixel is
+        drawn from |&psi;|&sup2; inside the window at that moment. The rate is chosen
+        so that nearly every packet clicks soon after it reaches the window.
+        <strong>Many Worlds:</strong> the branches separate when the probability inside
+        the window passes 2&nbsp;%; each pixel&rsquo;s branch has the weight of
+        |&psi;|&sup2; inside the window in that pixel.
+        In all three, the expected share of hits in each pixel is very nearly the same. Which moment counts as the arrival time is itself a subtle question in quantum mechanics [5].
       </p>
 
       <h4>Internal units</h4>
       <p>Lengths in nm &middot; times in fs &middot; energies in eV &middot;
         mass = electron mass.</p>
+      <h4>References</h4>
+      <ol class="fp-refs">
+        <li id="fp-ref-1">D. Bohm, &ldquo;A suggested interpretation of the quantum theory in terms of &lsquo;hidden&rsquo; variables. I,&rdquo; <em>Phys. Rev.</em> <strong>85</strong>, 166 (1952). <a href="https://doi.org/10.1103/PhysRev.85.166" target="_blank" rel="noopener">doi:10.1103/PhysRev.85.166</a></li>
+        <li id="fp-ref-2">P. R. Holland, <em>The Quantum Theory of Motion</em> (Cambridge University Press, 1993). <a href="https://doi.org/10.1017/CBO9780511622687" target="_blank" rel="noopener">doi:10.1017/CBO9780511622687</a></li>
+        <li id="fp-ref-3">H. Everett, &ldquo;&lsquo;Relative state&rsquo; formulation of quantum mechanics,&rdquo; <em>Rev. Mod. Phys.</em> <strong>29</strong>, 454 (1957). <a href="https://doi.org/10.1103/RevModPhys.29.454" target="_blank" rel="noopener">doi:10.1103/RevModPhys.29.454</a></li>
+        <li id="fp-ref-4">J. G. Muga, J. P. Palao, B. Navarro and I. L. Egusquiza, &ldquo;Complex absorbing potentials,&rdquo; <em>Phys. Rep.</em> <strong>395</strong>, 357 (2004). <a href="https://doi.org/10.1016/j.physrep.2004.03.002" target="_blank" rel="noopener">doi:10.1016/j.physrep.2004.03.002</a></li>
+        <li id="fp-ref-5">J. G. Muga and C. R. Leavens, &ldquo;Arrival time in quantum mechanics,&rdquo; <em>Phys. Rep.</em> <strong>338</strong>, 353 (2000). <a href="https://doi.org/10.1016/S0370-1573(00)00047-8" target="_blank" rel="noopener">doi:10.1016/S0370-1573(00)00047-8</a></li>
+      </ol>
     </div><!-- /viewpanel-physics -->
 
     <!-- ── COMPARE panel ─────────────────────────────────────────────── -->
@@ -1171,7 +1193,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=20261107-thermal-default"></script>
+<script src="js/free-particle.js?v=1.17"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1379,6 +1401,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=21"></script>
+<script type="module" src="js/template-adapter.js?v=1.17"></script>
 </body>
 </html>

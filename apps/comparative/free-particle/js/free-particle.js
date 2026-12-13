@@ -1197,7 +1197,7 @@ function fpRenderDetector() {
   ctx.textAlign = 'center';
   ctx.fillText('D', Math.round((detL + detR) * 0.5), 16);
   ctx.fillStyle = fpColorWithAlpha(fp.hitColor, 0.9);
-  ctx.fillText('H', Math.round((histL + histR) * 0.5), 16);
+  ctx.fillText(histR - histL > 44 ? 'Hits' : 'H', Math.round((histL + histR) * 0.5), 16);
 }
 
 // ---------------------------------------------------------------------------
