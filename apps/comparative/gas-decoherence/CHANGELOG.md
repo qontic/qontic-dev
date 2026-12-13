@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.11.0 — 2026-12-12
+
+- **The hit can be seen.** Right after a gas molecule strikes, time slows for a moment (to 0.3× and back within a twentieth of the flight), and the gas molecule that struck leaves as a larger dot with a short tail pointing back to the place of the strike. Reviewers could not see which gas molecule had hit, or see it leave.
+- Nothing is drawn or slowed before a strike. "Slow motion after a collision" (Display, on by default) replaces "Slow motion at collisions", which also changed the pace at the gratings and between molecules.
+- Not changed: the gas stands still while the app is not running (Pablo's request of 9 December), although a reviewer asked for it to move from the start.
+
 ## 2.10.0 — 2026-12-12
 
 - **A first, simple sort: "Compare struck and not struck".** Two screens side by side: clicks of molecules that no gas molecule struck, and clicks of molecules struck at least once, each with its fringe contrast (about 57 % against a few per cent). Reviewers who found this split in the Display menu understood it at once. It then asks the question the second sort answers: are the fringes of the struck ones gone, or only shifted?

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Decoherence · Q-Ontic</title>
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
-<link rel="stylesheet" href="css/inter.css?v=2.10.0">
+<link rel="stylesheet" href="css/inter.css?v=2.11.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-<link rel="stylesheet" href="css/decoherence.css?v=2.10.0">
-<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.10.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.10.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.10.0"}}</script>
-<script type="module" src="js/main.js?v=2.10.0"></script>
+<link rel="stylesheet" href="css/decoherence.css?v=2.11.0">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js?v=2.11.0","three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js?v=2.11.0","three/addons/environments/RoomEnvironment.js":"./js/vendor/three/addons/environments/RoomEnvironment.js?v=2.11.0"}}</script>
+<script type="module" src="js/main.js?v=2.11.0"></script>
 </head>
 <body class="qapp-body">
 <main class="shell qapp">
@@ -76,7 +76,7 @@
       <div class="ctl-row color-row"><span class="color-title">Colours</span><label class="swatch" for="probeColor">molecule <input type="color" id="probeColor" value="#ffffff"></label><label class="swatch" for="gasColor">gas <input type="color" id="gasColor" value="#f0a24a"></label></div>
       <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="colByCol" checked> Colour by collisions</label><button type="button" class="help" data-help="colByCol" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="trailsOn"> Wave trails</label><button type="button" class="help" data-help="trailsOn" aria-label="What this does"></button></div>
-      <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="slowMo"> Slow motion at collisions</label><button type="button" class="help" data-help="slowMo" aria-label="What this does"></button></div>
+      <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="slowMo" checked> Slow motion after a collision</label><button type="button" class="help" data-help="slowMo" aria-label="What this does"></button></div>
       <div class="check-row" data-level-min="standard"><label class="check"><input type="checkbox" id="pathsToggle"> Two paths at a collision</label><button type="button" class="help" data-help="pathsToggle" aria-label="What this does"></button></div>
       <div data-level-min="standard" class="ctl-row"><label for="gasDepth">Gas layer</label><select id="gasDepth"><option value="2">2 nm deep</option><option value="7" selected>7 nm deep</option><option value="20">20 nm deep</option></select><button type="button" class="help" data-help="gasDepth" aria-label="What this is: Gas layer"></button></div>
       <div data-level-min="standard" class="ctl-row"><label for="gasSpeeds">Gas speeds</label><select id="gasSpeeds"><option value="slow" selected>slowed across</option><option value="true">true</option></select><button type="button" class="help" data-help="gasSpeeds" aria-label="What this is: Gas speeds"></button></div>
