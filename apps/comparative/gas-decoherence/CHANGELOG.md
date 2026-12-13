@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.14.2 — 2026-12-13
+
+- **No strip of dots beside the screen's bars** (Pablo). It showed the same clicks a second time. The bars now take the panel's width. A new click flashes as a line across the bars at its height. Clicking the screen replays the molecule of the latest click at that height. The colour key now reads "Colour of a wave = gas hits"; the comparison "Compare struck and not struck" shows how hits split the clicks. The sorted and paired screens keep their dots.
+
 ## 2.14.1 — 2026-12-13
 
 - **One screen resolution for every view (Pablo).** In Many Worlds the branches at the screen are the outcomes the screen tells apart, so they now use the screen panel's bins (100 by default, set by "Bins" at Standard). They used a fixed 16, which drew coarser boxes on the stage than the histogram beside it and made the branch numbers depend on a choice the student could not see. The branch counts in the Branching panel (Expert) follow the same bins.

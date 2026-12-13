@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.14.1';
+import { pct } from '../ui/format.js?v=2.14.2';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME, collisionColor } from './palette.js?v=2.14.1';
-import { clickVisibility } from '../ui/plots.js?v=2.14.1';
+import { COLORS, THEME, collisionColor } from './palette.js?v=2.14.2';
+import { clickVisibility } from '../ui/plots.js?v=2.14.2';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -187,7 +187,8 @@ export function renderScreens(view, S, top, bottom, labels) {
     : S.mode === 'trio' ? S.trio.map(t => ({ id: t.current ? 'gas' : 'p' + t.p, title: `${t.p === 0 ? 'no gas' : t.p} · ${pct((t.p === 0 ? t.pred.V0 : t.pred.V))}`, trio: t }))
     : [{ id: 'gas', title: '' }];
   const n = defs.length, colW = (W - 4) / n, bins = S.mode === 'single' ? S.bins : Math.min(S.bins, 50), binH = (bottom - top) / bins;
-  const cols = defs.map((df, i) => { const x0 = 2 + i * colW, stripW = Math.max(18, Math.min(110, colW * (n > 2 ? 0.5 : n > 1 ? 0.42 : 0.4))); return { ...df, x0, stripW, hx0: x0 + stripW + 4, hx1: x0 + colW - 6, counts: new Float64Array(bins), n: 0 }; });
+  // 2.14.2: the single screen has no strip of dots (it showed the same clicks as the bars); the bars take the whole width
+  const cols = defs.map((df, i) => { const x0 = 2 + i * colW, stripW = S.mode === 'single' ? 0 : Math.max(18, Math.min(110, colW * (n > 2 ? 0.5 : n > 1 ? 0.42 : 0.4))); return { ...df, x0, stripW, hx0: x0 + (stripW ? stripW + 4 : 0), hx1: x0 + colW - 6, counts: new Float64Array(bins), n: 0 }; });
   const binOf = x => Math.floor((x + w) / (2 * w) * bins);
   const take = (col, x, early) => { if (!(Math.abs(x) <= w)) return; const b = binOf(x); if (b >= 0 && b < bins) { col.counts[b]++; col.n++; if (early) col.early = (col.early || 0) + 1; } };
   // collect the clicks per column
@@ -208,7 +209,7 @@ export function renderScreens(view, S, top, bottom, labels) {
         take(col, X, early); if (Math.abs(X) <= w) col.xs.push(X);
         const many = rec.hits.length > 3000, r = (early || many ? 0.6 : 1.25) * (THEME.light ? 1.15 : 1), struck = ncol > 0 && !col.twin;   // a dark mark on a light ground loses more of its antialiased edge: 15 % larger in the light theme
         g.globalAlpha = struck ? (early ? 0.55 : many ? 0.7 : 1) : 1; g.fillStyle = struck || collisionColor(0) !== '#ffffff' ? collisionColor(struck ? ncol : 0) : (early ? 'rgba(200,226,236,0.55)' : many ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)');
-        g.fillRect(col.x0 + 3 + (col.stripW - 6) * jitter(id + (early ? 7919 : 0)) - r, yOf(X) - r, 2 * r, 2 * r); g.globalAlpha = 1;
+        if (col.stripW) g.fillRect(col.x0 + 3 + (col.stripW - 6) * jitter(id + (early ? 7919 : 0)) - r, yOf(X) - r, 2 * r, 2 * r); g.globalAlpha = 1;
       }
     });
     for (const col of cols) {   // the fringe visibility of the column's own clicks (first harmonic, ± √(2/N)); a sorted group's fringes are shifted, so its V is the magnitude
@@ -218,19 +219,19 @@ export function renderScreens(view, S, top, bottom, labels) {
     view.storyCols = cols.map(col => ({ counts: Float64Array.from(col.counts), n: col.n, early: col.early, vis: col.vis }));
   } else cols.forEach((col, i) => { col.counts = view.storyCols[i].counts; col.n = view.storyCols[i].n; col.early = view.storyCols[i].early; col.vis = view.storyCols[i].vis; });
   for (const col of cols) if (col.sel !== undefined) col.titles = col.vis ? [`${col.sel}/4 · V ${pct(col.vis.V)}`, `V ${pct(col.vis.V)}`] : [`shift ${col.sel}/4`, `${col.sel}/4`];
-  for (const col of cols) { c.fillStyle = '#0a1c28'; c.fillRect(col.x0, top, col.stripW, bottom - top); c.fillRect(col.hx0, top, col.hx1 - col.hx0, bottom - top); }
+  for (const col of cols) { c.fillStyle = '#0a1c28'; if (col.stripW) c.fillRect(col.x0, top, col.stripW, bottom - top); c.fillRect(col.hx0, top, col.hx1 - col.hx0, bottom - top); }
   c.drawImage(view.sdots, 0, 0, W, H);
-  for (const col of cols) { c.strokeStyle = '#2b5368'; c.strokeRect(col.x0 + 0.5, top + 0.5, col.stripW - 1, bottom - top - 1); }
+  for (const col of cols) if (col.stripW) { c.strokeStyle = '#2b5368'; c.strokeRect(col.x0 + 0.5, top + 0.5, col.stripW - 1, bottom - top - 1); }
   // the newest clicks flash
   const hits = rec.hits, ev = rec.events;
   for (let i = hits.length - 1; i >= 0 && i >= hits.length - 20; i--) {
     const e = ev[hits[i]], age = S.wallTime - e.tWall; if (!(age < 0.9)) break; if (e.quiet) continue;
     const k = 1 - age / 0.9;
-    for (const col of cols) { const X = col.twin ? e.twin : e.hit; if (!Number.isFinite(X) || (col.trio && !col.trio.current) || (col.sel !== undefined && cls(e.dx ?? 0) !== col.sel)) continue; c.fillStyle = `rgba(255,255,255,${0.4 + 0.6 * k})`; c.beginPath(); c.arc(col.x0 + col.stripW / 2, yOf(X), 2 + 6 * k, 0, 2 * Math.PI); c.fill(); }
+    for (const col of cols) { const X = col.twin ? e.twin : e.hit; if (!Number.isFinite(X) || (col.trio && !col.trio.current) || (col.sel !== undefined && cls(e.dx ?? 0) !== col.sel)) continue; c.fillStyle = `rgba(255,255,255,${0.4 + 0.6 * k})`; c.beginPath(); c.arc(col.stripW ? col.x0 + col.stripW / 2 : col.hx0 + 8, yOf(X), 2 + 6 * k, 0, 2 * Math.PI); if (!col.stripW) c.fillRect(col.hx0, yOf(X) - 1, (col.hx1 - col.hx0) * k, 2); c.fill(); }
   }
   const theoryOf = (col, kind) => (col.trio ? (kind === 'gas' ? col.trio.theory(bins) : null) : col.sel !== undefined ? S.theory('shift' + col.sel, bins) : S.theory(kind, bins));   // a sorted group: the no-gas pattern shifted by its quarter period
   const peakOf = cs => Math.max(1, ...cs.flatMap(col => Array.from(col.counts)), ...cs.flatMap(col => Array.from(theoryOf(col, col.twin ? 'vac' : 'gas') || [], q => q * col.n))) * 1.1;
-  view.pick = S.mode === 'single' ? { x0: cols[0].x0, stripW: cols[0].stripW, top, bottom, w } : null;   // 2.4.0: where the click dots are, for click-to-replay
+  view.pick = S.mode === 'single' ? { x0: cols[0].x0, stripW: cols[0].stripW, top, bottom, w } : null;   // 2.4.0: for click-to-replay (2.14.2: stripW 0: pick by height on the bars)
   const shared = peakOf(cols);   // the pair shares one scale; the sorted classes each have their own (their sizes differ)
   for (const col of cols) {
     // 2.4.1: on the single screen the expected pattern keeps one size whatever the number of clicks: the no-gas curve's peak at 85 % of
