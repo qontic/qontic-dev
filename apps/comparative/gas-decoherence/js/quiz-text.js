@@ -91,7 +91,7 @@ export const QUESTIONS = [
     answers: [{ id: 'same', label: 'About the same number' }, { id: 'fewer', label: 'Far fewer: the gas knocks them out of the beam' }, { id: 'more', label: 'More: the kicks push molecules through G2' }],
     answer: 'same',
     plain: 'About the same: decoherence changes where the clicks fall, not how many there are.',
-    explain: 'About 36 % of the molecules pass G2 at every pressure. A kick can move one molecule’s wave onto a bar and another’s off one, but on average as many pass as without gas. Send 1,000 with no gas and 1,000 at 2 × 10⁻⁶ mbar and compare the counts under the screen.\n'
+    explain: 'About 36 % of the molecules pass G2 at every pressure. A kick can move one molecule’s wave onto a bar and another’s off one, but on average as many pass as without gas. Add 1,000 with no gas and 1,000 at 2 × 10⁻⁶ mbar and compare the counts under the screen.\n'
       + 'Why “far fewer” is tempting: in everyday life a gas scatters a beam away. The real decoherence effect is invisible in the count and shows only in the pattern.\n'
       + 'Why “more” is tempting: a kick can indeed let a molecule through G2 that would otherwise have hit a bar. But it sends as many others onto a bar, so the total does not change.',
     facts: [['36 %', 'T2']],
@@ -99,7 +99,7 @@ export const QUESTIONS = [
   },
   {
     id: 'views', kind: 'compare',
-    question: 'Send 1,000 molecules at 0.5 × 10⁻⁶ mbar in Orthodox, then switch to Pilot Wave and to Many Worlds. The number of clicks and the fringe visibility…',
+    question: 'Add 1,000 molecules to the statistics at 0.5 × 10⁻⁶ mbar in Orthodox, then switch to Pilot Wave and to Many Worlds. The number of clicks and the fringe visibility…',
     caption: 'One run, three views.',
     answers: [{ id: 'same', label: 'stay the same in all three views' }, { id: 'pilot', label: 'get sharper in Pilot Wave: each molecule has a definite path' }, { id: 'mw', label: 'grow in Many Worlds: one click per branch' }],
     answer: 'same',

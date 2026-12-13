@@ -1,12 +1,12 @@
-import { pct } from '../ui/format.js?v=2.12.0';
+import { pct } from '../ui/format.js?v=2.13.0';
 // The teaching screen in the G3 plane (right of the stage, same x) and the cumulative histogram with theory.
 // After a physical parameter changes, the previous run's histogram stays as a faint ghost, labelled with its settings,
 // until Reset. Text goes through the label registry (js/ui/labels.js).
 // Expected counts per bin = N ∫_bin P dx, with P from the harmonics (detector resolution included) normalised over the
 // counted screen [−w, w]; histogram and theory share bins and normalisation. Views: all molecules, those with no gas
 // collision (k = 0), those with at least one (k ≥ 1), and the three side by side on matched coordinates.
-import { COLORS, THEME, collisionColor } from './palette.js?v=2.12.0';
-import { clickVisibility } from '../ui/plots.js?v=2.12.0';
+import { COLORS, THEME, collisionColor } from './palette.js?v=2.13.0';
+import { clickVisibility } from '../ui/plots.js?v=2.13.0';
 
 const FLASH = 0.45;
 const SUBSETS = { all: { label: 'All molecules', short: 'All', color: COLORS.text, fill: 'rgba(219,232,239,0.78)' },
@@ -224,7 +224,7 @@ export function renderScreens(view, S, top, bottom, labels) {
   // the newest clicks flash
   const hits = rec.hits, ev = rec.events;
   for (let i = hits.length - 1; i >= 0 && i >= hits.length - 20; i--) {
-    const e = ev[hits[i]], age = S.wallTime - e.tWall; if (!(age < 0.9)) break;
+    const e = ev[hits[i]], age = S.wallTime - e.tWall; if (!(age < 0.9)) break; if (e.quiet) continue;
     const k = 1 - age / 0.9;
     for (const col of cols) { const X = col.twin ? e.twin : e.hit; if (!Number.isFinite(X) || (col.trio && !col.trio.current) || (col.sel !== undefined && cls(e.dx ?? 0) !== col.sel)) continue; c.fillStyle = `rgba(255,255,255,${0.4 + 0.6 * k})`; c.beginPath(); c.arc(col.x0 + col.stripW / 2, yOf(X), 2 + 6 * k, 0, 2 * Math.PI); c.fill(); }
   }

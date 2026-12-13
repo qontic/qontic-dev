@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.13.0 — 2026-12-13
+
+- **Two clearly different actions (Pablo).** "Send one molecule" follows one molecule, with its wave or particle. "Add 1,000 to the statistics" (was "Send 1,000 molecules") computes the clicks at once and adds them to the screen: no single wave, no particle paths, no animation to wait for. At Standard the number can be 100, 1,000 or 10,000.
+- The animated Send is gone, with its "Skip to the end" button and the Expert option "Skip the animation". Pilot Wave no longer draws the paths of up to 40 particles in a Send.
+- Clicks added to the statistics no longer flash as large white dots.
+- To watch several molecules, use "Send one molecule" with Repeat (↻), which sends one after another.
+
 ## 2.12.0 — 2026-12-12
 
 - **A Send shows the beam, not single waves.** Sending many molecules used to draw the waves of up to five of them as coloured blobs; they could not be tied to the clicks, and in the Orthodox view they suggested several things in flight (Pablo). Now no single wave is drawn in a Send. The stage shows the beam: the predicted density of all the molecules from G1 to the screen, at once. Its edge at the screen is the predicted curve of the screen panel, and its stripes there wash out as the pressure rises. In Pilot Wave the paths of up to 40 particles are drawn over it.
