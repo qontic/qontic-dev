@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.2 — 2026-12-12
+
+- **The legend no longer covers the plot at Standard and Expert.** The legend added in 2.7.2 was printed over the bottom of the histogram and the click count at those levels (six reviewers in the second review; it had been checked at Basic only). At Standard and Expert it now sits inside "What the colours mean", with a line on the click-dot colours.
+
 ## 2.8.1 — 2026-12-12
 
 - **Repeat (↻) is on by default** (Pablo). "Send one molecule" sends molecule after molecule until Stop; switch ↻ off to send a single one.

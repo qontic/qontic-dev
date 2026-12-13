@@ -476,3 +476,6 @@ html.qontic-light #sendOne.qontic-app-toggle:hover { background: #075c69; border
 .det-legend .lg:first-child { margin-left: 0; }
 .det-legend .lg-bar { height: 8px; border: 0; background: rgba(150,215,225,0.55); margin-bottom: 1px; }
 .det-legend .lg-dash { border-top-style: dashed; }
+
+/* 2.8.2: the screen's legend inside "What the colours mean" at Standard and Expert */
+.rc-legend .rc-lines { margin: 2px 0 4px; font: 400 12px/1.35 Inter, sans-serif; }
