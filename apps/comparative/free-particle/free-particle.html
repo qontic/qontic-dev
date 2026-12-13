@@ -727,7 +727,7 @@
   </style>
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.1">
-  <link rel="stylesheet" href="template-adapter.css?v=10">
+  <link rel="stylesheet" href="template-adapter.css?v=11">
 </head>
 <body>
 
@@ -757,17 +757,17 @@
     <div class="panel-card">
       <h3>View</h3>
       <div class="radio-row" id="fp-interp-row">
-        <label class="interp-boh active">
-          <input type="radio" name="fp-interp" value="pilotwave" checked />
-          <span>Pilot-Wave</span>
+        <label class="interp-cph active">
+          <input type="radio" name="fp-interp" value="collapse" checked />
+          <span>Orthodox</span>
         </label>
-        <label class="interp-cph">
-          <input type="radio" name="fp-interp" value="collapse" />
-          <span>Collapse</span>
+        <label class="interp-boh">
+          <input type="radio" name="fp-interp" value="pilotwave" />
+          <span>Pilot Wave</span>
         </label>
         <label class="interp-mw">
           <input type="radio" name="fp-interp" value="manyworlds" />
-          <span>Many-Worlds</span>
+          <span>Many Worlds</span>
         </label>
       </div>
     </div>
@@ -1015,10 +1015,9 @@
         <li><strong>Pilot Wave</strong> (de Broglie&ndash;Bohm theory [1, 2]): the particle
           has a definite position at all times, guided by the velocity field
           v(x,t) derived from the wavefunction.  The detector fires when the
-          particle&rsquo;s actual trajectory enters the detector window.  In this
-          setup the displayed single-particle (conditional/effective) wave
-          description is updated after detection, while the ontology remains
-          unambiguous (a definite trajectory throughout).</li>
+          particle&rsquo;s actual trajectory enters the detector window. After detection the
+          wave drawn is the particle&rsquo;s own (conditional) wave function, which has
+          collapsed in effect; the particle itself had a trajectory throughout.</li>
         <li><strong>Many Worlds</strong> (Everett [3]): the wavefunction never
           collapses. At detection, the display separates the possible detector-pixel
           records into subcanvases. One record is followed either randomly according
@@ -1136,56 +1135,57 @@
           <tr>
             <th>Aspect</th>
             <th>Classical</th>
-            <th>Collapse view</th>
-            <th>Pilot-wave view</th>
-            <th>Many-worlds view</th>
+            <th>Orthodox</th>
+            <th>Pilot Wave</th>
+            <th>Many Worlds</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>Particle position</td>
             <td>Always definite</td>
-            <td>Undefined before detection; updates on measurement</td>
-            <td>Always definite; guided by the velocity field</td>
-            <td>Undefined; different branches after detection</td>
+            <td>No position before detection; the click gives one</td>
+            <td>Always definite; the particle is guided by the wave</td>
+            <td>No single position; after detection each branch holds its own record</td>
           </tr>
           <tr>
             <td>Particle velocity</td>
             <td>v&nbsp;=&nbsp;p/m, constant</td>
-            <td>Momentum distribution |\u03c6&#x0303;(k)|&sup2;; only mean = &hbar;k/m</td>
-            <td>v(x,t) = (&hbar;/m) Im(&part;<sub>x</sub>&psi;/&psi;), varies with position</td>
-            <td>Each branch carries its own momentum amplitude</td>
+            <td>A distribution of momenta |&phi;&#771;(k)|&sup2;; mean &hbar;k/m</td>
+            <td>v(x,t) = (&hbar;/m) Im(&part;<sub>x</sub>&psi;/&psi;), depends on position</td>
+            <td>The same distribution of momenta |&phi;&#771;(k)|&sup2;; no particle velocity</td>
           </tr>
           <tr>
             <td>Why does the packet spread?</td>
-            <td>It does not</td>
-            <td>Momentum uncertainty: &Delta;k &gt; 0 components disperse</td>
-            <td>Phase gradient of the evolving &psi; pushes the front faster and slows the rear</td>
-            <td>Branches &ldquo;diverge&rdquo; in configuration space</td>
+            <td>One particle does not spread; an ensemble with momentum spread &Delta;p spreads in exactly the same way</td>
+            <td>Components with different k travel at different speeds</td>
+            <td>The same spreading of &psi;; particles ahead of the centre move faster and those behind move slower</td>
+            <td>The same spreading of &psi;; branching starts only at the detector</td>
           </tr>
           <tr>
             <td>Detection event</td>
-            <td>Trivial: particle hits detector</td>
-            <td>Born-rule probability; wavefunction collapses</td>
-            <td>Particle trajectory enters window; conditional wavefunction shows effective collapse</td>
-            <td>Universe branches; wavefunction never collapses</td>
+            <td>The particle reaches the detector</td>
+            <td>A click with the Born probability; the wave function collapses</td>
+            <td>The particle enters the window; the particle&rsquo;s own (conditional) wave function then collapses in effect</td>
+            <td>One branch for each pixel record; the wave function never collapses</td>
           </tr>
           <tr>
             <td>Role of V = 0</td>
             <td>No force; constant velocity</td>
-            <td>Free propagation away from detector; effective absorbing region during detection</td>
-            <td>Guidance from phase field; detector represented by an effective absorbing region</td>
-            <td>Free propagation with branch-dependent detection outcomes</td>
+            <td>Free propagation up to the detector</td>
+            <td>Free propagation up to the detector; the guidance comes from the phase of &psi;</td>
+            <td>Free propagation up to the detector</td>
           </tr>
           <tr>
             <td>v<sub>group</sub> = 2v<sub>phase</sub>?</td>
-            <td>N/A</td>
-            <td>Yes &mdash; purely kinematic (&omega; = &hbar;k&sup2;/2m)</td>
-            <td>Yes &mdash; particle near centre moves at v<sub>group</sub></td>
-            <td>Yes &mdash; same dispersion relation</td>
+            <td>No waves</td>
+            <td>Yes: &omega; = &hbar;k&sup2;/2m</td>
+            <td>Yes: the particle near the centre moves at v<sub>group</sub></td>
+            <td>Yes: the same dispersion relation</td>
           </tr>
         </tbody>
       </table>
+      <p class="fp-compare-note">The three views use the same &psi; and give the same statistics of clicks; they differ in what happens at the detector. References [1]&ndash;[5] are listed in the Physics tab.</p>
     </div><!-- /viewpanel-compare -->
 
   </div><!-- /canvas-area -->
@@ -1197,7 +1197,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.18"></script>
+<script src="js/free-particle.js?v=1.19"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1405,6 +1405,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.18"></script>
+<script type="module" src="js/template-adapter.js?v=1.19"></script>
 </body>
 </html>

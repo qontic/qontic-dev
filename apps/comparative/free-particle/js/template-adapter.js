@@ -53,7 +53,7 @@ function mountFreeParticleTemplate() {
   const controls = document.createElement('qontic-controls');
   controls.id = 'fp-shared-controls';
   for (const [name, value] of Object.entries({
-    'show-reset':'true', 'interpretation':'pw', 'interpretation-style':'segmented', 'theme':document.documentElement.dataset.theme || 'light',
+    'show-reset':'true', 'interpretation':'cpn', 'interpretation-style':'segmented', 'theme':document.documentElement.dataset.theme || 'light',
     'show-tabs':'true', 'show-advanced':'false', 'show-appearance':'false', 'active-tab':'core',
     'speed-min':'0.1', 'speed-max':'16', 'speed-step':'0.01', 'speed':String(fp.speed),
     'levels':'basic:Basic,standard:Standard,expert:Expert', 'level':'basic',
@@ -319,7 +319,25 @@ function mountFreeParticleTemplate() {
   let levels = null;
   media = mountQonticMedia({
     stage, controls, filename:'qontic-free-particle',
-    getShareUrl: () => { const u = new URL(location.href); u.searchParams.set('level', levels?.level() || 'basic'); return u.href; },
+    // A shared link carries the level, the view and every setting the level shows.
+    getShareUrl: () => {
+      const u = new URL(location.href.split('#')[0]); u.search = '';
+      const level = levels?.level() || 'basic';
+      u.searchParams.set('level', level);
+      u.searchParams.set('view', controls.getAttribute('interpretation') || 'cpn');
+      u.searchParams.set('E', $('fp-energy-input').value);
+      if (level !== 'basic') {
+        u.searchParams.set('sigma', $('fp-sigma-input').value);
+        u.searchParams.set('pixels', $('fp-nsect-input').value);
+        u.searchParams.set('branch', $('fp-mw-choice-mode').value);
+      }
+      if (level === 'expert') {
+        u.searchParams.set('sy', $('fp-sigmay-input').value);
+        u.searchParams.set('show', document.querySelector('input[name="fp-display"]:checked')?.value || 'prob');
+        u.searchParams.set('gridtime', $('fp-mw-choice-delay').value);
+      }
+      return u.href;
+    },
     coordinateControl:coordinates, scaleControl:scale,
     getCanvases: () => [...stage.querySelectorAll('#fpYProjCanvas, #fpWaveCanvas, #fpPartCanvas, #fpDetCanvas, #fpProbCanvas, .mw-mini-wrap canvas'), scale.canvas, coordinates.canvas],
     onRecord: () => $('fp-btn-record').click(),
@@ -344,7 +362,7 @@ function mountFreeParticleTemplate() {
   controlPanel.after(results);
 
   mountQonticShell({title:'Free Particle', navigation:'breadcrumbs', purpose:'Explore wave-packet spreading and detector outcomes in three quantum interpretations.',
-    version:'Free Particle · Version 1.18 · 2026-12-13', homeHref:'../../../index.html'});
+    version:'Free Particle · Version 1.19 · 2026-12-13', homeHref:'../../../index.html'});
   document.body.classList.add('fp-template');
   sync(); syncPage();
 
@@ -387,9 +405,31 @@ function mountFreeParticleTemplate() {
     ],
     onChange: () => { sync(); window.dispatchEvent(new Event('resize')); },
   });
+  // While the Many Worlds branch grid is open, the distance scale and coordinate tool step aside:
+  // a scale bar means nothing over the small branch panels, and its overlay must not take their clicks.
+  const mwGrid = $('fp-mw-grid');
+  const syncGrid = () => stage.classList.toggle('fp-grid-open', mwGrid.style.display !== 'none' && mwGrid.childElementCount > 0);
+  new MutationObserver(syncGrid).observe(mwGrid, { attributes: true, attributeFilter: ['style'], childList: true });
+  syncGrid();
+  // Open a shared link at its settings (after the level, so the level shows them).
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const num = (key, id) => { const v = parseFloat(q.get(key)); const el = $(id);
+      if (!Number.isFinite(v) || !el) return; el.value = Math.min(+el.max, Math.max(+el.min, v)); el.dispatchEvent(new Event(el.type === 'range' ? 'input' : 'change', {bubbles:true})); };
+    if (['cpn', 'pw', 'mw'].includes(q.get('view'))) {
+      controls.setAttribute('interpretation', q.get('view'));
+      controls.dispatchEvent(new CustomEvent('qontic:interpretation', { detail: { interpretation: q.get('view') } }));
+    }
+    num('E', 'fp-energy-input'); num('sigma', 'fp-sigma-input'); num('pixels', 'fp-nsect-input'); num('sy', 'fp-sigmay-input'); num('gridtime', 'fp-mw-choice-delay');
+    const branch = q.get('branch');
+    if (branch && [...$('fp-mw-choice-mode').options].some(o => o.value === branch)) { $('fp-mw-choice-mode').value = branch; $('fp-mw-choice-mode').dispatchEvent(new Event('change', {bubbles:true})); }
+    const show = document.querySelector(`input[name="fp-display"][value="${CSS.escape(q.get('show') || '')}"]`);
+    if (show) { show.checked = true; show.dispatchEvent(new Event('change', {bubbles:true})); }
+    sync();
+  })();
   // Restore default settings (App Standard): back to Basic, default palette and opacity, plain address.
   mountQonticDefaults({ host: controlPanel, clear: () => {
-    for (const key of ['qontic-free-particle-level', 'qontic-free-particle-level-saved', 'qontic-free-particle-palette-v3', 'qontic-free-particle-wave-opacity']) {
+    for (const key of ['qontic-free-particle-level', 'qontic-free-particle-level-saved', 'qontic-free-particle-palette-v3', 'qontic-free-particle-wave-opacity', 'qontic-free-particle-detector-color', 'qontic-free-particle-hit-color']) {
       try { localStorage.removeItem(key); } catch (_) {}
     }
   } });

@@ -57,7 +57,7 @@ const FP_MASS_EV    = 5.6856301;          // eV·fs²/nm²  (m_e = 9.109e-31 kg 
 let fp = {
   // ── mode ──────────────────────────────────────────────────────────────────
   waveMode        : 'packet',   // packet-only mode
-  interpMode      : 'pilotwave',// 'copenhagen' | 'pilotwave' | 'manyworlds'
+  interpMode      : 'collapse', // 'collapse' (Orthodox) | 'pilotwave' | 'manyworlds'
   displayMode     : 'prob',     // 'prob' | 'real' | 'imag' | 'phase'
   showPilotWave   : true,       // visual preference only; guidance stays active
   wavePalette     : 'Thermal',  // default palette; shared across all interpretations
@@ -2209,7 +2209,10 @@ function fpWireUI() {
       fp.interpMode = rb.value;
       updateWaveToggle();
       updateMWControls();
+      // A new view restarts the packet but keeps the counts: all three views share one histogram (Pablo, 13 Dec).
+      const kept = { nTrials: fp.nTrials, nHits: fp.nHits, sectionHits: fp.sectionHits.slice(), sectionExpected: fp.sectionExpected.slice() };
       fpFullReset();
+      Object.assign(fp, kept);
       fpManageMWView();
     });
   });

@@ -78,3 +78,9 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 
 .fp-template .sim-toolbar .qontic-media-toolbar { margin:0; }
 .fp-template .qontic-expanded-dialog { background:var(--bg-primary); color:var(--text-primary); }
+
+/* Many Worlds branch grid open: hide the distance scale and coordinate overlays (they would cover branch panels). */
+.fp-grid-open .qontic-distance-scale, .fp-grid-open .qontic-coordinate-overlay, .fp-grid-open .qontic-coordinate-readout { display: none !important; }
+
+/* Phones: the shared compact tab labels (Sim / Phys / Views); the page's own .view-tab size must not override them. */
+@media (max-width: 560px) { .qontic-view-tabs button.view-tab { font-size: 0; } }

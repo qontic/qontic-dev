@@ -1,5 +1,20 @@
 # Free Particle — changelog
 
+## 1.19 · 2026-12-13
+Bugs and wrong text from the five-student review of 1.18, and Pablo's decisions of 13 Dec.
+- The app opens in Orthodox, the first view on the switch.
+- Switching views no longer resets the counts: all three views add to the same histogram.
+- Share link carries the view, the energy and every setting the level shows (σ₀, pixels, branch choice; at Expert σy, displayed quantity, time in grid). It used to carry only the level.
+- Many Worlds: while the branch grid is open, the distance scale and coordinate tool are hidden. The scale's overlay covered some branch panels and took their clicks, so a manual choice could get stuck.
+- Restore default settings also resets the detector and hit colours.
+- Phones: the header tabs show the short labels (Sim / Phys / Views) instead of both labels run together.
+- Views tab, comparison table:
+  - headings say Orthodox, Pilot Wave and Many Worlds;
+  - the raw "\u03c6" escape is now φ̃;
+  - "Why does the packet spread?" is corrected: the same spreading of ψ in all three views, branching only at the detector, and a classical ensemble with the same Δp spreads the same way;
+  - a note points to the references in the Physics tab.
+- Views text: the Pilot Wave entry no longer says "the ontology remains unambiguous"; it says what is drawn after detection.
+
 ## 1.18 · 2026-12-13
 Orthodox click times (Pablo's decision of 13 Dec).
 - Orthodox: the click time is drawn from the probability current through the front face of the detector window, J(t) = |ψ(x_f,t)|² v(x_f,t), instead of a per-step chance with an arbitrary rate of 1.2 fs⁻¹. For this free packet J ≥ 0 and integrates to 1; its times agree with the pilot-wave first crossings (tests: mean 77.74 vs 77.70 fs, spread 5.10 vs 5.10 fs). The pixel is still drawn from |ψ|² in the window at that time.
