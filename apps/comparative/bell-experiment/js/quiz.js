@@ -1,0 +1,129 @@
+// Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
+// A picture shows the settings only, never a result.
+import { singletProbs, SIG } from './bell-engine.js?v=2.2.0';
+
+export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle meets a magnet set at an angle and gives + or −.';
+
+const pct = (x) => Math.round(x * 100);
+const opposite = (a, b) => { const p = singletProbs(a, b); return pct(p.pm + p.mp); };
+
+// app: { prepare({ phiA, phiB, detDistA, detDistB, view }) } puts the simulation in that state, stopped, with an empty record.
+export function bellQuestions(app) {
+  const setup = (s) => () => app.prepare({ detDistA: 7, detDistB: 14, view: 'orthodox', ...s });
+  return [
+    {
+      question: 'Both magnets are set at 0°. Particle A gives +. What does particle B give?',
+      answer: 'minus', caption: 'Magnet A at 0°, magnet B at 0°.',
+      answers: [{ id: 'minus', label: 'Always −' }, { id: 'plus', label: 'Always +' }, { id: 'half', label: '+ or −, half the time each' }, { id: 'mostly', label: '− three times out of four' }],
+      prepare: setup({ phiA: 0, phiB: 0 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 0 }),
+      plain: 'Always −. With the same axis on both sides, the two results are always opposite.',
+      explain: 'In the singlet state the total spin is zero along every axis, so P(+,+) = P(−,−) = ½ sin²(Δφ/2) = 0 for Δφ = 0. Either side alone still gives + half the time.',
+    },
+    {
+      question: 'Magnet A is at 0°, magnet B at 90°. Particle A gives +. What does particle B give?',
+      answer: 'half', caption: 'Magnet A at 0°, magnet B at 90°.',
+      answers: [{ id: 'minus', label: 'Always −' }, { id: 'plus', label: 'Always +' }, { id: 'half', label: '+ or −, half the time each' }, { id: 'mostly', label: '− three times out of four' }],
+      prepare: setup({ phiA: 0, phiB: 90 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90 }),
+      plain: 'Half and half. With the axes at right angles, A\'s result says nothing about B\'s.',
+      explain: 'All four joint results have probability ¼ at Δφ = 90°, and the correlation −cos Δφ is zero.',
+    },
+    {
+      question: 'Magnet A is at 0°, magnet B at 60°. Out of 100 pairs, in about how many are the two results opposite?',
+      answer: 'q75', caption: 'Magnet A at 0°, magnet B at 60°.',
+      answers: [{ id: 'q100', label: 'About 100' }, { id: 'q75', label: 'About 75' }, { id: 'q67', label: 'About 67' }, { id: 'q50', label: 'About 50' }],
+      prepare: setup({ phiA: 0, phiB: 60 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 60 }),
+      plain: `About ${opposite(0, 60)}. The fraction of opposite results is cos²(Δφ/2), not a straight line between 100 at 0° and 0 at 180°.`,
+      explain: 'P(+,−) + P(−,+) = cos²(30°) = 0.75. The straight line would give 67. The difference between 75 and 67 is where Bell\'s inequality comes from: see the last question.',
+    },
+    {
+      question: 'While the pairs are in flight, magnet B is turned from 0° to 90°. Magnet A stays at 0°. What happens to the fraction of + results on side A?',
+      answer: 'same', caption: 'Magnet A at 0°. Magnet B is turned to 90°.', watch: false,
+      answers: [{ id: 'same', label: 'Nothing: it stays at one half' }, { id: 'up', label: 'It goes up' }, { id: 'down', label: 'It goes down' }, { id: 'flip', label: 'Every + on side A becomes a −' }],
+      prepare: setup({ phiA: 0, phiB: 90 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90, turning: true }),
+      plain: 'Nothing. Side A gives + half the time whatever is done on side B.',
+      explain: 'P(A = +) = P(+,+) + P(+,−) = ½ for every Δφ. The setting of one magnet cannot be read from the results on the other side, so the pair cannot carry a signal. The correlation shows only when the two records are compared.',
+    },
+    {
+      question: 'Pilot Wave view. Magnet A at 0° is met first and particle A goes up (+). Magnet B is at 60°. Particle B is just above the axis of its magnet when it arrives. Which way does B go?',
+      answer: 'down', caption: 'Particle B at its magnet, just above the axis. A has already gone up.',
+      answers: [{ id: 'up', label: 'Up: it is above the axis' }, { id: 'down', label: 'Down' }, { id: 'half', label: 'Up or down at random, half the time each' }, { id: 'three', label: 'Up or down at random, down three times out of four' }],
+      prepare: setup({ phiA: 0, phiB: 60, view: 'pilot-wave' }), draw: (c) => drawPacket(c),
+      plain: 'Down. After A has gone up, the wave that guides B has a small up branch and a large down branch, and only the particles in the top quarter of the packet go up.',
+      explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. Paths cannot cross, so B goes up only if it lies in the upper ¼ of its packet, which starts 0.67 widths above the axis. Nothing is random at the magnet: the result follows from where B is and from what happened on side A. Had B met its magnet first, the same particle would have gone up.',
+    },
+    {
+      question: 'Suppose each particle left the source already carrying its answer for every angle, opposite to its partner\'s. Then the pairs that agree at 0° and 120° can be no more than those that agree at 0° and 60° plus those that agree at 60° and 120°: at most 25 + 25 = 50 in 100. Magnet A at 0°, magnet B at 120°: in about how many of 100 pairs are the results the same?',
+      answer: 's75', caption: 'Magnet A at 0°, magnet B at 120°.',
+      answers: [{ id: 's25', label: 'About 25' }, { id: 's50', label: 'About 50' }, { id: 's75', label: 'About 75' }, { id: 's100', label: 'About 100' }],
+      prepare: setup({ phiA: 0, phiB: 120 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 120 }),
+      plain: `About ${100 - opposite(0, 120)}: more than the 50 that carried answers allow.`,
+      explain: 'P(same) = sin²(60°) = 0.75, while 60° apart it is sin²(30°) = 0.25. A pair that agrees at 0° and 120° has different answers on particle A for 0° and for 120°. A\'s answer for 60° equals one of the two, so that pair also agrees either at 0° and 60° or at 60° and 120°: hence the limit 25 + 25. Quantum mechanics and the experiments exceed it. This is Bell\'s inequality in its simplest form: no account in which each particle carries its own answers, unaffected by the distant magnet, can give these counts.',
+    },
+  ];
+}
+
+// ---------------------------------------------------------------- pictures
+function theme() {
+  const light = document.body.classList.contains('qontic-light');
+  return light
+    ? { bg: '#f6f9fb', ink: '#183747', dim: '#5f7684', a: '#0a6f86', b: '#a3501c', line: '#9fb4c0' }
+    : { bg: '#07101e', ink: '#d9edf7', dim: '#8299aa', a: '#44ddff', b: '#ff9966', line: '#2b4e63' };
+}
+function magnetDial(g, x, y, phiDeg, color, label, t) {
+  g.strokeStyle = t.line; g.lineWidth = 1;
+  g.beginPath(); g.arc(x, y, 46, 0, Math.PI * 2); g.stroke();
+  g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x, y + 46); g.lineTo(x, y - 46); g.stroke(); g.setLineDash([]);
+  const p = phiDeg * Math.PI / 180, dx = Math.sin(p), dy = -Math.cos(p); // 0 deg is up, angles turn clockwise
+  g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x - dx * 40, y - dy * 40); g.lineTo(x + dx * 40, y + dy * 40); g.stroke();
+  g.beginPath(); g.moveTo(x + dx * 46, y + dy * 46); g.lineTo(x + dx * 32 - dy * 7, y + dy * 32 + dx * 7); g.lineTo(x + dx * 32 + dy * 7, y + dy * 32 - dx * 7); g.closePath(); g.fill();
+  g.font = '600 15px Inter, Arial, sans-serif'; g.textAlign = 'center';
+  g.fillText(label, x, y + 74);
+  g.font = '14px Inter, Arial, sans-serif'; g.fillText(`${phiDeg}°`, x, y + 94);
+}
+// The two magnets seen along the beam, with their axes; the source between them.
+export function drawSetup(canvas, { phiA, phiB, turning = false }) {
+  const g = canvas.getContext('2d'), t = theme();
+  g.fillStyle = t.bg; g.fillRect(0, 0, 360, 360);
+  g.strokeStyle = t.line; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(96, 150); g.lineTo(264, 150); g.stroke();
+  g.fillStyle = t.ink; g.beginPath(); g.arc(180, 150, 6, 0, Math.PI * 2); g.fill();
+  g.font = '13px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = t.dim;
+  g.fillText('source', 180, 176);
+  g.fillText('← particle A', 136, 138); g.fillText('particle B →', 226, 138);
+  magnetDial(g, 62, 150, phiA, t.a, 'Magnet A', t);
+  magnetDial(g, 298, 150, phiB, t.b, 'Magnet B', t);
+  if (turning) {
+    g.strokeStyle = t.b; g.lineWidth = 2; g.setLineDash([5, 4]);
+    g.beginPath(); g.arc(298, 150, 56, -Math.PI / 2, 0); g.stroke(); g.setLineDash([]);
+    g.fillStyle = t.b; g.beginPath(); g.moveTo(354, 150); g.lineTo(348, 138); g.lineTo(360, 140); g.closePath(); g.fill();
+  }
+  g.fillStyle = t.dim; g.font = '12.5px Inter, Arial, sans-serif';
+  g.fillText('Each arrow is the axis of a magnet, seen along the beam.', 180, 300);
+  g.fillText('A particle goes up (+) or down (−) along that axis.', 180, 320);
+}
+// Side B at its magnet: the packet across the axis and the particle just above it.
+export function drawPacket(canvas) {
+  const g = canvas.getContext('2d'), t = theme();
+  g.fillStyle = t.bg; g.fillRect(0, 0, 360, 360);
+  const x0 = 70, yAxis = 185, scale = 132 / (3 * SIG); // 3 widths = 132 px
+  g.strokeStyle = t.line; g.lineWidth = 1; g.setLineDash([4, 4]);
+  g.beginPath(); g.moveTo(40, yAxis); g.lineTo(330, yAxis); g.stroke(); g.setLineDash([]);
+  g.fillStyle = t.dim; g.font = '12.5px Inter, Arial, sans-serif'; g.textAlign = 'left';
+  g.fillText('axis of magnet B', 222, yAxis + 16);
+  // density of the packet, drawn sideways
+  g.beginPath(); g.moveTo(x0, yAxis - 3 * SIG * scale);
+  for (let i = -60; i <= 60; i++) { const u = i / 20 * SIG; g.lineTo(x0 + 110 * Math.exp(-u * u / (2 * SIG * SIG)), yAxis - u * scale); }
+  g.lineTo(x0, yAxis + 3 * SIG * scale); g.closePath();
+  g.fillStyle = t.b + '33'; g.fill(); g.strokeStyle = t.b; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = t.dim; g.fillText('packet of particle B', x0 + 4, yAxis + 3 * SIG * scale + 18);
+  // the particle, 0.2 widths above the axis
+  const yp = yAxis - 0.2 * SIG * scale;
+  g.fillStyle = t.ink; g.beginPath(); g.arc(x0 + 60, yp, 6, 0, Math.PI * 2); g.fill();
+  g.fillText('particle B', x0 + 124, yp - 8);
+  g.strokeStyle = t.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 120, yp - 10); g.lineTo(x0 + 68, yp - 1); g.stroke();
+  g.fillStyle = t.dim; g.textAlign = 'center';
+  g.fillText('up (+)', 300, 60); g.fillText('down (−)', 300, 330);
+  g.fillStyle = t.a; g.font = '600 13px Inter, Arial, sans-serif';
+  g.fillText('A has gone up (+). Magnets 60° apart.', 180, 28);
+}

@@ -1,5 +1,11 @@
 # Bell Experiment — changelog
 
+## 2.2.0 · 2026-12-15
+Quiz tab, on the shared quiz module.
+- Six questions: same axis; axes at right angles; 60° (75 opposite, not 67); turning the far magnet changes nothing on the near side; in Pilot Wave, where the second particle goes given its own position; and Bell's inequality in its simplest form (0°, 60°, 120°).
+- Each picture shows the settings only. After an answer, "Watch it in the simulation" opens the simulation with those settings and an empty record.
+- `?quiz=1` opens on the quiz with the simulation locked until the first answer.
+
 ## 2.1.1 · 2026-12-15
 Pablo: the picture was narrow and left the sides of the window empty.
 - The simulation uses the full width of the window.

@@ -4,9 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.1.1';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.1.1';
-import { createBellScene, axisColors } from './scene.js?v=2.1.1';
+import { APP_RELEASE } from './release.js?v=2.2.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.2.0';
+import { createBellScene, axisColors } from './scene.js?v=2.2.0';
+import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.2.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -258,6 +260,23 @@ function shareUrl() {
   u.search = new URLSearchParams({ view: state.interp, a: String(state.phiA), b: String(state.phiB), da: state.detDistA.toFixed(1), db: state.detDistB.toFixed(1) }).toString();
   return u.href;
 }
+
+// ---------------------------------------------------------------- quiz
+// A question puts the simulation in its own state, stopped, with an empty record.
+function prepareFor({ phiA, phiB, detDistA, detDistB, view }) {
+  stop();
+  state.phiA = phiA; state.phiB = phiB; state.detDistA = detDistA; state.detDistB = detDistB; state.interp = view;
+  scene.resetCamera();
+  scene.reset();
+  lastOutcome = null;
+  syncControls(); renderResults();
+}
+mountQonticQuiz({
+  panel: $('#quiz'), tab: $('.tabs [data-view="quiz"]'), simulationTab: $('.tabs [data-view="sim"]'),
+  intro: QUIZ_INTRO, score: true, shareLink: true, shuffle: true,
+  questions: bellQuestions({ prepare: prepareFor }),
+  onWatch: () => start(),
+});
 
 mountQonticMedia({
   stage: $('.visualization'),
