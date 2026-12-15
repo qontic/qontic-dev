@@ -8,7 +8,10 @@
 //   minWidth: 360, minHeight: 280, maxHeight: 1400,
 //   breakpoint: 900,   // at or below this window width the tool is off and the app's own layout applies
 //   onResize,     // optional: called after every change (apps that redraw on a ResizeObserver need not pass it)
-// }) -> { element, reset(), forget(), getSize() }
+//   getLayout,    // optional: () => string. An app whose picture has more than one layout (for example a
+//                 // taller one for two views) returns the name of the current one; a size is kept for each.
+//                 // Call refresh() after the layout changes.
+// }) -> { element, reset(), forget(), getSize(), refresh() }
 //
 // A grip sits at the lower right corner of the picture. Drag it to change the width and the
 // height; double-click it, or press Home on it, to return to the app's own size. Arrow keys move
@@ -16,7 +19,7 @@
 // height on the canvas holder), so the app's stylesheet still gives the default size. The grip is
 // an ordinary element, not a canvas: screenshots and video do not include it.
 let styled = false;
-export function mountQonticCanvasResize({ stage, canvas, storageKey = '', minWidth = 360, minHeight = 280, maxHeight = 1400, breakpoint = 900, onResize = null } = {}) {
+export function mountQonticCanvasResize({ stage, canvas, storageKey = '', minWidth = 360, minHeight = 280, maxHeight = 1400, breakpoint = 900, onResize = null, getLayout = () => '' } = {}) {
   if (!stage || !canvas || canvas.dataset.qonticCanvasResize) return null;
   canvas.dataset.qonticCanvasResize = 'true';
   if (!styled) {
@@ -40,8 +43,15 @@ body.qontic-canvas-resizing{cursor:nwse-resize;user-select:none}
   canvas.append(grip);
 
   const desktop = matchMedia(`(min-width: ${breakpoint + 1}px)`);
-  let size = null;   // { w, h } chosen by the visitor, or null for the app's own size
-  try { const saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); if (saved && Number.isFinite(saved.w) && Number.isFinite(saved.h)) size = { w: saved.w, h: saved.h }; } catch (_) { /* works without storage */ }
+  // sizes chosen by the visitor, one for each layout; a layout without one has the app's own size
+  const sizes = {};
+  const valid = (s) => s && Number.isFinite(s.w) && Number.isFinite(s.h);
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (valid(saved)) sizes[''] = { w: saved.w, h: saved.h };   // 1.0 stored one size
+    else if (saved && typeof saved === 'object') for (const [key, s] of Object.entries(saved)) if (valid(s)) sizes[key] = { w: s.w, h: s.h };
+  } catch (_) { /* works without storage */ }
+  let size = sizes[getLayout()] || null;
 
   /** Widest the stage can be: from its left edge to the right edge of its container. */
   const widthLimit = () => { const parent = stage.parentElement.getBoundingClientRect(); return Math.max(minWidth, parent.right - stage.getBoundingClientRect().left); };
@@ -53,7 +63,13 @@ body.qontic-canvas-resizing{cursor:nwse-resize;user-select:none}
     if (onResize) onResize(getSize());
   }
   const getSize = () => ({ width: Math.round(stage.getBoundingClientRect().width), height: Math.round(canvas.getBoundingClientRect().height), custom: !!size && desktop.matches });
-  const save = () => { if (!storageKey) return; try { if (size) localStorage.setItem(storageKey, JSON.stringify(size)); else localStorage.removeItem(storageKey); } catch (_) {} };
+  const save = () => {
+    const key = getLayout(); if (size) sizes[key] = size; else delete sizes[key];
+    if (!storageKey) return;
+    try { if (Object.keys(sizes).length) localStorage.setItem(storageKey, JSON.stringify(sizes)); else localStorage.removeItem(storageKey); } catch (_) {}
+  };
+  /** The app changed the layout of its picture: show the size kept for the new one. */
+  function refresh() { size = sizes[getLayout()] || null; apply(); }
   function reset() { size = null; apply(); save(); }
 
   let drag = null;
@@ -85,5 +101,5 @@ body.qontic-canvas-resizing{cursor:nwse-resize;user-select:none}
   });
   desktop.addEventListener('change', () => { finish(); apply(); });
   apply();
-  return { element: grip, reset, forget() { size = null; if (storageKey) { try { localStorage.removeItem(storageKey); } catch (_) {} } }, getSize };
+  return { element: grip, reset, refresh, forget() { size = null; for (const key of Object.keys(sizes)) delete sizes[key]; if (storageKey) { try { localStorage.removeItem(storageKey); } catch (_) {} } }, getSize };
 }

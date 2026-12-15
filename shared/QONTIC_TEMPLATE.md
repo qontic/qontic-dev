@@ -156,4 +156,5 @@ Stages are in class order; a code opens its stage and all earlier ones. Referenc
 - The picture must follow its holder: draw from the holder's size and redraw on a `ResizeObserver`, or pass `onResize`.
 - Pass `clear: () => resize.forget()` to `mountQonticDefaults` so that Restore default settings also returns to the starting size.
 - The grip is not a canvas, so screenshots and video do not include it.
+- An app whose picture has two layouts (Michelson–Morley and Bell's Spaceships use a taller one for two views) passes `getLayout: () => name` and calls `refresh()` when the layout changes. A size is kept for each layout, so resizing one does not squeeze the other.
 - First used in `apps/comparative/measurement-detector` (2.2.0). Other apps adopt it one at a time, each checked on dev.
