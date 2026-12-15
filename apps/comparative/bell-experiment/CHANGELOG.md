@@ -1,5 +1,19 @@
 # Bell Experiment — changelog
 
+## 2.1.0 · 2026-12-15
+New physics model. The paths and the results now come from the wave function of the pair.
+- One wave for the pair: singlet amplitudes times, on each side, a Gaussian packet that the magnet splits into two branches (instantaneous kick, free spreading).
+- Pilot Wave: the two paths are integrated together with the guidance law of that wave. Each velocity depends on the position of the other particle. The second result is no longer a separate random draw: it follows from the second particle's own starting position.
+- Starting positions are drawn from |Ψ|² (Gaussian). They were uniform.
+- Paths separate at the magnet, where the wave separates. They used to separate half-way to the screen.
+- Pilot Wave picture: both branches persist on both sides. The far branches change weight when the first particle takes a branch at its magnet (the conditional wave). The empty branch used to be removed as in Orthodox.
+- The optional mark is now "Mark the non-local change": at the first screen in Orthodox, at the first magnet in Pilot Wave.
+- A pair is counted when both particles have landed. It was counted when the first screen fired.
+- Marks on the screens are where the paths end, in both views.
+- Smallest screen distance is 4 (was 2): below 3 the magnet was on the wrong side of the source.
+- Physics tab: the wave, the guidance law, why the second result follows from its own position, the dependence on the order of the magnets, and a new list of assumptions.
+- Tests: independent Python reference (`tests/reference/bell_reference.py`); paths agree to 2e-8; continuity equation; equivariance; Born statistics; the quantile rule for the second result; order dependence. The comparison with the 1.0 bundle is dropped with the 1.0 model.
+
 ## 2.0.0 · 2026-12-15
 Rebuilt on the shared Q-Ontic template. The model and the 3D scene are those of the published app (1.0, a compiled React bundle); the physics was not changed in this release.
 - Shared header, breadcrumbs and footer; Simulation / Physics / Rationale tabs.

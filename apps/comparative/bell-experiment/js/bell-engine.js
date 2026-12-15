@@ -1,23 +1,42 @@
-// Bell Experiment: model of the published app, with no DOM and no three.js, so that it can be
-// imported from node for the tests.
+// Bell Experiment: the model. No DOM and no three.js, so that it can be imported from node.
 //
-// Two spin-1/2 particles in the singlet state leave a source at z = 0. A flies towards -z,
-// B towards +z. Each meets a Stern-Gerlach magnet whose axis n(phi) lies in the x-y plane,
-// then a screen at distance detDist. The detector that is closer to the source fires first.
+// Two spin-1/2 particles in the singlet state leave a source at z = 0 with the same speed.
+// A flies towards -z, B towards +z. Each meets a Stern-Gerlach magnet whose axis n(phi) lies
+// in the plane across the beam, and then a screen at distance `dist`. The magnet sits
+// MAG_OFFSET in front of its screen.
 //
-// This file is a port of the model in the published React bundle (bell.jsx, March 2026).
-// Nothing in the physics was changed in the port; tests/engine.test.mjs checks the numbers
-// against values recorded from the published bundle.
+// Lengths are in scene units. Both particles have flown the same distance z at any moment,
+// so z is used as the time.
+//
+// The wave of the pair. Let u_A and u_B be the positions of the particles along their own
+// magnet axes. Each side has two branches, "up" and "down" along its own axis:
+//     Psi = sum over a, b of  c_ab  phi_a(u_A, z) phi_b(u_B, z) |a>|b>
+// |c_ab|^2 are the singlet probabilities (singletProbs). Before its magnet the two branches
+// of a side are the same Gaussian packet. The magnet gives them opposite momenta along the
+// axis (an impulsive kick), after which they are free Gaussian packets whose centres move
+// apart at +-KAPPA per unit z. All packets spread as free Gaussians: sigma(z) = SIG *
+// sqrt(1 + (z/Z_R)^2). At its screen a particle stops and its side is frozen.
+//
+// Pilot-wave guidance. The spin states |a>|b> are orthogonal, so the density and the current
+// have no cross terms:
+//     rho  = sum |c_ab|^2 rho_a(u_A) rho_b(u_B)
+//     v_A  = sum |c_ab|^2 rho_a(u_A) rho_b(u_B) w_a(u_A)  /  rho      (and the same for B)
+// where w_a(u) is the velocity field of branch a alone. v_A depends on u_B: that is the
+// non-locality. This is the usual guidance law without the spin term, as in Bell's and
+// Norsen's treatments.
 
-export const SIG = 0.40;        // transverse width of the packet (scene units)
-export const KICK = 1.6;        // transverse separation of each branch at the screen
-export const STEPS = 120;       // points per trajectory
-export const PERIOD = 260;      // animation ticks per pair
-export const Z_DET = 7.0;       // default distance of detector A
-export const Z_DET_FAR = 14.0;  // default distance of detector B
+export const SIG = 0.40;        // width (standard deviation of the density) of the packet at the source
+export const KICK = 1.6;        // distance of each branch centre from the axis at the screen
 export const MAG_OFFSET = 3.0;  // the magnet sits this far in front of its screen
-export const DIST_MIN = 2.0;
+export const Z_R = 30.0;        // spreading length: sigma grows by sqrt(2) over this distance
+export const KAPPA = KICK / MAG_OFFSET; // sideways speed of a branch centre, per unit z
+export const STEPS = 240;       // points per drawn path
+export const PERIOD = 260;      // animation ticks per pair
+export const Z_DET = 7.0;       // default distance of screen A
+export const Z_DET_FAR = 14.0;  // default distance of screen B
+export const DIST_MIN = 4.0;    // the magnet must be on the screen's side of the source
 export const DIST_MAX = 20.0;
+export const GRID_DZ = 0.01;    // step of the integration and of the stored positions
 
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -48,82 +67,147 @@ export function correlationObserved(counts) {
   return n ? (counts.pp + counts.mm - counts.pm - counts.mp) / n : null;
 }
 
-// Which detector fires first: the closer one (A on a tie).
+// Which screen fires first: the closer one (A on a tie). The magnets are met in the same order.
 export function firstSide(detDistA, detDistB) {
   return detDistA <= detDistB ? 'A' : 'B';
 }
 
-// Path of one particle, as STEPS + 1 points {x, y, z}.
-//   x0            initial position along the measurement axis
-//   side          -1 for A (flies to -z), +1 for B
-//   collapseStep  only for the particle measured second: the step at which the other detector
-//                 fires. From that step on the particle follows the branch `forcedIsUp`.
-// During the first half of the flight the particle moves straight. In the second half the
-// two branches separate linearly, and the particle moves along the axis with velocity
-// (rho_up - rho_down) / (rho_up + rho_down) times the branch velocity.
-export function integrateGuidance(x0, phiDeg, side, detDist, collapseStep, forcedIsUp) {
-  const nn = nHat(phiDeg);
-  const pts = [];
-  let tx = x0 * nn.x, ty = x0 * nn.y;
-  const hasCollapse = collapseStep !== undefined;
-  for (let i = 0; i <= STEPS; i++) {
-    const frac = i / STEPS;
-    pts.push({ x: tx, y: ty, z: side * lerp(0, detDist, frac) });
-    if (frac >= 0.5 && i < STEPS) {
-      const post = (frac - 0.5) / 0.5;
-      const sep = post * KICK;
-      const sig = SIG * (1 + post * 0.5);
-      let vn;
-      if (hasCollapse && i >= collapseStep) {
-        vn = (forcedIsUp ? 1 : -1) * KICK / STEPS;
-      } else {
-        const rUp2 = ((tx - nn.x * sep) ** 2 + (ty - nn.y * sep) ** 2) / sig ** 2;
-        const rDn2 = ((tx + nn.x * sep) ** 2 + (ty + nn.y * sep) ** 2) / sig ** 2;
-        const rhoUp = 0.5 * Math.exp(-rUp2);
-        const rhoDn = 0.5 * Math.exp(-rDn2);
-        vn = (rhoUp - rhoDn) / (rhoUp + rhoDn + 1e-12) * KICK / STEPS;
-      }
-      tx += nn.x * vn;
-      ty += nn.y * vn;
-    }
-  }
-  const last = pts[STEPS];
-  const along = last.x * nn.x + last.y * nn.y;
-  return { pts, isUp: hasCollapse ? forcedIsUp : along > 0 };
+// Width of every packet after a flight z.
+export const sigmaAt = (z) => SIG * Math.sqrt(1 + (z / Z_R) ** 2);
+
+// State of one side when the pair has flown z. `zFlag` decides on which side of the magnet
+// and of the screen we are (pass the middle of an integration step, so that a step that
+// ends exactly on the magnet is still "before" it).
+//   c     distance of the branch centres from the axis
+//   sig   width of the branches
+//   rate  spreading rate: velocity of a point of a free Gaussian is (u - centre) * rate
+//   kick  sideways speed of the branch centres (0 before the magnet and after the screen)
+export function sideState(z, dist, zFlag = z) {
+  const zm = dist - MAG_OFFSET;
+  const live = zFlag < dist;
+  const ze = Math.min(z, dist);
+  return {
+    c: KAPPA * Math.max(0, ze - zm),
+    sig: sigmaAt(ze),
+    rate: live ? ze / (Z_R * Z_R + ze * ze) : 0,
+    kick: live && zFlag >= zm ? KAPPA : 0,
+  };
+}
+// Densities of the up and down branches at u (common factor left out: both have the same width).
+function branchDensities(u, st) {
+  const k = 1 / (2 * st.sig * st.sig);
+  return [Math.exp(-((u - st.c) ** 2) * k), Math.exp(-((u + st.c) ** 2) * k)];
 }
 
-// One pair. Draws, in this order: the first particle's start, the second particle's start,
-// the second particle's outcome. The first outcome follows from the first particle's start.
-// The second outcome is drawn with the conditional probability given the first:
-//   P(second up | first up) = sin^2(delta/2),  P(second up | first down) = cos^2(delta/2).
-export function sampleRun({ phiA, phiB, detDistA = Z_DET, detDistB = Z_DET_FAR, random = Math.random }) {
-  const first = firstSide(detDistA, detDistB);
-  const firstIsA = first === 'A';
-  const distFirst = firstIsA ? detDistA : detDistB;
-  const distSecond = firstIsA ? detDistB : detDistA;
-  const collapseStep = Math.round(STEPS * clamp(distFirst / distSecond, 0.05, 0.95));
+// Velocities du_A/dz and du_B/dz of the two particles.
+export function velocities(uA, uB, z, W, distA, distB, zFlag = z) {
+  const sA = sideState(z, distA, zFlag), sB = sideState(z, distB, zFlag);
+  const [aU, aD] = branchDensities(uA, sA), [bU, bD] = branchDensities(uB, sB);
+  const vaU = sA.kick + (uA - sA.c) * sA.rate, vaD = -sA.kick + (uA + sA.c) * sA.rate;
+  const vbU = sB.kick + (uB - sB.c) * sB.rate, vbD = -sB.kick + (uB + sB.c) * sB.rate;
+  const tpp = W.pp * aU * bU, tpm = W.pm * aU * bD, tmp = W.mp * aD * bU, tmm = W.mm * aD * bD;
+  const rho = tpp + tpm + tmp + tmm;
+  if (!(rho > 0)) return [0, 0];
+  return [((tpp + tpm) * vaU + (tmp + tmm) * vaD) / rho, ((tpp + tmp) * vbU + (tpm + tmm) * vbD) / rho];
+}
 
-  const x0First = (random() - 0.5) * SIG * 2;
-  const resFirst = integrateGuidance(x0First, firstIsA ? phiA : phiB, firstIsA ? -1 : 1, distFirst);
+// Density of the pair at (uA, uB), up to a constant factor that depends only on z.
+export function jointDensity(uA, uB, z, W, distA, distB) {
+  const [aU, aD] = branchDensities(uA, sideState(z, distA)), [bU, bD] = branchDensities(uB, sideState(z, distB));
+  return W.pp * aU * bU + W.pm * aU * bD + W.mp * aD * bU + W.mm * aD * bD;
+}
 
-  const x0Second = (random() - 0.5) * SIG * 2;
-  const { pp, pm } = singletProbs(phiA, phiB);
-  const probSecondUp = resFirst.isUp ? 2 * pp : 2 * pm;
-  const isUpSecond = random() < probSecondUp;
-  const resSecond = integrateGuidance(x0Second, firstIsA ? phiB : phiA, firstIsA ? 1 : -1, distSecond, collapseStep, isUpSecond);
-
-  const A = firstIsA ? resFirst : resSecond;
-  const B = firstIsA ? resSecond : resFirst;
+// What each side looks like given where the OTHER particle is (the conditional wave function
+// of pilot-wave theory): the weights of its up and down branches, normalised to sum 1, and
+// for each particle how far it is inside one of its own branches (-1 = down, +1 = up, 0 =
+// undecided).
+export function conditionalState(uA, uB, z, W, distA, distB) {
+  const [aU, aD] = branchDensities(uA, sideState(z, distA)), [bU, bD] = branchDensities(uB, sideState(z, distB));
+  const wAu = W.pp * bU + W.pm * bD, wAd = W.mp * bU + W.mm * bD;
+  const wBu = W.pp * aU + W.mp * aD, wBd = W.pm * aU + W.mm * aD;
+  const nA = wAu + wAd || 1, nB = wBu + wBd || 1;
   return {
-    first, collapseStep,
-    A: { pts: A.pts, isUp: A.isUp },
-    B: { pts: B.pts, isUp: B.isUp },
+    A: { up: wAu / nA, down: wAd / nA, inBranch: (aU - aD) / (aU + aD || 1) },
+    B: { up: wBu / nB, down: wBd / nB, inBranch: (bU - bD) / (bU + bD || 1) },
+  };
+}
+
+// One Runge-Kutta step from z0 to z1. No magnet or screen may lie strictly inside the step.
+function rk4(uA, uB, z0, z1, W, dA, dB) {
+  const h = z1 - z0, zf = 0.5 * (z0 + z1);
+  const k1 = velocities(uA, uB, z0, W, dA, dB, zf);
+  const k2 = velocities(uA + 0.5 * h * k1[0], uB + 0.5 * h * k1[1], zf, W, dA, dB, zf);
+  const k3 = velocities(uA + 0.5 * h * k2[0], uB + 0.5 * h * k2[1], zf, W, dA, dB, zf);
+  const k4 = velocities(uA + h * k3[0], uB + h * k3[1], z1, W, dA, dB, zf);
+  return [uA + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), uB + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])];
+}
+
+// Paths of the two particles from the source to the farther screen, for the starting
+// positions x0A, x0B. Returns the positions on a grid of step dz: uA[i], uB[i] at z = i*dz.
+export function integratePair({ x0A, x0B, phiA, phiB, detDistA = Z_DET, detDistB = Z_DET_FAR, dz = GRID_DZ }) {
+  const W = singletProbs(phiA, phiB);
+  const zEnd = Math.max(detDistA, detDistB);
+  const n = Math.ceil(zEnd / dz - 1e-9);
+  const uA = new Float64Array(n + 1), uB = new Float64Array(n + 1);
+  const breaks = [detDistA - MAG_OFFSET, detDistB - MAG_OFFSET, detDistA, detDistB];
+  let a = x0A, b = x0B;
+  uA[0] = a; uB[0] = b;
+  for (let i = 0; i < n; i++) {
+    const z0 = i * dz, z1 = Math.min((i + 1) * dz, zEnd);
+    // split the step at a magnet or a screen
+    const cuts = breaks.filter((q) => q > z0 + 1e-12 && q < z1 - 1e-12).sort((p, q) => p - q);
+    let z = z0;
+    for (const q of [...cuts, z1]) { [a, b] = rk4(a, b, z, q, W, detDistA, detDistB); z = q; }
+    uA[i + 1] = a; uB[i + 1] = b;
+  }
+  return { W, dz, n, zEnd, uA, uB };
+}
+
+// Position on the stored grid at flight distance z (linear interpolation).
+export function positionAt(grid, which, z) {
+  const arr = which === 'A' ? grid.uA : grid.uB;
+  const x = clamp(z / grid.dz, 0, grid.n), i = Math.min(Math.floor(x), grid.n - 1);
+  return lerp(arr[i], arr[i + 1], x - i);
+}
+
+// Standard normal deviate from a uniform generator (Box-Muller).
+export function gaussian(random) {
+  let u = 0;
+  while (u <= 1e-300) u = random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * random());
+}
+
+// One pair. The only random numbers are the two starting positions, drawn from |Psi|^2 at
+// the source (two independent Gaussians of width SIG). Everything else follows from the
+// guidance law. A result is "up" when the particle reaches its screen on the up side.
+export function sampleRun({ phiA, phiB, detDistA = Z_DET, detDistB = Z_DET_FAR, random = Math.random, x0A, x0B, dz = GRID_DZ }) {
+  const startA = x0A ?? SIG * gaussian(random);
+  const startB = x0B ?? SIG * gaussian(random);
+  const grid = integratePair({ x0A: startA, x0B: startB, phiA, phiB, detDistA, detDistB, dz });
+  const path = (which, dist, side, phi) => {
+    const nn = nHat(phi), pts = new Array(STEPS + 1);
+    for (let j = 0; j <= STEPS; j++) {
+      const z = dist * j / STEPS, u = positionAt(grid, which, z);
+      pts[j] = { x: u * nn.x, y: u * nn.y, z: side * z, u };
+    }
+    return pts;
+  };
+  const A = { pts: path('A', detDistA, -1, phiA) }, B = { pts: path('B', detDistB, 1, phiB) };
+  A.isUp = A.pts[STEPS].u > 0; B.isUp = B.pts[STEPS].u > 0;
+  return {
+    first: firstSide(detDistA, detDistB),
+    x0A: startA, x0B: startB, phiA, phiB, detDistA, detDistB, grid, A, B,
     key: (A.isUp ? 'p' : 'm') + (B.isUp ? 'p' : 'm'),
   };
 }
 
-// Conditional weights of the two branches of the particle measured second, once the first
-// detector has given `firstOutcome` (+1 or -1).
+// The conditional state of a sampled pair when it has flown z.
+export function conditionalAt(run, z) {
+  return conditionalState(positionAt(run.grid, 'A', z), positionAt(run.grid, 'B', z), z, run.grid.W, run.detDistA, run.detDistB);
+}
+
+// Orthodox view: weights of the two branches of the particle measured second, once the first
+// screen has given `firstOutcome` (+1 or -1).
 export function conditionalWeights(phiA, phiB, firstOutcome) {
   const d = (phiA - phiB) * Math.PI / 180;
   const up = firstOutcome === 1 ? Math.sin(d / 2) ** 2 : Math.cos(d / 2) ** 2;

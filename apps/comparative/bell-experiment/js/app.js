@@ -4,9 +4,9 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.0.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.0.0';
-import { createBellScene, axisColors } from './scene.js?v=2.0.0';
+import { APP_RELEASE } from './release.js?v=2.1.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.1.0';
+import { createBellScene, axisColors } from './scene.js?v=2.1.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -53,7 +53,7 @@ const scene = createBellScene({
 // the canvas goes under the labels
 host.prepend(scene.canvas);
 
-function placeLabels({ xA, xB, flash, flashFrom }) {
+function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
   // each tag sits above its screen; the two never overlap
   const w = host.clientWidth || 1, pad = 8, gap = 6;
   const tags = [{ el: tagA, x: xA }, { el: tagB, x: xB }].sort((p, q) => p.x - q.x);
@@ -66,9 +66,9 @@ function placeLabels({ xA, xB, flash, flashFrom }) {
   tags.forEach((t) => { t.el.style.left = `${Math.max(pad, t.left)}px`; });
   if (flash > 0.02) {
     const other = flashFrom === 'A' ? 'B' : 'A';
-    cue.textContent = state.interp === 'orthodox'
-      ? `${flashFrom} detected: the wave function is reduced on side ${other} at once`
-      : `${flashFrom} detected: from now on the wave guides particle ${other} to the matching branch`;
+    cue.textContent = flashKind === 'detected'
+      ? `Screen ${flashFrom} fires: the wave function is reduced on side ${other} at once`
+      : `Particle ${flashFrom} has taken a branch at its magnet: the wave that guides ${other} changes at once`;
     cue.style.opacity = String(Math.min(0.96, flash));
   } else cue.style.opacity = '0';
 }
@@ -126,8 +126,8 @@ function noteOutcome(counts) {
 
 // ---------------------------------------------------------------- caption below the picture
 const CAPTIONS = {
-  orthodox: '<b>Orthodox.</b> The coloured clouds are the wave function, drawn on each side. When the first detector fires, one result is drawn and the wave is reduced on both sides at once. The formalism gives no path between the source and the screens.',
-  'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. The first particle\'s position fixes its result; from that moment the wave guides the second particle to the matching branch, however far away it is.',
+  orthodox: '<b>Orthodox.</b> The coloured clouds are the wave function, drawn on each side. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
+  'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is.',
 };
 function renderStory() {
   $('#viewCaption').innerHTML = CAPTIONS[state.interp];

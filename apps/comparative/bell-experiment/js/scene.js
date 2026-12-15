@@ -2,9 +2,9 @@
 // (bell.jsx) to a plain module. The model itself is in bell-engine.js.
 import * as THREE from 'three';
 import {
-  SIG, KICK, STEPS, PERIOD, Z_DET, Z_DET_FAR, MAG_OFFSET, DIST_MIN, DIST_MAX,
-  lerp, clamp, nHat, sampleRun, firstSide, conditionalWeights,
-} from './bell-engine.js?v=2.0.0';
+  STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
+  lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
+} from './bell-engine.js?v=2.1.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 52;
@@ -304,18 +304,20 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
 
   // ---- the pair in flight
   let run = null;
-  const cycle = { collapsed: false, outcomeA: null, outcomeB: null, hitFired: [false, false], hitRegistered: [false, false], flash: 0, flashFrom: 'A' };
+  const cycle = { hit: [false, false], counted: false, cueDetected: false, cueBranch: false, flash: 0, flashFrom: 'A', flashKind: 'detected' };
+  const magnetStep = (dist) => Math.round((dist - MAG_OFFSET) / dist * STEPS);
 
   function uploadPaths() {
     if (!run) return;
-    const cA = axisColors(state.phiA), cB = axisColors(state.phiB);
+    const cA = axisColors(run.phiA), cB = axisColors(run.phiB);
     const n = palette.neutral;
-    [[run.A, partA, run.first !== 'A', cA], [run.B, partB, run.first !== 'B', cB]].forEach(([traj, part, isSecond, colors]) => {
+    [[run.A, partA, cA, run.detDistA], [run.B, partB, cB, run.detDistB]].forEach(([traj, part, colors, dist]) => {
       const end = traj.isUp ? colors.up : colors.dn;
-      const splitStep = isSecond ? run.collapseStep : Math.round(STEPS * 0.5);
+      const split = magnetStep(dist);
       traj.pts.forEach((p, j) => {
         part.pos[j * 3] = p.x; part.pos[j * 3 + 1] = p.y; part.pos[j * 3 + 2] = p.z;
-        const t = clamp((j - splitStep) / 20, 0, 1);
+        // neutral up to the magnet, then the colour of the branch the particle is in
+        const t = clamp((j - split) / (STEPS * 0.08), 0, 1);
         part.col[j * 3] = lerp(n.r, end.r, t); part.col[j * 3 + 1] = lerp(n.g, end.g, t); part.col[j * 3 + 2] = lerp(n.b, end.b, t);
       });
       part.geo.attributes.position.needsUpdate = true;
@@ -325,9 +327,9 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   function newPair() {
     run = sampleRun({ phiA: state.phiA, phiB: state.phiB, detDistA: state.detDistA, detDistB: state.detDistB });
-    cycle.collapsed = false; cycle.outcomeA = null; cycle.outcomeB = null; cycle.flash = 0;
-    cycle.hitFired[0] = cycle.hitFired[1] = false;
-    cycle.hitRegistered[0] = cycle.hitRegistered[1] = false;
+    cycle.hit[0] = cycle.hit[1] = false;
+    cycle.counted = cycle.cueDetected = cycle.cueBranch = false;
+    cycle.flash = 0;
     uploadPaths();
   }
   // Start again from the source with a new pair (used when a setting changes).
@@ -337,6 +339,23 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     newPair();
   }
   newPair();
+
+  // Marks on the screens and the count, for a pair that has flown `travel`. A particle leaves
+  // its mark where its path meets the screen. The pair is counted when both have landed.
+  function registerEvents(travel) {
+    const cA = axisColors(run.phiA), cB = axisColors(run.phiB);
+    [[run.A, hitsA, run.detDistA, cA, 0], [run.B, hitsB, run.detDistB, cB, 1]].forEach(([traj, pool, dist, colors, k]) => {
+      if (cycle.hit[k] || travel < dist * (1 - 0.5 / STEPS)) return;
+      cycle.hit[k] = true;
+      const end = traj.pts[STEPS];
+      pool.add(end.x, end.y, (traj.isUp ? colors.up : colors.dn).getHex());
+    });
+    if (cycle.hit[0] && cycle.hit[1] && !cycle.counted) {
+      cycle.counted = true;
+      state.counts[run.key]++;
+      hooks.onCounts?.(state.counts);
+    }
+  }
 
   // ---- pointer: drag a screen along the beam, drag elsewhere to orbit, wheel to zoom
   const raycaster = new THREE.Raycaster();
@@ -410,40 +429,31 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   host.style.cursor = 'grab';
 
   // ---- one frame
-  function updateSlabs(slabs, wZ, phi, outcome, particleFrac, thisMeasured, ampUp, ampDown, detDist, colors, partnerOutcome, partnerColors) {
-    const splitFrac = (detDist - MAG_OFFSET) / detDist;
-    const post = particleFrac > splitFrac ? (particleFrac - splitFrac) / (1 - splitFrac) : 0;
-    const sep = post * KICK;
-    const sigXY = SIG * (1 + post * 0.4);
+  // look: { isPost, ampUp, ampDown, preColor } for one side
+  function updateSlabs(slabs, wZ, phi, st, colors, look) {
     const nn = nHat(phi);
-    let isPost = 0, aUp = 1, aDn = 1;
-    if (particleFrac >= splitFrac) {
-      if (thisMeasured && outcome !== null) isPost = outcome === 1 ? 2 : 3;
-      else { isPost = 1; aUp = ampUp; aDn = ampDown; }
-    }
+    const light = palette === PALETTES.light;
     slabs.forEach((mesh) => {
       if (!state.showWave) { mesh.visible = false; return; }
       const u = mesh.material.uniforms;
       u.uColorUp.value.copy(colors.up);
       u.uColorDn.value.copy(colors.dn);
-      // Once the first detector has fired, the packet still in flight takes the colour
-      // opposite to the first result.
-      if (cycle.collapsed && !thisMeasured) u.uPreColor.value.copy(partnerOutcome === 1 ? partnerColors.dn : partnerColors.up);
-      else u.uPreColor.value.copy(palette.neutral);
-      u.uSigXY.value = sigXY;
-      u.uCUpX.value = nn.x * sep; u.uCUpY.value = nn.y * sep;
-      u.uCDnX.value = -nn.x * sep; u.uCDnY.value = -nn.y * sep;
+      u.uPreColor.value.copy(look.preColor);
+      u.uSigXY.value = st.sig * 1.1;
+      u.uCUpX.value = nn.x * st.c; u.uCUpY.value = nn.y * st.c;
+      u.uCDnX.value = -nn.x * st.c; u.uCDnY.value = -nn.y * st.c;
       u.uWz.value = wZ;
-      u.uIsPost.value = isPost;
+      u.uIsPost.value = look.isPost;
       u.uBright.value = 0.55 * state.waveBright;
-      u.uAlphaMax.value = Math.min(0.32 * state.waveBright * (palette === PALETTES.light ? 1.6 : 1), 0.95);
+      u.uAlphaMax.value = Math.min(0.32 * state.waveBright * (light ? 1.6 : 1), 0.95);
       u.uGain.value = palette.colorGain;
-      u.uAmpUp.value = aUp; u.uAmpDown.value = aDn;
+      u.uAmpUp.value = look.ampUp; u.uAmpDown.value = look.ampDown;
       mesh.visible = true;
     });
   }
 
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+  const mixColor = new THREE.Color(), mixA = new THREE.Color(), mixB = new THREE.Color();
   let raf = 0, lastTime = 0, disposed = false;
   function frame(now) {
     if (disposed) return;
@@ -458,6 +468,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const before = Math.floor(state.tick / PERIOD);
     state.tick += ticks;
     if (Math.floor(state.tick / PERIOD) !== before) {
+      registerEvents(Infinity); // the pair that just ended is always marked and counted
       if (state.autoRun) newPair();
       else {
         // One pair per Start: hold the last frame of this pair.
@@ -470,97 +481,99 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   function draw() {
     const frac = (state.tick % PERIOD) / PERIOD;
-    const { detDistA, detDistB } = state;
+    const { detDistA, detDistB } = run; // the pair in flight keeps the settings it was sent with
     const travel = Math.max(detDistA, detDistB) * frac;
     const tIdxA = clamp(Math.round(Math.min(travel, detDistA) / detDistA * STEPS), 0, STEPS);
     const tIdxB = clamp(Math.round(Math.min(travel, detDistB) / detDistB * STEPS), 0, STEPS);
-    const firstFired = travel >= Math.min(detDistA, detDistB);
-    const secondFired = travel >= Math.max(detDistA, detDistB) * 0.99;
     const firstIsA = run.first === 'A';
-
-    if (firstFired && !cycle.collapsed) {
-      cycle.collapsed = true;
-      cycle.flash = state.showNLCue ? 1 : 0;
-      cycle.flashFrom = run.first;
-      cycle.outcomeA = run.A.isUp ? 1 : -1;
-      cycle.outcomeB = run.B.isUp ? 1 : -1;
-      state.counts[run.key]++;
-      hooks.onCounts?.(state.counts);
-    }
-    const { collapsed, outcomeA, outcomeB } = cycle;
+    const landedA = travel >= detDistA * (1 - 0.5 / STEPS), landedB = travel >= detDistB * (1 - 0.5 / STEPS);
+    const firstLanded = firstIsA ? landedA : landedB;
+    const outcomeA = run.A.isUp ? 1 : -1, outcomeB = run.B.isUp ? 1 : -1;
+    const orthodox = state.interp === 'orthodox';
+    registerEvents(travel);
 
     detA.position.z = -detDistA;
     detB.position.z = detDistB;
-    const colorsA = axisColors(state.phiA), colorsB = axisColors(state.phiB);
+    const colorsA = axisColors(run.phiA), colorsB = axisColors(run.phiB);
     magA.position.z = -(detDistA - MAG_OFFSET);
-    magA.rotation.z = -state.phiA * Math.PI / 180;
+    magA.rotation.z = -run.phiA * Math.PI / 180;
     magB.position.z = detDistB - MAG_OFFSET;
-    magB.rotation.z = -state.phiB * Math.PI / 180;
+    magB.rotation.z = -run.phiB * Math.PI / 180;
     magA.userData.setPoleColors(colorsA.up, colorsA.dn);
     magB.userData.setPoleColors(colorsB.up, colorsB.dn);
     const reach = Math.max(detDistA, detDistB) + 0.5;
     const ap = axisLine.geometry.attributes.position.array;
     ap[2] = -reach; ap[5] = reach; axisLine.geometry.attributes.position.needsUpdate = true;
 
-    // optional cue: a line from the detector that fired to the packet still in flight
+    // What each side looks like. Pilot Wave: the conditional wave of each side, given where
+    // the other particle is. Orthodox: the wave function, reduced when a screen fires.
+    const cs = conditionalAt(run, travel);
+    const stA = sideState(Math.min(travel, detDistA), detDistA), stB = sideState(Math.min(travel, detDistB), detDistB);
+    const pastMagA = travel >= detDistA - MAG_OFFSET, pastMagB = travel >= detDistB - MAG_OFFSET;
+    const opposite = (inBranchOrOutcome, colors) => (inBranchOrOutcome > 0 ? colors.dn : colors.up);
+    function look(side) {
+      const isA = side === 'A';
+      const pastMag = isA ? pastMagA : pastMagB, landed = isA ? landedA : landedB;
+      const outcome = isA ? outcomeA : outcomeB, partnerOutcome = isA ? outcomeB : outcomeA;
+      const partnerColors = isA ? colorsB : colorsA, partner = isA ? cs.B : cs.A, own = isA ? cs.A : cs.B;
+      const out = { isPost: 0, ampUp: 1, ampDown: 1, preColor: (isA ? mixA : mixB).copy(palette.neutral) };
+      if (orthodox) {
+        const otherLandedFirst = firstLanded && (isA ? !firstIsA : firstIsA);
+        if (otherLandedFirst && !landed) out.preColor.copy(opposite(partnerOutcome, partnerColors));
+        if (pastMag) {
+          if (landed) out.isPost = outcome === 1 ? 2 : 3;
+          else {
+            out.isPost = 1;
+            if (otherLandedFirst) { const w = conditionalWeights(run.phiA, run.phiB, partnerOutcome); const m = Math.max(w.up, w.down); out.ampUp = w.up / m; out.ampDown = w.down / m; }
+          }
+        }
+      } else {
+        // before its magnet the packet takes the colour opposite to the partner's branch,
+        // as far as the partner is inside one
+        out.preColor.lerp(opposite(partner.inBranch, partnerColors), Math.abs(partner.inBranch));
+        if (pastMag) { out.isPost = 1; const m = Math.max(own.up, own.down) || 1; out.ampUp = own.up / m; out.ampDown = own.down / m; }
+      }
+      return out;
+    }
+    const lookA = look('A'), lookB = look('B');
+    updateSlabs(slabsA, -Math.min(travel, detDistA), run.phiA, stA, colorsA, lookA);
+    updateSlabs(slabsB, Math.min(travel, detDistB), run.phiB, stB, colorsB, lookB);
+
+    // optional cue. Orthodox: the first screen fires. Pilot Wave: the first particle has taken
+    // a branch at its magnet (the wave that guides the other one has changed).
+    if (state.showNLCue) {
+      const firstIn = firstIsA ? cs.A.inBranch : cs.B.inBranch;
+      if (orthodox && firstLanded && !cycle.cueDetected) { cycle.cueDetected = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'detected'; }
+      if (!orthodox && Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'branch'; }
+    }
     {
+      const fromA = cycle.flashFrom === 'A';
+      const dFrom = fromA ? detDistA : detDistB;
+      const zFrom = cycle.flashKind === 'detected' ? dFrom : dFrom - MAG_OFFSET;
       const p = link.geometry.attributes.position.array;
-      p[0] = 0; p[1] = 1.8; p[2] = cycle.flashFrom === 'A' ? -detDistA : detDistB;
-      p[3] = 0; p[4] = 0.6; p[5] = cycle.flashFrom === 'A' ? Math.min(travel, detDistB) : -Math.min(travel, detDistA);
+      p[0] = 0; p[1] = 1.8; p[2] = fromA ? -zFrom : zFrom;
+      p[3] = 0; p[4] = 0.6; p[5] = fromA ? Math.min(travel, detDistB) : -Math.min(travel, detDistA);
       link.geometry.attributes.position.needsUpdate = true;
       link.material.opacity = state.showNLCue ? Math.min(0.9, cycle.flash * 0.8) : 0;
     }
 
-    const fracA = Math.min(travel, detDistA) / detDistA;
-    const fracB = Math.min(travel, detDistB) / detDistB;
-    const measuredA = firstIsA ? collapsed : secondFired;
-    const measuredB = firstIsA ? secondFired : collapsed;
-    let ampUpA = 1, ampDownA = 1, ampUpB = 1, ampDownB = 1;
-    if (collapsed && state.interp === 'orthodox') {
-      const w = conditionalWeights(state.phiA, state.phiB, firstIsA ? outcomeA : outcomeB);
-      if (firstIsA) { ampUpB = w.up; ampDownB = w.down; } else { ampUpA = w.up; ampDownA = w.down; }
-    }
-    updateSlabs(slabsA, -Math.min(travel, detDistA), state.phiA, outcomeA, fracA, measuredA, ampUpA, ampDownA, detDistA, colorsA, outcomeB, colorsB);
-    updateSlabs(slabsB, Math.min(travel, detDistB), state.phiB, outcomeB, fracB, measuredB, ampUpB, ampDownB, detDistB, colorsB, outcomeA, colorsA);
-
-    // Pilot Wave: the particles
-    const showP = state.showParticles && state.interp === 'pilot-wave';
+    // Pilot Wave: the particles. Colour: the packet's colour before the magnet, then the
+    // colour of the branch the particle is in.
+    const showP = state.showParticles && !orthodox;
     [
-      [run.A, partA, hitsA, tIdxA, 0, colorsA, measuredA, outcomeB, colorsB, detDistA],
-      [run.B, partB, hitsB, tIdxB, 1, colorsB, measuredB, outcomeA, colorsA, detDistB],
-    ].forEach(([traj, part, pool, tIdx, key, colors, thisMeasured, partnerOutcome, partnerColors, dist]) => {
+      [run.A, partA, tIdxA, colorsA, cs.A, lookA],
+      [run.B, partB, tIdxB, colorsB, cs.B, lookB],
+    ].forEach(([traj, part, tIdx, colors, own, lk]) => {
       part.dot.visible = part.glow.visible = part.line.visible = showP;
       if (!showP) return;
-      const magnetStep = Math.round((dist - MAG_OFFSET) / dist * STEPS);
-      let color;
-      if (tIdx >= magnetStep || thisMeasured) color = traj.isUp ? colors.up : colors.dn;
-      else if (collapsed && !thisMeasured) color = partnerOutcome === 1 ? partnerColors.dn : partnerColors.up;
-      else color = palette.neutral;
-      const pt = traj.pts[Math.min(tIdx, STEPS)];
+      mixColor.copy(lk.preColor).lerp(own.inBranch > 0 ? colors.up : colors.dn, Math.abs(own.inBranch));
+      const pt = traj.pts[tIdx];
       part.dot.position.set(pt.x, pt.y, pt.z);
       part.glow.position.set(pt.x, pt.y, pt.z);
-      part.dot.material.color.copy(color); part.glow.material.color.copy(color);
+      part.dot.material.color.copy(mixColor); part.glow.material.color.copy(mixColor);
       part.dot.material.opacity = 0.95; part.glow.material.opacity = 0.18;
       part.geo.setDrawRange(0, tIdx + 1);
-      if (tIdx >= STEPS - 1 && !cycle.hitRegistered[key]) {
-        cycle.hitRegistered[key] = true;
-        const end = traj.pts[STEPS];
-        pool.add(end.x, end.y, color.getHex());
-      }
     });
-
-    // Orthodox: a mark on each screen when its detector fires
-    if (state.interp === 'orthodox') {
-      const jitter = () => (Math.random() - 0.5) * SIG * 0.9;
-      const mark = (side) => {
-        const oc = side === 'A' ? outcomeA : outcomeB;
-        const nn = nHat(side === 'A' ? state.phiA : state.phiB);
-        const colors = side === 'A' ? colorsA : colorsB;
-        (side === 'A' ? hitsA : hitsB).add(nn.x * KICK * oc + jitter(), nn.y * KICK * oc + jitter(), (oc === 1 ? colors.up : colors.dn).getHex());
-      };
-      if (collapsed && !cycle.hitFired[0]) { cycle.hitFired[0] = true; mark(run.first); }
-      if (secondFired && !cycle.hitFired[1]) { cycle.hitFired[1] = true; mark(firstIsA ? 'B' : 'A'); }
-    }
 
     renderer.render(scene, camera);
 
@@ -572,7 +585,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       xB: (tmpB.project(camera).x * 0.5 + 0.5) * w,
       flash: state.showNLCue ? cycle.flash : 0,
       flashFrom: cycle.flashFrom,
-      first: firstSide(detDistA, detDistB),
+      flashKind: cycle.flashKind,
     });
     if (cycle.flash > 0 && state.running) cycle.flash *= 0.965;
   }

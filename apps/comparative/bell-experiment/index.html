@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/bell.css?v=2.0.0">
+<link rel="stylesheet" href="css/bell.css?v=2.1.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -40,10 +40,10 @@
 
       <div class="control-pane hidden" data-control-pane="advanced">
         <label class="control-row side-a" title="Distance from the source to screen A. The closer screen fires first.">
-          <span>Screen A distance</span><input id="distA" type="range" min="2" max="20" step="0.1" value="7" aria-label="Distance of screen A from the source"><output id="distAOut">7.0</output>
+          <span>Screen A distance</span><input id="distA" type="range" min="4" max="20" step="0.1" value="7" aria-label="Distance of screen A from the source"><output id="distAOut">7.0</output>
         </label>
         <label class="control-row side-b" title="Distance from the source to screen B. The closer screen fires first.">
-          <span>Screen B distance</span><input id="distB" type="range" min="2" max="20" step="0.1" value="14" aria-label="Distance of screen B from the source"><output id="distBOut">14.0</output>
+          <span>Screen B distance</span><input id="distB" type="range" min="4" max="20" step="0.1" value="14" aria-label="Distance of screen B from the source"><output id="distBOut">14.0</output>
         </label>
         <p class="core-hint">The closer screen fires first. A screen can also be dragged in the picture.</p>
       </div>
@@ -54,7 +54,7 @@
           <span>Wave brightness</span><input id="waveBright" type="range" min="0.2" max="4" step="0.05" value="1" aria-label="Wave brightness"><output id="waveBrightOut">1.00</output>
         </label>
         <div class="toggle-row" data-only="pilot-wave"><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Show the particles and their paths"></button></div>
-        <div class="toggle-row" title="Draws a line and a label at the moment the first detector fires."><span>Mark the first detection</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the moment the first detector fires"></button></div>
+        <div class="toggle-row" title="Draws a line and a label at the moment the far side changes: when the first screen fires (Orthodox) or when the first particle takes a branch at its magnet (Pilot Wave)."><span>Mark the non-local change</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the moment the far side changes"></button></div>
       </div>
     </div>
   </aside>
@@ -111,20 +111,30 @@
   <p>For spin ½, quantum mechanics gives S = 2√2 ≈ 2.83 at a = 0°, a′ = 90°, b = 45°, b′ = 135°. Experiments agree with quantum mechanics, first with photons and settings changed during the flight,<sup><a href="#ref-3">3</a></sup> and since 2015 with the remaining loopholes closed.<sup><a href="#ref-4">4</a></sup></p>
   <p>This app runs one pair of settings at a time. To obtain S, run the four combinations and combine the four counted correlations by hand.</p>
 
+  <h2>The wave of the pair</h2>
+  <p>Call u<sub>A</sub> and u<sub>B</sub> the positions of the two particles along their own magnet axes. Before its magnet each particle has one Gaussian packet. The magnet gives the two spin components opposite momenta along the axis, so on each side the packet divides into an up branch and a down branch that move apart. The wave function of the pair is</p>
+  <p class="formula">Ψ = Σ<sub>a,b = ±</sub> c<sub>ab</sub> φ<sub>a</sub>(u<sub>A</sub>) φ<sub>b</sub>(u<sub>B</sub>) |a⟩<sub>A</sub>|b⟩<sub>B</sub>, &nbsp; |c<sub>ab</sub>|² = P(a,b),</p>
+  <p>with the probabilities P(a,b) given above. It is a function of both positions and cannot be drawn in space. The picture shows, on each side, the two branches of that side.</p>
+
   <h2>How each view describes a run</h2>
-  <p><b>Orthodox.</b> The standard formalism predicts the results; it gives no picture of what happens between the source and the screens. The pair has one wave function. When the first detector fires, the result is drawn with the probabilities above and the wave function is reduced on both sides at once: on the far side only the part that goes with the first result remains. In the picture, the packet still in flight changes colour at that moment, and at its own magnet its two branches have the weights sin²(Δφ/2) and cos²(Δφ/2).</p>
-  <p><b>Pilot Wave.</b> Each particle has a definite position at all times, and the wave function of the pair guides both. The velocity of each particle depends on where the other one is, through the pair's wave function, however far apart they are. The first particle's result is fixed by where it enters its magnet. From then on the second particle is guided by the part of the wave that goes with that result. The dots and lines in the picture are the particles and their paths.<sup><a href="#ref-5">5</a></sup></p>
-  <p>Both views give the same counts. Many Worlds is not shown in this app yet.</p>
+  <p><b>Orthodox.</b> The standard formalism predicts the results; it gives no picture of what happens between the source and the screens. When the first screen fires, one result occurs with the probabilities above and the wave function is reduced on both sides at once: on the far side only the part that goes with the first result remains. In the picture, the packet still in flight changes colour at that moment, and at its own magnet its two branches have the weights sin²(Δφ/2) and cos²(Δφ/2).</p>
+  <p><b>Pilot Wave.</b> Each particle has a definite position at all times, and Ψ guides both.<sup><a href="#ref-5">5</a></sup> The spin states of different branches are orthogonal, so the density of positions and the velocity of particle A are</p>
+  <p class="formula">ρ = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>), &nbsp; v<sub>A</sub> = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>) w<sub>a</sub>(u<sub>A</sub>) / ρ,</p>
+  <p>where ρ<sub>a</sub> = |φ<sub>a</sub>|² and w<sub>a</sub> is the velocity field of branch a alone; the same holds for B. The velocity of A depends on u<sub>B</sub>, the position of the distant particle. The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random.</p>
+  <p>The particle that meets its magnet first goes up if it starts above the axis and down if it starts below. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). Paths cannot cross, so that particle goes up if it starts in the upper fraction of its packet given by the weight of the up branch. Its result follows from its own starting position and from the result on the other side. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
+  <p>The same two starting positions can give different results if the order of the magnets is reversed. With magnets at 0° and 60° and both particles starting slightly above their axes, the pair gives (+,−) when A is first and (−,+) when B is first. The statistics are the same in both orders, so no experiment shows which magnet acted first.</p>
+  <p>Both views give the same counts. One sampled pair serves both: the results are those of the paths, and the Orthodox picture shows the reduction that goes with them. Many Worlds is not shown in this app yet.</p>
 
   <h2>What the model assumes</h2>
-  <p>This app is older than the other Q-Ontic apps and its model is schematic. The joint probabilities and the correlation are exact. The motion is not computed from the Pauli equation. In particular:</p>
   <ul>
-    <li>Lengths and times are in arbitrary units. The packet width and the separation of the branches are chosen so that they can be seen.</li>
-    <li>The pair has a single wave function of both positions. The picture draws, on each side, the two branches as that side's magnet separates them.</li>
-    <li>The first particle starts at a position drawn uniformly across the packet, and moves along the magnet axis with velocity proportional to (ρ<sub>↑</sub> − ρ<sub>↓</sub>)/(ρ<sub>↑</sub> + ρ<sub>↓</sub>), where ρ<sub>↑</sub> and ρ<sub>↓</sub> are the densities of two Gaussian branches that move apart at constant speed. Its result is the side of the axis it starts on.</li>
-    <li>The paths begin to separate half-way to the screen. The drawn wave separates at the magnet. The two do not coincide in general.</li>
-    <li>The second particle's result is drawn with the probability conditional on the first result, and its path follows that branch from the moment the first detector fires. In pilot-wave theory the second result would follow from the second particle's own position; the app does not compute that yet.</li>
-    <li>Both views show the same sampled pair. Changing the view changes the picture, not the record.</li>
+    <li>Lengths are in arbitrary units and both particles fly at the same speed. The packet width, the separation of the branches and the size of the magnets are chosen so that they can be seen.</li>
+    <li>Only the motion along each magnet axis is computed. Along the beam the particles move at constant speed.</li>
+    <li>The magnet acts as an instantaneous kick: it gives the up and down components opposite momenta at one plane. The field inside the magnet is not modelled. With this idealisation the wave and the paths are exact.</li>
+    <li>The packets spread as free Gaussian packets, by about 10 % over the default flight.</li>
+    <li>The guidance law is the usual one without the additional spin term that some formulations include; the statistics are the same.</li>
+    <li>A screen absorbs its particle: the particle stops and that side of the wave is frozen. The detector itself is not modelled. A result is + when the particle lands on the up side of the axis. The branches are more than six widths apart there, so a particle on the wrong side happens less than once in a thousand pairs.</li>
+    <li>The picture of the wave on each side is the pair's wave seen from that side. In Pilot Wave it is the conditional wave: the branches of that side weighted by where the other particle is.</li>
+    <li>Changing the view changes the picture, not the pair in flight or the record.</li>
   </ul>
 </section>
 
@@ -141,7 +151,7 @@
     </div>
     <div>
       <h3>Pilot Wave</h3>
-      <p>The particles have positions and the wave guides them. The guidance of one particle depends on the position of the other, at any distance. Bell's result shows that this dependence cannot be removed from any account of this kind that agrees with the experiments.</p>
+      <p>The particles have positions and the wave guides them. No branch disappears. The guidance of one particle depends on the position of the other, at any distance, and the results for given starting positions depend on which magnet is met first. Bell's result shows that this dependence cannot be removed from any account of this kind that agrees with the experiments.</p>
     </div>
   </div>
   <p>Neither view allows a signal to be sent with the magnets: on each side alone the results are half + and half −.</p>
@@ -156,6 +166,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.0.0"></script>
+<script type="module" src="js/app.js?v=2.1.0"></script>
 </body>
 </html>
