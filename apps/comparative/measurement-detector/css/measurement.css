@@ -8,10 +8,10 @@ body.wpm-app {
 }
 body.wpm-app.qontic-light { background: #eef3f6; color: #183747; }
 :root.qontic-light { --qontic-panel-background: #ffffff; --qontic-panel-border: #b9cdd6; --qontic-text: #183747; --qontic-muted: #5f7684; }
-.wpm-app .shell { max-width: 1680px; margin: auto; padding: 0 18px 20px; }
+.wpm-app .shell { max-width: none; margin: auto; padding: 0 18px 20px; }
 .wpm-app .hidden { display: none !important; }
-/* the picture is wider than the shared 4:3 default: three coordinates and their side curves */
-.wpm-app .qontic-workspace { max-width: calc(var(--qontic-sidebar-width) + var(--qontic-layout-gap) + max(320px, (100dvh - 300px) * 1.5)); }
+/* the picture takes all the width the window gives */
+.wpm-app .qontic-workspace { max-width: 100%; }
 
 /* ---- controls */
 .wpm-app .control-tab-body { margin-top: -1px; }
@@ -95,9 +95,6 @@ body.wpm-app.qontic-light { background: #eef3f6; color: #183747; }
 .wpm-app .details-panel a { color: #70e2ed; }
 .qontic-light.wpm-app .details-panel a { color: #0b6f7d; }
 .wpm-app .formula { text-align: center; font-size: 16px; }
-.wpm-app .references { font-size: 13.5px; }
-.wpm-app .references li { margin: 4px 0; }
-.wpm-app .references li.ref-flash { outline: 2px solid #f0ca61; outline-offset: 3px; border-radius: 3px; }
 .wpm-app .trade { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
 .wpm-app .trade > div { border: 1px solid #2b4e63; border-radius: 8px; padding: 8px 11px; font-size: 13.5px; line-height: 1.45; }
 .wpm-app .trade h3 { margin: 0 0 4px; font-size: 14px; color: #7cecff; }

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/measurement.css?v=2.0.0">
+<link rel="stylesheet" href="css/measurement.css?v=2.1.0">
 </head>
 <body class="wpm-app">
 <main class="shell">
@@ -22,7 +22,7 @@
 <section class="lab qontic-workspace" data-panel="sim">
   <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
     <section class="always-controls" aria-label="Simulation controls">
-      <qontic-controls interpretations="cpn,pw,mw" interpretation="pw" running="true" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="3" speed-step="0.25" active-tab="core"></qontic-controls>
+      <qontic-controls interpretations="cpn,pw,mw" interpretation="cpn" running="true" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="3" speed-step="0.25" active-tab="core"></qontic-controls>
     </section>
     <div class="control-tab-body qontic-control-body">
       <div class="control-pane" data-control-pane="core">
@@ -59,7 +59,7 @@
         <label class="control-row" title="Width of the record packet in Z. Its range keeps neighbouring record channels apart.">
           <span>Record width σ<sub>z</sub></span><input id="sz" type="range" min="0.12" max="0.45" step="0.01" value="0.26" aria-label="Record packet width sigma z"><output id="szOut">0.26</output>
         </label>
-        <label class="control-row" title="Position of the packet centre when the X–Y interaction starts. The region boundaries are centred here.">
+        <label class="control-row" title="Position of the packet centre when the X–Y interaction starts.">
           <span>X–Y starts at x</span><input id="weakX" type="range" min="-1.5" max="1.5" step="0.1" value="0" aria-label="Position at which the X–Y interaction starts"><output id="weakXOut">0.00</output>
         </label>
         <label class="control-row" title="Position of the packet centre when the Y–Z interaction starts. It cannot start sooner than 0.8 time units after the X–Y interaction ends.">
@@ -69,7 +69,7 @@
           <span>Time after readout</span><input id="post" type="range" min="2" max="18" step="0.5" value="6.8" aria-label="Time shown after the readout"><output id="postOut">6.8</output>
         </label>
         <div class="choice-row">
-          <span title="Equal probability: every region holds the same share of the system packet at the start of the X–Y interaction. Equal width: the boundaries are evenly spaced.">Region spacing</span>
+          <span title="Equal probability: every region holds the same share of the system packet at the middle of the X–Y interaction. Equal width: the boundaries are evenly spaced.">Region spacing</span>
           <div class="qontic-app-toggle-group" role="group" aria-label="Region spacing">
             <button type="button" class="qontic-app-toggle" data-spacing="probability" aria-pressed="true">Equal probability</button>
             <button type="button" class="qontic-app-toggle" data-spacing="width" aria-pressed="false">Equal width</button>
@@ -80,7 +80,7 @@
 
       <div class="control-pane hidden" data-control-pane="display">
         <div class="choice-row">
-          <span title="The colours label the region of X each part of the wave is in when the X–Y interaction starts. They do not change the state.">Region colours</span>
+          <span title="The colours label the region of X each part of the wave is in at the middle of the X–Y interaction. They do not change the state.">Region colours</span>
           <div class="qontic-app-toggle-group" role="group" aria-label="Region colours">
             <button type="button" class="qontic-app-toggle" data-colors="start" aria-pressed="true" title="Coloured from the beginning">From start</button>
             <button type="button" class="qontic-app-toggle" data-colors="emerge" aria-pressed="false" title="The colours appear as the X–Y interaction proceeds">Emerge</button>
@@ -136,7 +136,7 @@
   <p>The app follows three coordinates. <b>X is the system</b>: a packet that moves to the right through a row of fixed position regions. <b>Y is the pointer</b>: the first interaction shifts it by an amount that depends on the region the system is in. <b>Z is the record</b>: the second interaction reads the pointer and stores the result in one of several well-separated channels.</p>
   <p>X, Y and Z are coordinates of the configuration of system, pointer and record together. They are not three directions in space. The X–Y picture shows the first interaction, the Y–Z picture shows how the pointer is recorded, and the X–Z picture compares the system with the final record.</p>
   <p class="formula">H(t) = v<sub>x</sub>p<sub>x</sub> + g<sub>τ</sub>(t) A(x) p<sub>y</sub> + g<sub>z</sub>(t) B(y) p<sub>z</sub> &nbsp; (ℏ = 1)</p>
-  <p>A(x) takes the value a<sub>j</sub> in region j, and B(y) takes the value a<sub>k</sub> in readout interval k. This is von Neumann's measurement model, applied twice.<sup><a href="#ref-1">1</a></sup></p>
+  <p>A(x) takes the value a<sub>j</sub> in region j, and B(y) takes the value a<sub>k</sub> in readout interval k. This is von Neumann's measurement model, applied twice.</p>
 
   <h2>Why the pointer is shifted and not pushed</h2>
   <p>The momentum p<sub>y</sub> generates translations in y. The first interaction therefore moves the pointer packet that goes with region j by G a<sub>j</sub>, where G = ∫g<sub>τ</sub>(t)dt is the interaction strength:</p>
@@ -155,7 +155,7 @@
 
   <h2>Finite duration</h2>
   <p>Both interactions are switched on and off smoothly. The first lasts τ and the second 1.5 time units. While the first is on, the system keeps moving, so a part of the wave can cross a region boundary. Its shift is then the average of the values it passes through, weighted by the switching curve. This smears the boundaries over a length v<sub>x</sub>τ. At τ = 0 the shift happens at one instant.</p>
-  <p>The regions are set when the X–Y interaction starts. With equal-probability spacing each region then holds the same share of the system packet. Because the packet moves on during a finite τ, the record channels do not end with equal weights; at τ = 0 and a sharp measurement they do.</p>
+  <p>The region boundaries are centred on the system packet at the middle of the X–Y interaction. With equal-probability spacing each region then holds the same share of the packet, and the weights of the record channels are symmetric and close to equal: 23.8 %, 26.2 %, 26.2 % and 23.8 % with the starting settings. They are not exactly equal, because the smearing of the boundaries and the overlap of the pointer packets move some weight between neighbouring channels. At τ = 0 and a sharp measurement they are equal.</p>
 
   <h2>How the model is solved</h2>
   <p>The Hamiltonian is of first order in the momenta. The wave is therefore carried along the lines</p>
@@ -167,12 +167,12 @@
   <p class="formula">ρ<sub>XY</sub>(x, y, t) = ∫dz |Ψ|², &nbsp; ρ<sub>XZ</sub>(x, z, t) = ∫dy |Ψ|², &nbsp; ρ<sub>YZ</sub>(y, z, t) = ∫dx |Ψ|²</p>
   <p>In the Pilot Wave view with one run, a <b>conditional</b> picture replaces the sum by a slice through the actual value of the hidden coordinate. The conditional X–Y density, for example, is proportional to |Ψ(x, y, Z(t), t)|². The curves at the side are the matching one-dimensional marginals or slices.</p>
   <p>The plotted pointer and record axes are scaled: Ỹ = (Y − Y<sub>0</sub>)/G and Z̃ = (Z − Z<sub>0</sub>)/G<sub>z</sub>. The dashed lines mark the values a<sub>j</sub>. This makes settings easy to compare; the real separation of the packets still grows with the interaction strength.</p>
-  <p>The colours label the region of X that each part of the wave is in when the X–Y interaction starts. They are bookkeeping and do not change the state. The dashed vertical lines, and the planes in 3D, mark where each interaction starts and ends.</p>
+  <p>The colours label the region of X that each part of the wave is in at the middle of the X–Y interaction. They are bookkeeping and do not change the state. The dashed vertical lines, and the planes in 3D, mark where each interaction starts and ends.</p>
   <p>Each new run draws a starting configuration at random from |Ψ(x, y, z, 0)|². Stopping, changing the view or changing the picture keeps the run. With several runs drawn, each dot is a separate run of the experiment, never one of several particles in the same run.</p>
 
   <h2>How each view describes a run</h2>
   <p><b>Orthodox.</b> The standard formalism predicts the record; it gives no picture of what the system, pointer and record do before it. The wave function gives the probabilities of the records. In this app the end of the Y–Z interaction is taken as the moment of the measurement: one record is drawn with those probabilities, and the wave function is reduced to the part that goes with it. Where to place this moment is a choice the formalism leaves open.</p>
-  <p><b>Pilot Wave.</b> The system, pointer and record have a definite configuration (X, Y, Z) at all times, guided by the wave. The record is the channel the configuration ends in.<sup><a href="#ref-2">2</a></sup> Nothing is reduced: the whole wave remains, and the other channels are empty. In a weak measurement the record can differ from the region X was in, because the pointer packets overlap.</p>
+  <p><b>Pilot Wave.</b> The system, pointer and record have a definite configuration (X, Y, Z) at all times, guided by the wave. The record is the channel the configuration ends in. Nothing is reduced: the whole wave remains, and the other channels are empty. In a weak measurement the record can differ from the region X was in, because the pointer packets overlap.</p>
   <p><b>Many Worlds.</b> Only the wave exists and it is never reduced. When the readout ends, each record channel is a branch. The app shows the branches in separate panels, each with its weight, the integral of |Ψ|² over that branch.</p>
   <p>The three views show the same run. The record drawn in the Orthodox view is the channel that the Pilot Wave configuration ends in. Both are distributed as |Ψ|², so the statistics are the same; the Orthodox view does not say that a particle causes the reduction.</p>
 
@@ -208,14 +208,8 @@
     </div>
   </div>
   <p>Theories in which the wave function collapses by itself are different: they change the predictions, and experiments can test them. They are not shown in this app.</p>
-
-  <h2>References</h2>
-  <ol class="references">
-    <li id="ref-1">J. von Neumann, <i>Mathematical Foundations of Quantum Mechanics</i>, translated by R. T. Beyer (Princeton University Press, Princeton, 1955), Chapter VI, “The measuring process.”</li>
-    <li id="ref-2">D. Bohm, “A suggested interpretation of the quantum theory in terms of ‘hidden’ variables. II,” <i>Phys. Rev.</i> <b>85</b>, 180–193 (1952). <a href="https://doi.org/10.1103/PhysRev.85.180">doi:10.1103/PhysRev.85.180</a></li>
-  </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.0.0"></script>
+<script type="module" src="js/app.js?v=2.1.0"></script>
 </body>
 </html>

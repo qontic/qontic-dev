@@ -15,7 +15,7 @@ const ref = JSON.parse(readFileSync(new URL('./published-reference.json', import
   let worst = 0, n = 0, regionsOk = true;
   const cmp = (a, b) => { worst = Math.max(worst, Math.abs(a - b) / Math.max(1, Math.abs(b))); n++; };
   for (const c of ref.cases) {
-    const m = createModel({ ...c.params });
+    const m = createModel({ ...c.params, centreAt: 'start' });
     c.cutsZ.forEach((v, i) => cmp(m.cutsZ[i], v)); c.aq.forEach((v, i) => cmp(m.aq[i], v));
     c.detectorCuts.forEach((v, i) => cmp(m.detectorCuts()[i], v));
     cmp(m.readoutStart(), c.readoutStart); cmp(m.readoutEnd(), c.readoutEnd); cmp(m.tmax(), c.tmax);
@@ -74,7 +74,11 @@ const ref = JSON.parse(readFileSync(new URL('./published-reference.json', import
   const sharp = createModel({ dur: 0, coupling: 3, sy: 0.35 }).readoutWeights();
   check('sharp, impulsive, equal-probability measurement: every channel has weight 1/4', sharp.every((v) => Math.abs(v - 0.25) < 0.01), sharp.map((v) => v.toFixed(4)).join(' '));
   const sym = createModel().readoutWeights();
-  check('default (finite duration): weights differ between channels, as the moving packet makes them', Math.abs(sym[0] - sym[3]) > 0.05, sym.map((v) => v.toFixed(3)).join(' '));
+  check('default: channel weights symmetric and within 0.03 of 1/4', Math.abs(sym[0] - sym[3]) < 1e-3 && Math.abs(sym[1] - sym[2]) < 1e-3 && sym.every((v) => Math.abs(v - 0.25) < 0.03), sym.map((v) => v.toFixed(3)).join(' '));
+  let symAll = true; for (const over of [{ dur: 2.5 }, { regionCount: 7, dur: 0.6 }, { partitionMode: 'width', sx: 1.4 }, { coupling: 0.4 }]) { const w = createModel(over).readoutWeights(); w.forEach((v, q) => { if (Math.abs(v - w[w.length - 1 - q]) > 2e-3) symAll = false; }); }
+  check('channel weights are symmetric for every duration, spacing and strength tried', symAll);
+  const old = createModel({ centreAt: 'start' }).readoutWeights();
+  check('boundaries centred at the start of the interaction (release 1.74) give the skew 8/16/30/46 %', Math.abs(old[0] - 0.082) < 0.002 && Math.abs(old[3] - 0.460) < 0.002, old.map((v) => v.toFixed(3)).join(' '));
   // sampled runs against the weights: the count in each channel within 4 standard errors
   for (const over of [{}, { coupling: 2.5, regionCount: 6 }, { dur: 0, partitionMode: 'width', regionCount: 3 }]) {
     const m = createModel(over), w = m.readoutWeights(), rng = mulberry(20261215), N = 60000, counts = new Array(m.params.regionCount).fill(0);

@@ -1,8 +1,8 @@
 // Weak Position Measurement: the picture. Builds the drawing data from the model and the
 // current run and hands it to the plane and perspective renderers. Ported from release 1.74.
-import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.0.0';
-import { ProjectionPanels } from './projection-panels.js?v=2.0.0';
-import { XYZWebGL } from './xyz-webgl.js?v=2.0.0';
+import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.1.0';
+import { ProjectionPanels } from './projection-panels.js?v=2.1.0';
+import { XYZWebGL } from './xyz-webgl.js?v=2.1.0';
 
 const COLOR_STOPS = [[255, 111, 145], [255, 209, 102], [77, 217, 192], [105, 167, 255]];
 const NEUTRAL_WAVE = [77, 217, 192];

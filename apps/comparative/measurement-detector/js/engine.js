@@ -6,7 +6,8 @@
 // H is first order in the momenta, so the wave is transported along characteristics and the
 // pilot-wave velocity field (vx, g(t)A(X), gz(t)B(Y)) does not depend on the wave. Everything
 // here is evaluated in closed form along x(s) = xi + vx s. Ported from release 1.74
-// (measurement.html); tests/published-reference.json holds numbers from that release.
+// (measurement.html); tests/published-reference.json holds numbers from that release, which
+// centred the region boundaries on the packet at the start of the X-Y interaction (centreAt: 'start').
 
 export const X0 = -3, Y0 = 4.5, Z0 = 0, VX = 1;
 export const READOUT_DURATION = 1.5;      // length of the Y-Z interaction
@@ -25,6 +26,7 @@ export const DEFAULTS = Object.freeze({
   partitionMode: 'probability',   // or 'width'
   tm: 3,                   // start of the X-Y interaction (packet centre at x = X0 + VX tm)
   strongDetectorX: 6,      // packet-centre position at which the Y-Z interaction starts
+  centreAt: 'middle',      // region boundaries centred on the packet at the middle of the X-Y interaction ('start': as in release 1.74)
 });
 
 export const LIMITS = Object.freeze({
@@ -90,22 +92,24 @@ export function createModel(overrides = {}) {
   const separationRatio = () => p.coupling * 1.15 / Math.max(p.sy, 1e-6);
 
   const couplingProgress = (t) => (p.dur === 0 ? (t < p.tm ? 0 : 1) : smoothstep((t - p.tm) / p.dur));
-  const detectorCuts = () => cutsZ.map((z) => X0 + VX * p.tm + p.sx * z);
-  function regionAt(x) { const z = (x - (X0 + VX * p.tm)) / p.sx; let q = 0; while (q < cutsZ.length && z > cutsZ[q]) q++; return q; }
+  /** Time at which the region boundaries are centred on the packet: the middle of the X-Y interaction. */
+  const tCentre = () => (p.centreAt === 'start' ? p.tm : p.tm + p.dur / 2);
+  const detectorCuts = () => cutsZ.map((z) => X0 + VX * tCentre() + p.sx * z);
+  function regionAt(x) { const z = (x - (X0 + VX * tCentre())) / p.sx; let q = 0; while (q < cutsZ.length && z > cutsZ[q]) q++; return q; }
 
   /** Pointer translation accumulated by time t along the characteristic that starts at xi. */
   function history(xi, t) {
-    if (t <= p.tm) return { dy: 0, kAvg: aq[regionAt(xi + VX * p.tm)] };
-    if (p.dur === 0) { const k = aq[regionAt(xi + VX * p.tm)]; return { dy: shiftScale() * k, kAvg: k }; }
+    if (t <= p.tm) return { dy: 0, kAvg: aq[regionAt(xi + VX * tCentre())] };
+    if (p.dur === 0) { const k = aq[regionAt(xi + VX * tCentre())]; return { dy: shiftScale() * k, kAvg: k }; }
     const a = p.tm, b = Math.min(t, p.tm + p.dur);
     if (b <= a) return { dy: 0, kAvg: 0 };
-    const points = [a, b], base = X0 + VX * p.tm;
+    const points = [a, b], base = X0 + VX * tCentre();
     for (const z of cutsZ) { const s = (base + p.sx * z - xi) / VX; if (s > a && s < b) points.push(s); }
     points.sort((u, v) => u - v);
     let weighted = 0;
     for (let n = 0; n < points.length - 1; n++) { const s = points[n], e = points[n + 1], k = aq[regionAt(xi + VX * (s + e) / 2)]; weighted += k * (couplingProgress(e) - couplingProgress(s)); }
     const progress = couplingProgress(b);
-    return { dy: shiftScale() * weighted, kAvg: progress > 1e-9 ? weighted / progress : aq[regionAt(xi + VX * p.tm)] };
+    return { dy: shiftScale() * weighted, kAvg: progress > 1e-9 ? weighted / progress : aq[regionAt(xi + VX * tCentre())] };
   }
   /** Centre of pointer packet q for a characteristic that stays in region q. */
   const nominalY = (q, t) => (t <= p.tm ? Y0 : Y0 + shiftScale() * aq[q] * couplingProgress(t));
@@ -123,7 +127,7 @@ export function createModel(overrides = {}) {
   /** Configuration at time t of the characteristic (and pilot-wave trajectory) that starts at `start`. */
   function config(t, start) {
     const y = pointerY(t, start), measuredY = pointerY(readoutStart(), start), qz = readoutBin(measuredY);
-    return { x: start.x + VX * t, y, z: zCenter(qz, t) + (start.z - Z0), xi: start.x, systemRegion: regionAt(start.x + VX * p.tm), readoutRegion: qz };
+    return { x: start.x + VX * t, y, z: zCenter(qz, t) + (start.z - Z0), xi: start.x, systemRegion: regionAt(start.x + VX * tCentre()), readoutRegion: qz };
   }
 
   /** Born weight of each record channel (quadrature over the system packet). */
@@ -164,7 +168,7 @@ export function createModel(overrides = {}) {
     params: p,
     set(name, value) { p[name] = value; if (name === 'regionCount' || name === 'partitionMode') rebuild(); },
     get cutsZ() { return cutsZ; }, get aq() { return aq; },
-    zoneCountScale, shiftScale, strongReadoutScale, separationRatio, couplingProgress, detectorCuts, regionAt, history, nominalY,
+    tCentre, zoneCountScale, shiftScale, strongReadoutScale, separationRatio, couplingProgress, detectorCuts, regionAt, history, nominalY,
     readoutStart, readoutEnd, tmax, readoutProgress, readoutYCuts, readoutBin, zCenter, initial, pointerY, config, readoutWeights, ranges, phase, ensemble,
   };
 }

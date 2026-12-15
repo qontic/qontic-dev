@@ -4,9 +4,9 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.0.0';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.0.0';
-import { createStage } from './view.js?v=2.0.0';
+import { APP_RELEASE } from './release.js?v=2.1.0';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.1.0';
+import { createStage } from './view.js?v=2.1.0';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -26,7 +26,7 @@ const PLANES = ['xy', 'xz', 'yz', '3d', 'all'];
 
 const model = createModel();
 const state = {
-  time: 0, interp: 'pilot-wave', projectionMode: 'conditional', waveColorMode: 'start', particleCount: 1, viewMode: 'xy',
+  time: 0, interp: 'orthodox', projectionMode: 'marginal', waveColorMode: 'start', particleCount: 1, viewMode: 'xy',
   labelScale: 1.3, brightness: 0.65, showNumbers: false, collapseRegion: null,
   speed: 1, running: true, autoRun: true, finished: false, runNumber: 1,
   seed: sampleBornSeed(), starts: [], waveSeeds: waveSeeds(),
@@ -109,10 +109,10 @@ function renderStory() {
     } else if (state.interp === 'orthodox') {
       outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}.`;
     } else if (state.particleCount === 1) {
-      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} when the X–Y interaction started${j === k ? '.' : ': the record does not match it, because the pointer packets overlap.'}`;
+      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} at the middle of the X–Y interaction${j === k ? '.' : ': the record does not match it, because the pointer packets overlap.'}`;
     } else {
       const match = state.starts.filter((s) => { const e = model.config(state.time, s); return e.readoutRegion === e.systemRegion; }).length;
-      outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in when the X–Y interaction started.`;
+      outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in at the middle of the X–Y interaction.`;
     }
   }
   $('#outcomeLine').textContent = outcome;
@@ -181,7 +181,7 @@ controlsEl.addEventListener('qontic:autorun', (e) => {
 controlsEl.addEventListener('qontic:speed', (e) => { state.speed = e.detail.speed; });
 controlsEl.addEventListener('qontic:interpretation', (e) => {
   // a view changes the picture and the wording, never the run or its clock
-  state.interp = VIEW_OF[e.detail.interpretation] || 'pilot-wave';
+  state.interp = VIEW_OF[e.detail.interpretation] || 'orthodox';
   state.collapseRegion = null;
   state.projectionMode = state.interp === 'pilot-wave' && state.particleCount === 1 ? 'conditional' : 'marginal';
   syncControls(); draw();
@@ -202,13 +202,6 @@ document.querySelector('.tabs').addEventListener('click', (event) => {
   simVisible = button.dataset.view === 'sim';   // the clock waits while a reading tab is open
   if (simVisible) draw();
 });
-// reference numbers on the Physics tab point to the list on the Rationale tab
-document.querySelectorAll('[data-panel="physics"] a[href^="#ref-"]').forEach((a) => a.addEventListener('click', (e) => {
-  e.preventDefault();
-  document.querySelector('.tabs [data-view="rationale"]').click();
-  const target = document.querySelector(a.getAttribute('href'));
-  if (target) { target.scrollIntoView({ block: 'center' }); target.classList.add('ref-flash'); setTimeout(() => target.classList.remove('ref-flash'), 1600); }
-}));
 
 // ---------------------------------------------------------------- URL state
 function readUrl() {
@@ -250,7 +243,7 @@ mountQonticShortcuts({
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
 // Restore default settings: the app keeps nothing between visits, so the plain address is the
-// first-visit state (Pilot Wave, X–Y, four regions, strength 1, running).
+// first-visit state (Orthodox, X–Y, four regions, strength 1, running).
 mountQonticDefaults({ host: document.querySelector('.controls') });
 
 syncControls();

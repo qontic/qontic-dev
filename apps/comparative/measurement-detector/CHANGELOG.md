@@ -1,5 +1,12 @@
 # Weak Position Measurement: changelog
 
+## 2.1.0 (2026-12-15): opens in Orthodox; regions centred on the middle of the interaction
+
+- The app opens in the Orthodox view (Pablo's decision; it opened in Pilot Wave).
+- The region boundaries are centred on the system packet at the middle of the X–Y interaction. Before, they were centred at its start, and the packet moved on while the interaction was on: with the starting settings "equal probability" regions gave records of 8.2 %, 15.7 %, 30.1 % and 46.0 %. They now give 23.8 %, 26.2 %, 26.2 % and 23.8 %, symmetric for every duration. At τ = 0 nothing changes. The "region the system was in" is taken at the same moment.
+- The picture uses the full width of the window. It was limited to a 3:2 shape, which left empty margins on a wide screen.
+- The reference list and its citations are removed from the Physics and Rationale tabs (Pablo's decision: no paper is cited).
+
 ## 2.0.0 (2026-12-15): rebuilt on the shared template
 
 The app was a compiled React bundle around a simulation in a frame, with a script that rewrote the page after it loaded. It is now a normal template app. The model is unchanged: the engine reproduces release 1.74 on 2,215 recorded numbers.
