@@ -1,5 +1,8 @@
 # Michelson–Morley: Two Accounts — changelog
 
+## 0.2.8 (2026-12-15)
+The picture can be resized: drag the grip at its lower right corner; double-click it to return to the starting size. The size is remembered, one for each layout, and Restore default settings drops it. Shared tool `shared/qontic-canvas-resize.js`; nothing else changed.
+
 ## 0.2.7 (2026-12-02)
 Framing decided by Pablo: Einstein's is the accepted view; the alternative can give deeper insight. Wording only; no change to the model or the numbers.
 - Lorentz caption: "really shortened" → "shortened by its internal forces" ("really" implied the shortening is not real for Einstein). Einstein caption: shortening and slow clock "follow from the geometry of spacetime".

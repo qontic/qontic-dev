@@ -3,8 +3,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=0.2.7';
+import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
+import { APP_RELEASE } from './release.js?v=0.2.8';
 import { makeRun, pulseAt, delay, gammaOf, markerInApparatusFrame } from './optics.js?v=0.2.2';
+
+let pictureResize = null;   // grip that resizes the picture (shared/qontic-canvas-resize.js), mounted below
 
 mountQonticShell({
   title: 'Michelson–Morley: Two Accounts',
@@ -139,6 +142,7 @@ function syncControls() {
   setPressed('.view-group', 'data-frameview', state.view);
   document.querySelectorAll('[data-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(state.show[b.dataset.toggle])));
   $('.canvas-host').classList.toggle('tall', state.view === 'both');
+  pictureResize?.refresh();   // each layout keeps its own picture size
 }
 function setView(view) { state.view = view; syncControls(); rebuild(); resetRun(); }
 
@@ -575,7 +579,9 @@ mountQonticShortcuts({
 
 // Restore default settings: the app keeps nothing between visits, so the plain address is the
 // first-visit state (1887 view, 0.6 c, 0 degrees, prediction on).
-mountQonticDefaults({ host: document.querySelector('.controls') });
+// The picture can be resized with the grip at its lower right corner; a size is kept for each layout.
+pictureResize = mountQonticCanvasResize({ stage: document.querySelector('.visualization'), canvas: document.querySelector('.canvas-host'), storageKey: 'qontic-michelson-morley-picture-size', getLayout: () => (state.view === 'both' ? 'tall' : 'normal') });
+mountQonticDefaults({ host: document.querySelector('.controls'), clear: () => pictureResize?.forget() });
 
 rebuild();
 syncControls();
