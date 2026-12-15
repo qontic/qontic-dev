@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
-} from './bell-engine.js?v=2.1.0';
+} from './bell-engine.js?v=2.1.1';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 52;
@@ -110,16 +110,35 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   sun.position.set(3, 5, 3);
   scene.add(sun);
 
-  const CAM0 = { r: 29, theta: -0.3, phi: 0.18 };
-  const cam = { ...CAM0, target: new THREE.Vector3(0, 0, 0) };
+  // Default view. The experiment is long and low, so on a wide picture the camera looks more
+  // from the side, aims at the middle between the two screens and comes as close as it can
+  // with both screens inside the picture. It stops adjusting once the user moves the camera.
+  const cam = { r: 29, theta: -0.3, phi: 0.18, target: new THREE.Vector3(0, 0, 0) };
+  let userMoved = false;
+  const corner = new THREE.Vector3();
+  function fitCamera() {
+    const aspect = camera.aspect || 1;
+    cam.theta = -(0.3 + 0.8 * clamp((aspect - 1) / 1.0, 0, 1));
+    cam.phi = 0.18;
+    cam.target.set(0, 0, (state.detDistB - state.detDistA) / 2);
+    const inside = () => {
+      camera.updateMatrixWorld();
+      for (const z of [-state.detDistA, state.detDistB]) for (const x of [-2, 2]) for (const y of [-2, 2.6]) {
+        corner.set(x, y, z).project(camera);
+        if (Math.abs(corner.x) > 0.93 || corner.y > 0.74 || corner.y < -0.9 || corner.z > 1) return false;
+      }
+      return true;
+    };
+    for (cam.r = 8; cam.r < 70; cam.r += 0.5) { updateCam(); if (inside()) break; }
+  }
   function resize() {
     const w = host.clientWidth || 700, h = host.clientHeight || 440;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (!userMoved) fitCamera();
   }
-  resize();
   const ro = new ResizeObserver(resize);
   ro.observe(host);
   function updateCam() {
@@ -130,7 +149,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     );
     camera.lookAt(cam.target);
   }
-  updateCam();
+  resize();
 
   // ---- fixed parts: beam axis, source
   const axisLine = new THREE.Line(
@@ -397,6 +416,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     if (!orbit) { host.style.cursor = hitTest(e) ? 'ew-resize' : 'grab'; return; }
     const dx = e.clientX - orbit.x, dy = e.clientY - orbit.y;
     orbit.x = e.clientX; orbit.y = e.clientY;
+    userMoved = true;
     if (orbit.btn === 0) {
       cam.theta -= dx * 0.007;
       cam.phi = clamp(cam.phi + dy * 0.007, -1.2, 1.2);
@@ -416,6 +436,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   function onWheel(e) {
     e.preventDefault();
+    userMoved = true;
     cam.r = clamp(cam.r * (e.deltaY > 0 ? 1.10 : 0.91), 3, 50);
     updateCam();
   }
@@ -607,6 +628,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       const v = clamp(value, DIST_MIN, DIST_MAX);
       if (side === 'A') { if (state.detDistA === v) return; state.detDistA = v; } else { if (state.detDistB === v) return; state.detDistB = v; }
       api.settingsChanged();
+      if (!userMoved && !draggingDet) fitCamera();
       hooks.onDistances?.({ A: state.detDistA, B: state.detDistB });
     },
     setTheme(name) {
@@ -619,7 +641,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       [...slabsA, ...slabsB].forEach((m) => { m.material.blending = palette.blending; m.material.needsUpdate = true; });
       uploadPaths();
     },
-    resetCamera() { Object.assign(cam, CAM0); cam.target.set(0, 0, 0); updateCam(); },
+    resetCamera() { userMoved = false; fitCamera(); },
     // for tests: advance by a number of ticks and draw once, without the clock
     step(ticks) { advance(ticks); draw(); },
     currentPair: () => run,

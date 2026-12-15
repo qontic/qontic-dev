@@ -4,9 +4,9 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.1.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.1.0';
-import { createBellScene, axisColors } from './scene.js?v=2.1.0';
+import { APP_RELEASE } from './release.js?v=2.1.1';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.1.1';
+import { createBellScene, axisColors } from './scene.js?v=2.1.1';
 
 mountQonticShell({
   title: 'Bell Experiment',

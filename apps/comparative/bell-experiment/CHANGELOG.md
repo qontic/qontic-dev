@@ -1,5 +1,10 @@
 # Bell Experiment — changelog
 
+## 2.1.1 · 2026-12-15
+Pablo: the picture was narrow and left the sides of the window empty.
+- The simulation uses the full width of the window.
+- The default view follows the shape of the picture: on a wide picture the camera looks more from the side, aims at the middle of the experiment and comes as close as it can with both screens in view. It also follows the screen distances set with the sliders. It stops adjusting once the user turns, moves or zooms the view; Restore default settings brings it back.
+
 ## 2.1.0 · 2026-12-15
 New physics model. The paths and the results now come from the wave function of the pair.
 - One wave for the pair: singlet amplitudes times, on each side, a Gaussian packet that the magnet splits into two branches (instantaneous kick, free spreading).

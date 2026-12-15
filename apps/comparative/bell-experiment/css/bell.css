@@ -10,6 +10,8 @@ body.bell-app.qontic-light { background: #eef3f6; color: #183747; }
 :root.qontic-light { --qontic-panel-background: #ffffff; --qontic-panel-border: #b9cdd6; --qontic-text: #183747; --qontic-muted: #5f7684; }
 .bell-app .shell { max-width: 1680px; margin: auto; padding: 0 18px 20px; }
 .bell-app .hidden { display: none !important; }
+/* The shared layout caps the workspace for a 4:3 canvas. This picture is long and low: use the full width. */
+.bell-app .qontic-workspace { max-width: 100%; }
 
 /* ---- controls */
 .bell-app .control-tab-body { margin-top: -1px; }
