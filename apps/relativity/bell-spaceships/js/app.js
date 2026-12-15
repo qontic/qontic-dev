@@ -3,8 +3,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=0.6.7';
+import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
+import { APP_RELEASE } from './release.js?v=0.6.8';
 import { makeModel, finalStrain, shipState, rearFrameView, peakStrainAt, rearTimeFor, findBreak, criticalBeta, runEnd, gammaOf, maxFrontSetting } from './kinematics.js?v=0.6.7';
+
+let pictureResize = null;   // grip that resizes the picture (shared/qontic-canvas-resize.js), mounted below
 
 mountQonticShell({
   title: "Bell's Spaceships",
@@ -179,6 +182,7 @@ function setLayout(layout) {
   state.layout = layout; setPressed('.view-group', 'data-layout', layout);
   document.querySelectorAll('.ship-only').forEach((e) => e.classList.toggle('hidden', !['frames', 'all'].includes(layout)));
   $('.canvas-host').classList.toggle('tall', layout !== 'lab');
+  pictureResize?.refresh();   // each layout keeps its own picture size
 }
 document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
   const key = b.dataset.toggle;
@@ -915,7 +919,9 @@ mountQonticMedia({
   beginRecording: () => { const was = state.running; if (!was && !start()) throw new Error('Answer the question before recording.'); return was; },
   endRecording: (was) => { if (!was) { state.running = false; controlsEl.setAttribute('running', 'false'); } },
 });
-mountQonticDefaults({ host: document.querySelector('.controls') });
+// The picture can be resized with the grip at its lower right corner; a size is kept for each layout.
+pictureResize = mountQonticCanvasResize({ stage: document.querySelector('.visualization'), canvas: document.querySelector('.canvas-host'), storageKey: 'qontic-bell-spaceships-picture-size', getLayout: () => (state.layout !== 'lab' ? 'tall' : 'normal') });
+mountQonticDefaults({ host: document.querySelector('.controls'), clear: () => pictureResize?.forget() });
 mountQonticShortcuts({
   togglePlayback: () => (state.running ? controlsEl.dispatchEvent(new CustomEvent('qontic:stop')) : start()),
   reset: () => resetRun(),

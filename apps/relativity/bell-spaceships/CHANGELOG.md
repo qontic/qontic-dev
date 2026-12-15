@@ -1,5 +1,8 @@
 # Bell's Spaceships — changelog
 
+## 0.6.8 (2026-12-15)
+The picture can be resized: drag the grip at its lower right corner; double-click it to return to the starting size. The size is remembered, one for each layout, and Restore default settings drops it. Shared tool `shared/qontic-canvas-resize.js`; nothing else changed.
+
 ## 0.6.7 (2026-12-02)
 After a ten-student simulated review of 0.6.6 (project doc 2026-12-02-bell-spaceships-0.6.7-student-review). The model is unchanged except the front-engine limit.
 - Bug: at high speed with the front engine at its limit the ships overlapped (0.99 c, k = 1.15: gap 0.01 L, ships drawn 0.26 L long). The limit now keeps the final gap in the ships' frame at 0.35 L or more (k ≤ 1 + 0.65/(γ − 1); 1.10 at 0.99 c). Overprinted speed labels merge into one.
