@@ -585,7 +585,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
 
     // Pilot Wave: the particles. Colour: the packet's colour before the magnet, then the
     // colour of the branch the particle is in.
-    const showP = state.showParticles && !orthodox;
+    const showP = state.showParticles && pilotWave;
     [
       [run.A, partA, tIdxA, colorsA, cs.A, lookA],
       [run.B, partB, tIdxB, colorsB, cs.B, lookB],
