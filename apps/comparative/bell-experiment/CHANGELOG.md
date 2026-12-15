@@ -1,4 +1,4 @@
-# Bell Experiment — changelog
+# Bell Experiment — changelog\n\n## 2.3.0 · 2026-12-15\n- Added Many Worlds as a third view. The wave retains both spatial branches at each magnet; no branch is selected or removed.\n- Added a joint-outcome branch display with Born weights. Exactly zero-weight outcomes are omitted, so equal magnet angles show two anticorrelated branches rather than four.\n- Share URLs now preserve the Many Worlds view.
 
 ## 2.2.0 · 2026-12-15
 Quiz tab, on the shared quiz module.
