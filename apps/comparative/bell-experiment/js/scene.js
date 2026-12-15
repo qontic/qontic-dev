@@ -510,7 +510,8 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const landedA = travel >= detDistA * (1 - 0.5 / STEPS), landedB = travel >= detDistB * (1 - 0.5 / STEPS);
     const firstLanded = firstIsA ? landedA : landedB;
     const outcomeA = run.A.isUp ? 1 : -1, outcomeB = run.B.isUp ? 1 : -1;
-    const orthodox = state.interp === 'orthodox';\n    const pilotWave = state.interp === 'pilot-wave';
+    const orthodox = state.interp === 'orthodox';
+    const pilotWave = state.interp === 'pilot-wave';
     registerEvents(travel);
 
     detA.position.z = -detDistA;
