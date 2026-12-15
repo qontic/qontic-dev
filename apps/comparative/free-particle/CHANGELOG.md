@@ -1,5 +1,13 @@
 # Free Particle — changelog
 
+## 1.22 · 2026-12-15
+Physics fixes from the 1.18 student review (Raj), with Pablo's decision of 13 Dec on the damping.
+- Many Worlds: branches separate when the probability inside the detector window passes 2 %, now computed exactly from the normalised free packet. The old rule summed an unnormalised, damped slice, so the real threshold ran from 0.4 % to 7 % depending on settings. Below about 0.4 eV it never branched, and with a wide packet it branched far from the detector. Tests: 2.0 % at (1 eV, 2 nm), (1 eV, 6 nm), (4 eV, 6 nm) and (0.3 eV, 2 nm); 0.3 eV now branches at 117 fs.
+- Detector damping depends on depth into the window, e^(−γF(x)/v_group): the steady-state result for an absorbing potential. It used to grow with the time since launch, so a late packet was weakened before it entered. Still a real factor, so the pilot-wave guidance is unchanged (tested); about half the probability crossing the window is absorbed at 1 eV.
+- Packet width σ₀ limited to 10 nm (was 18–20): at 18 nm the starting packet already overlapped the detector.
+- Physics text: the absorbing-detector section and the Many Worlds rule describe the new model and its limits (no reflection, one velocity).
+- Tests: 30 checks (adds the branching threshold at four settings and six checks of the damping).
+
 ## 1.21 · 2026-12-15
 Pablo, 15 Dec: branches in the Results panel; a more compact Branching box.
 - Results panel, Many Worlds: "Branches: N per detection" and "Worlds: …" now sit at the top, on their own line under Detected and Runs, instead of in the middle of the list.

@@ -14,8 +14,8 @@ const ctx = {
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(here + 'js/free-particle.js', 'utf8') +
-  '\n;globalThis.__e = { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, fpArrivalCurrent, fpSampleArrivalTime, HB: FP_HBAR_EV_FS, M: FP_MASS_EV };', ctx);
-const { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, fpArrivalCurrent, fpSampleArrivalTime, HB, M } = ctx.__e;
+  '\n;globalThis.__e = { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, fpArrivalCurrent, fpSampleArrivalTime, fpWindowProbability, fpAbsorbFactorX, fpDetectorDepthX, HB: FP_HBAR_EV_FS, M: FP_MASS_EV };', ctx);
+const { fp, fpPsi2D, fpBohmianVelocity2D, fpDetectorSectionProbabilities, fpUpdatePhysics, fpArrivalCurrent, fpSampleArrivalTime, fpWindowProbability, fpAbsorbFactorX, fpDetectorDepthX, HB, M } = ctx.__e;
 
 let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => { if (ok) { pass++; console.log('ok  ', name, detail); } else { fail++; console.log('FAIL', name, detail); } };
@@ -117,6 +117,34 @@ for (const [x, y, t] of [[-21, 3, 10], [-12, -6, 25], [5, 8, 60]]) {
   const [mo, so] = stats(ortho), [mp, sp] = stats(pw);
   check('Orthodox and pilot-wave mean arrival times agree', Math.abs(mo - mp) < 3 * sp / Math.sqrt(N), `${mo.toFixed(2)} vs ${mp.toFixed(2)} fs`);
   check('Orthodox and pilot-wave spreads of arrival times agree', Math.abs(so - sp) < 3 * sp / Math.sqrt(2 * N), `${so.toFixed(2)} vs ${sp.toFixed(2)} fs`);
+}
+
+// 8. Many Worlds trigger: the window probability is exact and normalised (compare with a direct sum).
+{
+  for (const [E, s0] of [[1, 2], [1, 6], [4, 6], [0.3, 2]]) {
+    fp.energy_eV = E; fp.sigma0_nm = s0; try { fpUpdatePhysics(); } catch (e) {}
+    const lo = fp.detectorX_nm - fp.detectorW_nm, hi = fp.detectorX_nm + fp.detectorW_nm;
+    let t = 0; while (fpWindowProbability(t) <= 0.02 && t < 2000) t += 0.05;
+    const tau = HB * t / (2 * M * s0 * s0), sig = s0 * Math.sqrt(1 + tau * tau), xbar = fp.x0_nm + fp.vGroupX_nm_fs * t;
+    let sum = 0; for (let x = lo; x <= hi; x += 0.001) sum += Math.exp(-((x - xbar) ** 2) / (2 * sig * sig)) / (Math.sqrt(2 * Math.PI) * sig) * 0.001;
+    check(`branching at ${E} eV, sigma0 ${s0} nm: window probability 2 %`, t < 2000 && Math.abs(sum - 0.02) < 1e-3, `t = ${t.toFixed(1)} fs, P = ${(100 * sum).toFixed(2)} %`);
+  }
+  fp.energy_eV = 1; fp.sigma0_nm = 2; try { fpUpdatePhysics(); } catch (e) {}
+}
+
+// 9. Detector damping by depth: 1 before the window, falling across it, constant after; e^(-gamma*depth/v_group).
+{
+  fp.absorbGamma_fs = 0.02;
+  const lo = fp.detectorX_nm - fp.detectorW_nm, hi = fp.detectorX_nm + fp.detectorW_nm, e = fp.absorbEdge_nm;
+  check('no damping before the window', fpAbsorbFactorX(lo - e - 0.01) === 1);
+  check('damping grows across the window', fpAbsorbFactorX(lo) > fpAbsorbFactorX(fp.detectorX_nm) && fpAbsorbFactorX(fp.detectorX_nm) > fpAbsorbFactorX(hi));
+  check('depth across the window = its width plus the edges', close(fpDetectorDepthX(hi + e + 1), 2 * fp.detectorW_nm + e, 1e-12));
+  check('amplitude after the window = exp(-gamma (2w + edge) / v_group)', close(fpAbsorbFactorX(hi + e + 1), Math.exp(-0.02 * (2 * fp.detectorW_nm + e) / fp.vGroupX_nm_fs), 1e-12));
+  let mono = true, prev = 1; for (let x = lo - 3; x < hi + 3; x += 0.01) { const f = fpAbsorbFactorX(x); if (f > prev + 1e-15) mono = false; prev = f; }
+  check('damping never increases with depth', mono);
+  const ratio = t => { const x = fp.detectorX_nm; fp.absorbGamma_fs = 0.02; const d = fpPsi2D(x, 0, t); fp.absorbGamma_fs = 0; const u = fpPsi2D(x, 0, t); fp.absorbGamma_fs = 0.02; return Math.hypot(d.re, d.im) / Math.hypot(u.re, u.im); };
+  check('damping does not depend on time', close(ratio(40), ratio(120), 1e-9), ratio(40).toFixed(4));
+  fp.absorbGamma_fs = 0;
 }
 
 console.log(`# pass ${pass}`); console.log(`# fail ${fail}`);

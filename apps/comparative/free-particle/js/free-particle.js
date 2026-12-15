@@ -409,6 +409,45 @@ function fpDetectorSectionProbabilities(t_fs) {
 
 // Smooth detector-window profile in x: 0 outside, ~1 in detector interior.
 // This acts as an effective proxy for an imaginary absorbing potential.
+// Depth into the detector window, F(x) = ∫_{−∞}^{x} profile(x') dx' (nm), for the smooth profile below.
+function fpDetectorDepthX(x_nm) {
+  const hw = Math.max(1e-6, fp.detectorW_nm);
+  const e = Math.max(1e-6, fp.absorbEdge_nm || 0);
+  const a = fp.detectorX_nm - hw - e;
+  const s = x_nm - a;
+  if (s <= 0) return 0;
+  if (s <= e) return 0.5 * (s - e / Math.PI * Math.sin(Math.PI * s / e));
+  if (s <= e + 2 * hw) return e / 2 + (s - e);
+  const r = s - e - 2 * hw;
+  if (r <= e) return e / 2 + 2 * hw + 0.5 * (r + e / Math.PI * Math.sin(Math.PI * r / e));
+  return e + 2 * hw;
+}
+
+// Absorbing detector, stationary picture: inside an imaginary potential −iW, a wave moving at
+// speed v loses amplitude as e^(−W·depth/(ħv)). With W = γħ and v = v_group the amplitude
+// factor is e^(−γ F(x)/v_group). It depends on depth only, not on the time since launch.
+function fpAbsorbFactorX(x_nm) {
+  const g = Math.max(0, fp.absorbGamma_fs);
+  if (!g) return 1;
+  return Math.exp(-g * fpDetectorDepthX(x_nm) / Math.max(1e-6, fp.vGroupX_nm_fs));
+}
+
+// Probability inside the detector window at time t, from the free packet (exact; the y factor integrates to 1).
+function fpErf(z) {
+  // Abramowitz–Stegun 7.1.26, |error| < 1.5e-7
+  const s = z < 0 ? -1 : 1; z = Math.abs(z);
+  const t = 1 / (1 + 0.3275911 * z);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+  return s * y;
+}
+function fpWindowProbability(t_fs) {
+  const hb = FP_HBAR_EV_FS, m = FP_MASS_EV, s0 = fp.sigma0_nm;
+  const tau = hb * t_fs / (2 * m * s0 * s0), sig = s0 * Math.sqrt(1 + tau * tau);
+  const xbar = fp.x0_nm + fp.vGroupX_nm_fs * t_fs;
+  const lo = fp.detectorX_nm - fp.detectorW_nm, hi = fp.detectorX_nm + fp.detectorW_nm;
+  return 0.5 * (fpErf((hi - xbar) / (Math.SQRT2 * sig)) - fpErf((lo - xbar) / (Math.SQRT2 * sig)));
+}
+
 function fpDetectorProfileX(x_nm) {
   const d = Math.abs(x_nm - fp.detectorX_nm);
   const hw = Math.max(1e-6, fp.detectorW_nm);
@@ -457,8 +496,7 @@ function fpPsi2D(x_nm, y_nm, t_fs) {
   const phase   = carrier + chirp - 0.5 * (Math.atan(tauX) + Math.atan(tauY));
   // Effective absorbing detector: local amplitude damping in detector window.
   // This is a pedagogical approximation to an imaginary potential region.
-  const absorbProfile = fpDetectorProfileX(x_nm);
-  const absorb = Math.exp(-Math.max(0, fp.absorbGamma_fs) * Math.max(0, t_fs) * absorbProfile);
+  const absorb = fpAbsorbFactorX(x_nm);
 
   return {
     re: absorb * amp * gauss * Math.cos(phase),
@@ -896,7 +934,7 @@ function fpRenderFactors(nx, ny, t) {
     const x = fp.xMin_nm + i / Math.max(1, nx - 1) * (fp.xMax_nm - fp.xMin_nm);
     const dx = x - (fp.x0_nm + fp.vGroupX_nm_fs * t);
     const q = dx * dx / (4 * sx * sx); // 1/(1 + iτ) = (1 − iτ)/(1 + τ²): width σ(t), chirp τ·q
-    xAmp[i] = amp * Math.exp(-q) * Math.exp(-Math.max(0, fp.absorbGamma_fs) * Math.max(0, t) * fpDetectorProfileX(x));
+    xAmp[i] = amp * Math.exp(-q) * fpAbsorbFactorX(x);
     xPhase[i] = fp.kx_nm * x + tx * q + phase0;
   }
   for (let j = 0; j < ny; j++) {
@@ -1952,15 +1990,10 @@ function fpStep(timestamp = performance.now()) {
       fpComputeGrid();
       // MW: "firing" is when sufficient probability has accumulated in window
       if (!fp.mwFired) {
-        const xd  = fp.detectorX_nm;
-        const hw  = fp.detectorW_nm;
-        const dxg = (fp.xMax_nm - fp.xMin_nm) / (fp.NX - 1);
-        let pw = 0;
-        for (let i = 0; i < fp.NX; i++) {
-          const xi = fp.xMin_nm + i * dxg;
-          if (xi >= xd - hw && xi <= xd + hw) pw += fp.prob[i] * dxg;
-        }
-        if (pw > 0.02) { // branch separation threshold ~ 2% probability in window
+        // Branches separate when the probability inside the detector window passes 2 %
+        // (exact, normalised, free packet; the drawn damping does not enter).
+        const pw = fpWindowProbability(fp.time_fs);
+        if (pw > 0.02) {
           const branchProb = fpDetectorSectionProbabilities(fp.time_fs).secMass;
           fp.mwFired          = true;
           fp.mwFireTime       = fp.time_fs;
@@ -2276,7 +2309,7 @@ function fpWireUI() {
   const sSlider = document.getElementById('fp-sigma-slider');
   const sInput  = document.getElementById('fp-sigma-input');
   function setSigma(val) {
-    val = Math.max(1, Math.min(20, parseFloat(val)));
+    val = Math.max(1, Math.min(10, parseFloat(val))); // at 10 nm the packet starts 4.6 σ₀ from the detector
     fp.sigma0_nm = val;
     if (sSlider) sSlider.value = val;
     if (sInput)  sInput.value  = val.toFixed(1);

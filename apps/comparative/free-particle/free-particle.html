@@ -815,8 +815,8 @@
       </div>
       <div class="slider-row" id="fp-sigma-row">
         <label title="Initial spatial width σ₀ of the Gaussian packet">Width σ₀:</label>
-        <input type="range" id="fp-sigma-slider" min="1" max="18" step="0.5" value="2" />
-        <input type="number" id="fp-sigma-input" min="1" max="20" step="0.5" value="2.0" />
+        <input type="range" id="fp-sigma-slider" min="1" max="10" step="0.5" value="2" />
+        <input type="number" id="fp-sigma-input" min="1" max="10" step="0.5" value="2.0" />
         <span class="unit">nm</span>
       </div>
       <div class="slider-row" id="fp-sigma-y-row">
@@ -1089,23 +1089,26 @@
       </p>
       <div class="math">i&hbar; &part;<sub>t</sub>&psi; = (H<sub>0</sub> &minus; iW)&psi;</div>
       <p>
-        This causes local amplitude decay at rate W/&hbar;: the probability
-        density &ldquo;leaks&rdquo; out of the detector region, representing
-        absorption.  In this simulation the analytic free-particle wavefunction
-        is multiplied by a smooth exponential damping factor inside the detector
-        window as a pedagogical approximation:
+        Inside the potential a wave loses amplitude at the rate W/&hbar;, so the
+        probability &ldquo;leaks&rdquo; out of the detector region: that is the
+        absorption. For a wave moving at speed v the time spent inside is the depth
+        reached divided by v, so in a steady state the amplitude falls with depth.
+        The app draws this by multiplying the free packet by a factor that depends
+        on depth only:
       </p>
-      <div class="math">&psi;<sub>eff</sub>(x,t) = e<sup>&minus;&gamma;&thinsp;t&thinsp;f(x)</sup>&thinsp;&psi;<sub>free</sub>(x,t)</div>
+      <div class="math">&psi;<sub>eff</sub>(x,t) = e<sup>&minus;&gamma;&thinsp;F(x)/v<sub>group</sub></sup>&thinsp;&psi;<sub>free</sub>(x,t)</div>
       <p>
-        where f(x) is a smooth profile that equals&nbsp;1 inside the detector
-        and tapers to&nbsp;0 outside over a narrow edge, and
-        &gamma;&nbsp;=&nbsp;0.02&nbsp;fs<sup>&minus;1</sup> is a fixed absorption
-        rate (corresponding to an imaginary-potential strength
-        W&nbsp;&asymp;&nbsp;&gamma;&hbar;&nbsp;&asymp;&nbsp;13&nbsp;meV).
-        This is not a numerical solution of the Schr&ouml;dinger equation. The damping
-        changes only the size of &psi;, not its phase, so it does not change the
-        pilot-wave velocity (&hbar;/m)&nbsp;Im(&part;<sub>x</sub>&psi;/&psi;): it shows
-        where the wave is absorbed, but it does not decide the clicks.
+        where F(x) is the depth into the detector window (it rises from 0 at the
+        front, through a smooth 1.5&nbsp;nm edge, to the full width), and
+        &gamma;&nbsp;=&nbsp;0.02&nbsp;fs<sup>&minus;1</sup>
+        (W&nbsp;=&nbsp;&gamma;&hbar;&nbsp;&asymp;&nbsp;13&nbsp;meV). At 1&nbsp;eV about
+        half the probability that crosses the window is absorbed on the way.
+        This is not a numerical solution of the Schr&ouml;dinger equation: a real
+        absorber would also reflect part of the wave, and the factor ignores the
+        spread of velocities in the packet. The factor changes only the size of
+        &psi;, not its phase, so it does not change the pilot-wave velocity
+        (&hbar;/m)&nbsp;Im(&part;<sub>x</sub>&psi;/&psi;): it shows where the wave is
+        absorbed, but it does not decide the clicks.
       </p>
       <h4>How each view decides a click</h4>
       <p>
@@ -1121,8 +1124,10 @@
         |&psi;|&sup2; inside the window. The damping drawn in the window shows where
         the wave is absorbed; it does not set the click time.
         <strong>Many Worlds:</strong> the branches separate when the probability inside
-        the window passes 2&nbsp;%; each pixel&rsquo;s branch has the weight of
-        |&psi;|&sup2; inside the window in that pixel.
+        the window (of the free packet, before any damping) passes 2&nbsp;%; each
+        pixel&rsquo;s branch has the weight of |&psi;|&sup2; inside the window in that
+        pixel. The branching therefore starts a little before the typical click time
+        of the other two views.
         In all three, the expected share of hits in each pixel is very nearly the same. Which moment counts as the arrival time is in general a subtle question in quantum mechanics [5]; the current is the standard answer when it does not change sign.
       </p>
 
@@ -1208,7 +1213,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.21"></script>
+<script src="js/free-particle.js?v=1.22"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1416,6 +1421,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.21"></script>
+<script type="module" src="js/template-adapter.js?v=1.22"></script>
 </body>
 </html>
