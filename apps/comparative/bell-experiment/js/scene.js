@@ -511,6 +511,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const firstLanded = firstIsA ? landedA : landedB;
     const outcomeA = run.A.isUp ? 1 : -1, outcomeB = run.B.isUp ? 1 : -1;
     const orthodox = state.interp === 'orthodox';
+    const pilotWave = state.interp === 'pilot-wave';
     registerEvents(travel);
 
     detA.position.z = -detDistA;
@@ -548,11 +549,15 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
             if (otherLandedFirst) { const w = conditionalWeights(run.phiA, run.phiB, partnerOutcome); const m = Math.max(w.up, w.down); out.ampUp = w.up / m; out.ampDown = w.down / m; }
           }
         }
-      } else {
+      } else if (pilotWave) {
         // before its magnet the packet takes the colour opposite to the partner's branch,
         // as far as the partner is inside one
         out.preColor.lerp(opposite(partner.inBranch, partnerColors), Math.abs(partner.inBranch));
         if (pastMag) { out.isPost = 1; const m = Math.max(own.up, own.down) || 1; out.ampUp = own.up / m; out.ampDown = own.down / m; }
+      } else {
+        // Many Worlds: retain both spatial branches with their unconditional marginal weights.
+        // Joint correlations are represented by the four global branches in the app readout.
+        if (pastMag) { out.isPost = 1; out.ampUp = 1; out.ampDown = 1; }
       }
       return out;
     }
@@ -565,7 +570,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     if (state.showNLCue) {
       const firstIn = firstIsA ? cs.A.inBranch : cs.B.inBranch;
       if (orthodox && firstLanded && !cycle.cueDetected) { cycle.cueDetected = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'detected'; }
-      if (!orthodox && Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'branch'; }
+      if (pilotWave && Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'branch'; }
     }
     {
       const fromA = cycle.flashFrom === 'A';
@@ -580,7 +585,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
 
     // Pilot Wave: the particles. Colour: the packet's colour before the magnet, then the
     // colour of the branch the particle is in.
-    const showP = state.showParticles && !orthodox;
+    const showP = state.showParticles && pilotWave;
     [
       [run.A, partA, tIdxA, colorsA, cs.A, lookA],
       [run.B, partB, tIdxB, colorsB, cs.B, lookB],

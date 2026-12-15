@@ -1,5 +1,10 @@
 # Bell Experiment — changelog
 
+## 2.3.0 · 2026-12-15
+- Added Many Worlds as a third view. The wave retains both spatial branches at each magnet; no branch is selected or removed.
+- Added a joint-outcome branch display with Born weights. Exactly zero-weight outcomes are omitted, so equal magnet angles show two anticorrelated branches rather than four.
+- Share URLs now preserve the Many Worlds view.
+
 ## 2.2.0 · 2026-12-15
 Quiz tab, on the shared quiz module.
 - Six questions: same axis; axes at right angles; 60° (75 opposite, not 67); turning the far magnet changes nothing on the near side; in Pilot Wave, where the second particle goes given its own position; and Bell's inequality in its simplest form (0°, 60°, 120°).
