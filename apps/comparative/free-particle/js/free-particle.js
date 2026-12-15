@@ -1515,43 +1515,52 @@ function fpMWChooseBranch(sectionIdx) {
   fpStartMWZoomLoop();
 }
 
+// Worlds after d detections followed in a row, each splitting into nSections branches.
+function fpWorldsCount(d) {
+  const nS = Math.max(2, fp.nSections || 2);
+  if (d <= 0) return '1';
+  const n = Math.pow(nS, d);
+  return n < 1e6 ? n.toLocaleString() : `${nS}^${d} ≈ ${n.toExponential(1).replace('e+', ' × 10^')}`;
+}
+function fpWorldsText(d) {
+  if (d <= 0) return '';
+  return d === 1
+    ? `Worlds so far: ${fpWorldsCount(1)}.`
+    : `After ${d} detections, each followed in one branch: ${fpWorldsCount(d)} worlds.`;
+}
+
 function fpUpdateMWStatus() {
   const el = document.getElementById('fp-mw-status');
   if (!el) return;
   const path  = fp.mwBranchPath;
-  const trail = path.map(s => '<b>S' + (s + 1) + '</b>').join(' -> ');
+  const trail = 'branch ' + path.map(s => '<b>' + (s + 1) + '</b>').join(' → ');
   const depthChosen = path.length;
   const depthNow    = depthChosen + (fp.mwWaitingForChoice && !fp.mwZoom ? 1 : 0);
   const nS          = Math.max(2, fp.nSections || 2);
-  const worldsAtDepth = Math.pow(nS, depthNow);
-  const branchesGenerated = depthNow * nS;
 
   if (!fp.mwFired) {
     el.innerHTML = '<span style="color:#475569">Approaching detector — branching will occur...</span>'
-      + (path.length ? '<br><span style="color:#64748b">Previously followed: ' + trail + '</span>' : '');
+      + (path.length ? '<br><span style="color:#64748b">Followed so far: ' + trail + '</span>' : '');
   } else if (fp.mwZoom?.complete) {
     el.innerHTML = '<span style="color:#34d399">Entered world: ' + trail + '</span>'
       + ' <span style="color:#64748b">— measurement complete; press Start for the next run.</span>';
   } else if (fp.mwZoom) {
-    el.innerHTML = '<span style="color:#38bdf8">Following S' + (fp.mwZoom.sectionIdx + 1)
-      + ' · other branches continue.</span>';
+    el.innerHTML = '<span style="color:#38bdf8">Following branch ' + (fp.mwZoom.sectionIdx + 1)
+      + ' of ' + nS + ' · the other branches continue.</span>';
   } else if (fp.mwWaitingForChoice) {
     const instruction = fp.mwChoiceMode === 'manual'
       ? 'Click a panel to enter that world.'
       : 'A branch will be followed automatically using its Born weight.';
     el.innerHTML =
       '<span style="color:#38bdf8">Universe branched. ' + instruction + '</span>'
-      + (path.length ? '<br><span style="color:#94a3b8">Path so far: ' + trail
-        + ' -> <b>?</b></span>' : '')
-      + '<br><span style="color:#64748b">Depth: ' + depthNow
-      + ' · Worlds at this depth: ' + worldsAtDepth.toLocaleString()
-      + ' · Branches generated: ' + branchesGenerated.toLocaleString() + '</span>';
+      + (path.length ? '<br><span style="color:#94a3b8">Followed so far: ' + trail
+        + ' → <b>?</b></span>' : '')
+      + '<br><span style="color:#64748b">This detection split the world into ' + nS
+      + ' branches, one per pixel. ' + fpWorldsText(depthNow) + '</span>';
   } else if (path.length) {
     el.innerHTML = '<span style="color:#34d399">Entered world: ' + trail + '</span>'
       + ' <span style="color:#64748b">- measurement complete; clock paused.</span>'
-      + '<br><span style="color:#64748b">Depth reached: ' + depthChosen
-      + ' · Worlds generated through this process: ' + worldsAtDepth.toLocaleString()
-      + ' · Branches generated: ' + branchesGenerated.toLocaleString() + '</span>';
+      + '<br><span style="color:#64748b">' + fpWorldsText(depthChosen) + '</span>';
   } else {
     el.innerHTML =
       '<span style="color:#475569">Approaching detector - branching will occur...</span>';
@@ -1580,6 +1589,9 @@ function fpBuildMWCanvases() {
       if (fp.mwWaitingForChoice && fp.mwChoiceMode === 'manual') fpMWChooseBranch(i);
     });
     wrap.appendChild(cnv);
+    const tag = document.createElement('span');
+    tag.className = 'mw-branch-tag';
+    wrap.appendChild(tag);
     grid.appendChild(wrap);
     _fpMWCanvases.push(cnv);
   }
@@ -1633,9 +1645,20 @@ function fpResizeMWCanvases() {
 
 function fpRenderMWGrid() {
   if (!_fpMWCanvases.length) fpBuildMWCanvases();
+  const N = _fpMWCanvases.length;
   _fpMWCanvases.forEach((cnv, i) => {
     const ctx = cnv.getContext('2d');
     if (ctx) fpRenderMWBranch(ctx, cnv.width, cnv.height, i);
+    // Each panel names its branch and its Born weight.
+    const tag = cnv.parentElement?.querySelector('.mw-branch-tag');
+    if (tag) {
+      const w = Array.isArray(fp._mwBranchProb) ? fp._mwBranchProb[i] : null;
+      const pct = Number.isFinite(w) ? (w * 100 < 1 && w > 0 ? '<1' : Math.round(w * 100)) + ' %' : '';
+      const narrow = (cnv.parentElement?.clientWidth || 999) < 200;
+      tag.textContent = (narrow ? `${i + 1}/${N}` : `Branch ${i + 1} of ${N}`) + (pct ? ` · ${pct}` : '');
+      tag.classList.toggle('mw-branch-tag--narrow', narrow);
+      tag.title = `Branch ${i + 1} of ${N}` + (pct ? `, Born weight ${pct}` : '');
+    }
   });
   fpRenderMWZoom();
 }
@@ -1846,6 +1869,16 @@ function fpUpdateInfoPanel() {
   ['fp-bpos-label','fp-bpos','fp-vbohm-label','fp-vbohm'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = isPilot ? '' : 'none';
+  });
+
+  // Many Worlds: number of branches per detection, and worlds after the detections followed so far.
+  const isMW = fp.interpMode === 'manyworlds';
+  const depth = (fp.mwBranchPath?.length || 0) + (fp.mwFired && fp.mwWaitingForChoice && !fp.mwZoom ? 1 : 0);
+  setTxt('fp-mwbranches', `${fp.nSections} per detection`);
+  setTxt('fp-mwworlds', fpWorldsCount(depth));
+  ['fp-mwbranches-label','fp-mwbranches','fp-mwworlds-label','fp-mwworlds'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isMW ? '' : 'none';
   });
 }
 

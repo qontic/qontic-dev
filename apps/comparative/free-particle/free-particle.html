@@ -681,6 +681,15 @@
       border-radius: var(--radius-sm);
       overflow: hidden;
     }
+    .mw-branch-tag {
+      position: absolute; top: 4px; left: 4px; z-index: 1;
+      padding: 2px 7px; border-radius: 4px;
+      font: 600 12px/1.3 Inter, system-ui, sans-serif;
+      color: #e2e8f0; background: rgba(2, 6, 23, 0.78);
+      pointer-events: none;
+    }
+    .mw-branch-tag--narrow { font-size: 11px; padding: 1px 5px; top: 2px; left: 2px; }
+    .qontic-light .mw-branch-tag { color: #0f172a; background: rgba(255, 255, 255, 0.88); }
     .canvas-wrap .mw-mini-wrap canvas {
       position: static;
       display: block;
@@ -965,6 +974,8 @@
           <span class="ig-l">k</span><span class="ig-v" id="fp-k">&mdash;</span>
           <span class="ig-l" id="fp-vbohm-label" title="Pilot Wave: the particle's velocity from the guidance equation">v<sub>particle</sub></span><span class="ig-v" id="fp-vbohm">&mdash;</span>
           <span class="ig-l">λ</span><span class="ig-v" id="fp-lambda">&mdash;</span>
+          <span class="ig-l" id="fp-mwbranches-label" title="Many Worlds: each detection splits the world into one branch per detector pixel">Branches</span><span class="ig-v" id="fp-mwbranches">&mdash;</span>
+          <span class="ig-l" id="fp-mwworlds-label" title="Many Worlds: worlds after the detections followed so far, one branch chosen each time">Worlds</span><span class="ig-v" id="fp-mwworlds">&mdash;</span>
           <span class="ig-l">vgr</span><span class="ig-v" id="fp-vgroup">&mdash;</span>
           <span class="ig-l">vph</span><span class="ig-v" id="fp-vphase">&mdash;</span>
         </div>
@@ -1197,7 +1208,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.19"></script>
+<script src="js/free-particle.js?v=1.20"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1405,6 +1416,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.19"></script>
+<script type="module" src="js/template-adapter.js?v=1.20"></script>
 </body>
 </html>

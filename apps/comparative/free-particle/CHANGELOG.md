@@ -1,5 +1,11 @@
 # Free Particle — changelog
 
+## 1.20 · 2026-12-15
+Many Worlds: the number of branches is shown (Pablo, 15 Dec).
+- Each branch panel is labelled with its number and Born weight, e.g. "Branch 3 of 6 · 32 %" ("3/6 · 32 %" on narrow panels).
+- Results panel, Many Worlds only: "Branches: 6 per detection" (one per detector pixel) and "Worlds": the number after the detections followed so far (6, 36, 216, …; written as a power above a million).
+- The status line says it in words ("This detection split the world into 6 branches, one per pixel. After 3 detections, each followed in one branch: 216 worlds.") and names branches by number instead of "S3". This replaces the unexplained "Depth · Worlds at this depth · Branches generated".
+
 ## 1.19 · 2026-12-13
 Bugs and wrong text from the five-student review of 1.18, and Pablo's decisions of 13 Dec.
 - The app opens in Orthodox, the first view on the switch.
