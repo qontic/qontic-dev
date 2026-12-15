@@ -102,5 +102,16 @@ const ref = JSON.parse(readFileSync(new URL('./published-reference.json', import
   check('ensemble of 500 runs: first is the sampled run, mean x near the packet centre', e.length === 500 && close(e[0].x, X0 + 0.092) && Math.abs(meanX - X0) < 0.1, String(meanX));
 }
 
+// 6. the numbers quoted in the quiz
+{
+  const weak = createModel({ coupling: 1, dur: 0 }).agreementProbability(), sharp = createModel({ coupling: 3, dur: 0 }).agreementProbability(), slow = createModel({ coupling: 3, dur: 1.5 }).agreementProbability();
+  check('quiz: record names the region in about 64, 97 and 84 runs out of 100 (weak, sharp, long interaction)', Math.abs(weak - 0.637) < 0.01 && Math.abs(sharp - 0.974) < 0.01 && Math.abs(slow - 0.842) < 0.01, `${weak} ${sharp} ${slow}`);
+  const rng = mulberry(99), m = createModel({ coupling: 3, dur: 1.5 }); let same = 0; const N = 60000;
+  for (let i = 0; i < N; i++) { const c = m.config(m.readoutEnd(), m.initial(sampleBornSeed(rng))); if (c.readoutRegion === c.systemRegion) same++; }
+  check('quiz: the long-interaction number agrees with 60,000 random runs within 4 standard errors', Math.abs(same / N - slow) < 4 * Math.sqrt(slow * (1 - slow) / N) + 0.004, String(same / N));
+  const w = createModel({ coupling: 3, dur: 0 }).readoutWeights();
+  check('quiz: sharp instant measurement gives about 25 records in 100 in channel A', Math.round(100 * w[0]) === 25);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

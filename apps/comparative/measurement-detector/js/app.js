@@ -4,10 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
+import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.3.0';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.2.0';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.2.0';
-import { createStage } from './view.js?v=2.2.0';
+import { APP_RELEASE } from './release.js?v=2.3.0';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.3.0';
+import { createStage } from './view.js?v=2.3.0';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -110,7 +112,7 @@ function renderStory() {
     } else if (state.interp === 'orthodox') {
       outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}.`;
     } else if (state.particleCount === 1) {
-      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} at the middle of the X–Y interaction${j === k ? '.' : ': the record does not match it, because the pointer packets overlap.'}`;
+      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} at the middle of the X–Y interaction${j === k ? '.' : `: the record does not match it, because ${model.separationRatio() >= 3 ? 'the system crossed a region boundary while the interaction was on' : 'the pointer packets overlap'}.`}`;
     } else {
       const match = state.starts.filter((s) => { const e = model.config(state.time, s); return e.readoutRegion === e.systemRegion; }).length;
       outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in at the middle of the X–Y interaction.`;
@@ -227,6 +229,22 @@ function shareUrl() {
   }).toString();
   return u.href;
 }
+
+// ---------------------------------------------------------------- quiz
+// A question puts the simulation in its own setting, at the start of a new run, stopped.
+function prepareFor({ model: over, view, plane }) {
+  stop();
+  for (const [name, value] of Object.entries({ ...DEFAULTS, ...over })) model.set(name, value);
+  state.interp = view; state.viewMode = plane; state.particleCount = 1;
+  state.projectionMode = view === 'pilot-wave' ? 'conditional' : 'marginal';
+  newRun(); syncControls(); draw();
+}
+mountQonticQuiz({
+  panel: $('#quiz'), tab: $('.tabs [data-view="quiz"]'), simulationTab: $('.tabs [data-view="sim"]'),
+  intro: QUIZ_INTRO, score: true, shareLink: true, shuffle: true,
+  questions: measurementQuestions({ prepare: prepareFor }),
+  onWatch: () => start(),
+});
 
 mountQonticMedia({
   stage: $('.visualization'),

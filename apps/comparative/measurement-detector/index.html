@@ -8,7 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/measurement.css?v=2.2.0">
+<link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
+<link rel="stylesheet" href="css/measurement.css?v=2.3.0">
 </head>
 <body class="wpm-app">
 <main class="shell">
@@ -17,6 +18,7 @@
   <button class="active" type="button" data-view="sim" aria-pressed="true">Simulation</button>
   <button type="button" data-view="physics" aria-pressed="false">Physics</button>
   <button type="button" data-view="rationale" aria-pressed="false">Rationale</button>
+  <button type="button" data-view="quiz" aria-pressed="false">Quiz</button>
 </nav>
 
 <section class="lab qontic-workspace" data-panel="sim">
@@ -131,6 +133,8 @@
   </div>
 </section>
 
+<section id="quiz" class="hidden" data-panel="quiz" aria-label="Quiz"></section>
+
 <section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="physics">
   <h2>A position measurement in two steps</h2>
   <p>The app follows three coordinates. <b>X is the system</b>: a packet that moves to the right through a row of fixed position regions. <b>Y is the pointer</b>: the first interaction shifts it by an amount that depends on the region the system is in. <b>Z is the record</b>: the second interaction reads the pointer and stores the result in one of several well-separated channels.</p>
@@ -172,7 +176,7 @@
 
   <h2>How each view describes a run</h2>
   <p><b>Orthodox.</b> The standard formalism predicts the record; it gives no picture of what the system, pointer and record do before it. The wave function gives the probabilities of the records. In this app the end of the Y–Z interaction is taken as the moment of the measurement: one record is drawn with those probabilities, and the wave function is reduced to the part that goes with it. Where to place this moment is a choice the formalism leaves open.</p>
-  <p><b>Pilot Wave.</b> The system, pointer and record have a definite configuration (X, Y, Z) at all times, guided by the wave. The record is the channel the configuration ends in. Nothing is reduced: the whole wave remains, and the other channels are empty. In a weak measurement the record can differ from the region X was in, because the pointer packets overlap.</p>
+  <p><b>Pilot Wave.</b> The system, pointer and record have a definite configuration (X, Y, Z) at all times, guided by the wave. The record is the channel the configuration ends in. Nothing is reduced: the whole wave remains, and the other channels are empty. The record can differ from the region X was in: in a weak measurement because the pointer packets overlap, and with a long interaction because the system crosses a region boundary while the interaction is on.</p>
   <p><b>Many Worlds.</b> Only the wave exists and it is never reduced. When the readout ends, each record channel is a branch. The app shows the branches in separate panels, each with its weight, the integral of |Ψ|² over that branch.</p>
   <p>The three views show the same run. The record drawn in the Orthodox view is the channel that the Pilot Wave configuration ends in. Both are distributed as |Ψ|², so the statistics are the same; the Orthodox view does not say that a particle causes the reduction.</p>
 
@@ -210,6 +214,6 @@
   <p>Theories in which the wave function collapses by itself are different: they change the predictions, and experiments can test them. They are not shown in this app.</p>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.2.0"></script>
+<script type="module" src="js/app.js?v=2.3.0"></script>
 </body>
 </html>

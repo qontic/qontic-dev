@@ -141,6 +141,16 @@ export function createModel(overrides = {}) {
     return Array.from(weights, (v) => v / sum);
   }
 
+  /**
+   * Probability that the record names the region the system was in (at the middle of the X-Y
+   * interaction), from a low-discrepancy sample of the initial distribution.
+   */
+  function agreementProbability(count = 20000) {
+    let same = 0; const t = readoutEnd();
+    for (const seed of waveSeeds(count)) { const c = config(t, initial(seed)); if (c.readoutRegion === c.systemRegion) same++; }
+    return same / count;
+  }
+
   /** Plot ranges in x and y that keep every pointer packet in view. */
   function ranges() {
     const end = tmax(), centers = aq.map((_, q) => nominalY(q, end)), pad = 3.2 * p.sy;
@@ -169,7 +179,7 @@ export function createModel(overrides = {}) {
     set(name, value) { p[name] = value; if (name === 'regionCount' || name === 'partitionMode') rebuild(); },
     get cutsZ() { return cutsZ; }, get aq() { return aq; },
     tCentre, zoneCountScale, shiftScale, strongReadoutScale, separationRatio, couplingProgress, detectorCuts, regionAt, history, nominalY,
-    readoutStart, readoutEnd, tmax, readoutProgress, readoutYCuts, readoutBin, zCenter, initial, pointerY, config, readoutWeights, ranges, phase, ensemble,
+    readoutStart, readoutEnd, tmax, readoutProgress, readoutYCuts, readoutBin, zCenter, initial, pointerY, config, readoutWeights, agreementProbability, ranges, phase, ensemble,
   };
 }
 

@@ -1,5 +1,10 @@
 # Weak Position Measurement: changelog
 
+## 2.3.0 (2026-12-15): Quiz tab
+
+- New Quiz tab on the shared quiz module: seven questions to answer before watching (weak against sharp, the weights of the records, a long interaction, and what each view says after the readout). The numbers in the answers are computed from the model. `?quiz=1` opens on the quiz.
+- The line below the picture gave the wrong reason when the record did not match the region in a sharp measurement. It said the pointer packets overlap. With resolved packets the cause is the system crossing a region boundary while the interaction is on; the line and the Physics text now say so.
+
 ## 2.2.0 (2026-12-15): picture shape and resizable picture
 
 - The picture is at most 1.8 times as wide as it is high. In 2.1.0 it took the whole window width, which was too wide on a large screen.
