@@ -1,5 +1,11 @@
 # Free Particle — changelog
 
+## 1.21 · 2026-12-15
+Pablo, 15 Dec: branches in the Results panel; a more compact Branching box.
+- Results panel, Many Worlds: "Branches: N per detection" and "Worlds: …" now sit at the top, on their own line under Detected and Runs, instead of in the middle of the list.
+- Branching settings are two plain rows (Follow branch, and at Expert Time in grid) with no framed box, heading or help paragraph; the help is in the rows' tooltips.
+- Fix: after a view switch the Results panel and histogram showed 0 until the next run, although the counts were kept. They now show the kept counts at once.
+
 ## 1.20 · 2026-12-15
 Many Worlds: the number of branches is shown (Pablo, 15 Dec).
 - Each branch panel is labelled with its number and Born weight, e.g. "Branch 3 of 6 · 32 %" ("3/6 · 32 %" on narrow panels).

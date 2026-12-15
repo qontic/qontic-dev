@@ -1876,10 +1876,8 @@ function fpUpdateInfoPanel() {
   const depth = (fp.mwBranchPath?.length || 0) + (fp.mwFired && fp.mwWaitingForChoice && !fp.mwZoom ? 1 : 0);
   setTxt('fp-mwbranches', `${fp.nSections} per detection`);
   setTxt('fp-mwworlds', fpWorldsCount(depth));
-  ['fp-mwbranches-label','fp-mwbranches','fp-mwworlds-label','fp-mwworlds'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = isMW ? '' : 'none';
-  });
+  const counts = document.getElementById('fp-mw-counts');
+  if (counts) counts.hidden = !isMW;
 }
 
 // ---------------------------------------------------------------------------
@@ -2247,6 +2245,8 @@ function fpWireUI() {
       fpFullReset();
       Object.assign(fp, kept);
       fpManageMWView();
+      fpUpdateInfoPanel();
+      fpRender();
     });
   });
 

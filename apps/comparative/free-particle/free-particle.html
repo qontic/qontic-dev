@@ -736,7 +736,7 @@
   </style>
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.1">
-  <link rel="stylesheet" href="template-adapter.css?v=11">
+  <link rel="stylesheet" href="template-adapter.css?v=12">
 </head>
 <body>
 
@@ -841,20 +841,18 @@
     </div>
 
     <section id="fp-mw-controls" class="fp-mw-controls" aria-label="Many-Worlds branching" hidden>
-      <h3>Branching</h3>
-      <label class="fp-mw-control-row" for="fp-mw-choice-mode">
+      <label class="fp-mw-control-row" for="fp-mw-choice-mode" title="Random: the branch followed is drawn with the pixels' Born weights. Manual: click a panel to enter that world.">
         <span>Follow branch</span>
-        <select id="fp-mw-choice-mode" aria-label="Many-Worlds branch selection">
+        <select id="fp-mw-choice-mode" aria-label="Many Worlds: branch to follow">
           <option value="auto" selected>Random (Born)</option>
           <option value="manual">Manual</option>
         </select>
       </label>
-      <label class="fp-mw-control-row" for="fp-mw-choice-delay">
+      <label class="fp-mw-control-row" for="fp-mw-choice-delay" title="How long the branch panels stay on screen before one is followed (Random)">
         <span>Time in grid</span>
         <input id="fp-mw-choice-delay" type="range" min="0.5" max="5" step="0.1" value="1.5" />
         <output id="fp-mw-choice-delay-value" for="fp-mw-choice-delay">1.5 s</output>
       </label>
-      <small>Random follows detector-pixel Born weights. Manual waits for a panel click.</small>
     </section>
 
     <!-- ── Simulation controls ───────────────────────────────────── -->
@@ -966,6 +964,10 @@
           <span>Detected: <b id="fp-detected">No</b></span>
           <span>Runs: <b id="fp-ntrials">0</b></span>
         </div>
+        <div class="info-top fp-mw-counts" id="fp-mw-counts" hidden>
+          <span title="Many Worlds: each detection splits the world into one branch per detector pixel">Branches: <b id="fp-mwbranches">&mdash;</b></span>
+          <span title="Many Worlds: worlds after the detections followed so far, one branch chosen each time">Worlds: <b id="fp-mwworlds">&mdash;</b></span>
+        </div>
         <div class="info-grid">
           <span class="ig-l">Time</span><span class="ig-v" id="fp-time">0.0 fs</span>
           <span class="ig-l">σ(t)</span><span class="ig-v" id="fp-sigma">&mdash;</span>
@@ -974,8 +976,6 @@
           <span class="ig-l">k</span><span class="ig-v" id="fp-k">&mdash;</span>
           <span class="ig-l" id="fp-vbohm-label" title="Pilot Wave: the particle's velocity from the guidance equation">v<sub>particle</sub></span><span class="ig-v" id="fp-vbohm">&mdash;</span>
           <span class="ig-l">λ</span><span class="ig-v" id="fp-lambda">&mdash;</span>
-          <span class="ig-l" id="fp-mwbranches-label" title="Many Worlds: each detection splits the world into one branch per detector pixel">Branches</span><span class="ig-v" id="fp-mwbranches">&mdash;</span>
-          <span class="ig-l" id="fp-mwworlds-label" title="Many Worlds: worlds after the detections followed so far, one branch chosen each time">Worlds</span><span class="ig-v" id="fp-mwworlds">&mdash;</span>
           <span class="ig-l">vgr</span><span class="ig-v" id="fp-vgroup">&mdash;</span>
           <span class="ig-l">vph</span><span class="ig-v" id="fp-vphase">&mdash;</span>
         </div>
@@ -1208,7 +1208,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.20"></script>
+<script src="js/free-particle.js?v=1.21"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1416,6 +1416,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.20"></script>
+<script type="module" src="js/template-adapter.js?v=1.21"></script>
 </body>
 </html>
