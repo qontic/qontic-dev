@@ -136,6 +136,14 @@ function renderStory() {
   $('#liveLine').textContent = lastOutcome
     ? `Last pair: ${lastOutcome.first} fired first. A gave ${lastOutcome.a}, B gave ${lastOutcome.b}.`
     : 'No pair counted yet.';
+  const branchPanel = $('#mwBranches');
+  if (branchPanel) {
+    const probs = singletProbs(state.phiA, state.phiB);
+    const entries = [['pp','A + / B +','A +','B +'],['pm','A + / B −','A +','B −'],['mp','A − / B +','A −','B +'],['mm','A − / B −','A −','B −']];
+    const active = entries.filter(([key]) => probs[key] > 1e-10);
+    branchPanel.hidden = state.interp !== 'many-worlds';
+    branchPanel.innerHTML = `<div class="mw-branch-heading">Joint branches <span>${active.length} nonzero ${active.length === 1 ? 'branch' : 'branches'}</span></div><div class="mw-branch-list">${active.map(([key,label,a,b]) => `<div class="mw-branch-card"><strong>${label}</strong><span>${(100*probs[key]).toFixed(1)}%</span><small>${a} at A · ${b} at B</small></div>`).join('')}</div><small class="mw-branch-note">All listed branches persist. Weights are Born probabilities, not frequencies from a selected run.</small>`;
+  }
 }
 
 // ---------------------------------------------------------------- labels on the picture
