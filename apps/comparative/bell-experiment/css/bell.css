@@ -1,0 +1,135 @@
+/* Bell Experiment: app-scoped styles. Shared layout comes from qontic-app.css. */
+body.bell-app *, body.bell-app *::before, body.bell-app *::after { box-sizing: border-box; }
+body.bell-app {
+  margin: 0;
+  background: radial-gradient(circle at 70% -10%, #17354b 0, #07111c 42%, #040a11);
+  color: #d9edf7;
+  font: 14px Inter, Arial, sans-serif;
+}
+body.bell-app.qontic-light { background: #eef3f6; color: #183747; }
+:root.qontic-light { --qontic-panel-background: #ffffff; --qontic-panel-border: #b9cdd6; --qontic-text: #183747; --qontic-muted: #5f7684; }
+.bell-app .shell { max-width: 1680px; margin: auto; padding: 0 18px 20px; }
+.bell-app .hidden { display: none !important; }
+
+/* ---- controls */
+.bell-app .control-tab-body { margin-top: -1px; }
+.bell-app .control-pane { display: grid; gap: 10px; }
+.bell-app .control-row { display: grid; grid-template-columns: 104px 1fr 52px; align-items: center; gap: 7px; color: #afc4d3; font-size: 13px; }
+.bell-app .control-row input[type=range] { width: 100%; }
+.bell-app .control-row output { text-align: right; color: #66dce8; font-variant-numeric: tabular-nums; }
+.bell-app .control-row.side-a output { color: #44ddff; }
+.bell-app .control-row.side-b output { color: #ff9966; }
+.bell-app .presets { display: flex; gap: 4px; margin-top: -4px; }
+.bell-app .presets button { flex: 1; min-width: 0; padding: 3px 0; font-size: 12px; }
+.bell-app .core-hint { margin: 0; color: #8299aa; font-size: 12px; line-height: 1.45; }
+.bell-app .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #244052; color: #afc4d3; font-size: 13px; }
+.bell-app .toggle { position: relative; flex: none; width: 38px; height: 21px; border: 1px solid #31556c; border-radius: 99px; background: #07131e; cursor: pointer; }
+.bell-app .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; border-radius: 50%; background: #7891a4; transition: .15s; }
+.bell-app .toggle[aria-pressed=true] { border-color: #55d8e6; background: #173e4c; }
+.bell-app .toggle[aria-pressed=true]::after { left: 20px; background: #72e4ed; }
+.qontic-light.bell-app .control-row,
+.qontic-light.bell-app .toggle-row { color: #35505f; border-color: #d3e0e6; }
+.qontic-light.bell-app .control-row output { color: #0b6f7d; }
+.qontic-light.bell-app .control-row.side-a output { color: #0a6f86; }
+.qontic-light.bell-app .control-row.side-b output { color: #a3501c; }
+.qontic-light.bell-app .core-hint { color: #5f7684; }
+.qontic-light.bell-app .toggle { background: #eef4f6; border-color: #aec2cb; }
+
+/* ---- stage: picture on the left, results column on the right, caption below */
+.bell-app .visualization { position: relative; overflow: hidden; background: #07101e; }
+.qontic-light.bell-app .visualization { background: #f6f9fb; }
+.bell-app .stage-row { display: grid; grid-template-columns: minmax(0, 1fr) 250px; }
+.bell-app .canvas-host { position: relative; width: 100%; height: clamp(360px, calc(100dvh - 250px), 760px); overflow: hidden; touch-action: none; }
+.bell-app .visualization.results-min .stage-row { grid-template-columns: minmax(0, 1fr) 34px; }
+.bell-app .visualization.results-min .results-body { display: none; }
+.bell-app .visualization.results-min .results-head strong { display: none; }
+
+.bell-app .tag span { white-space: pre; }
+.bell-app .tag { position: absolute; top: 10px; z-index: 3; pointer-events: none; font: 12px ui-monospace, Menlo, Consolas, monospace; padding: 5px 9px; border-radius: 6px; background: rgba(4, 10, 30, .80); white-space: nowrap; }
+.bell-app .tag-a { color: #44ddff; border: 1px solid rgba(68, 221, 255, .3); }
+.bell-app .tag-b { color: #ff9966; border: 1px solid rgba(255, 153, 102, .3); }
+.bell-app .tag.first.tag-a { border-color: rgba(68, 221, 255, .85); }
+.bell-app .tag.first.tag-b { border-color: rgba(255, 153, 102, .85); }
+.bell-app .tag .order { margin-left: 6px; font-size: 10px; color: #7890b0; }
+.bell-app .tag.first .order { color: #ffee44; }
+.bell-app .tag .legend { display: flex; gap: 10px; margin-top: 3px; font-size: 11px; color: #b8d4ff; }
+.bell-app .tag .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; }
+.bell-app .cue { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none; opacity: 0; font: 11px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .03em; color: #ffe688; background: rgba(35, 25, 6, .86); border: 1px solid rgba(255, 230, 136, .55); border-radius: 5px; padding: 4px 10px; white-space: nowrap; }
+.bell-app .stage-hint { position: absolute; left: 10px; bottom: 8px; z-index: 3; pointer-events: none; font-size: 11px; color: #7890b0; }
+.qontic-light.bell-app .tag { background: rgba(255, 255, 255, .88); }
+.qontic-light.bell-app .tag-a { color: #0a6f86; }
+.qontic-light.bell-app .tag-b { color: #a3501c; }
+.qontic-light.bell-app .tag .legend { color: #35505f; }
+.qontic-light.bell-app .tag .order { color: #5f7684; }
+.qontic-light.bell-app .tag.first .order { color: #8a6100; }
+.qontic-light.bell-app .cue { color: #6b4a00; background: rgba(255, 246, 214, .95); border-color: #c79a2a; }
+.qontic-light.bell-app .stage-hint { color: #5f7684; }
+
+.bell-app .results { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid #23465a; font-size: 12px; color: #a9becd; }
+.bell-app .results-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 9px; background: #102839; }
+.bell-app .results-head strong { font-size: 12px; color: #d9edf7; }
+.bell-app .results-head button { border: 0; background: transparent; color: #9edce5; cursor: pointer; font-size: 15px; }
+.bell-app .results-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 10px; min-height: 0; }
+.bell-app .results-grid { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; }
+.bell-app .results-grid output { color: #f0ca61; text-align: right; font-variant-numeric: tabular-nums; }
+.bell-app .results-note { margin: 0; color: #7f98a7; }
+.bell-app .bars { flex: 1; display: grid; grid-template-rows: repeat(4, 1fr); gap: 8px; min-height: 0; }
+.bell-app .bar { display: flex; flex-direction: column; min-height: 0; }
+.bell-app .bar-label { display: flex; justify-content: space-between; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.bell-app .bar-track { position: relative; flex: 1; min-height: 8px; border-radius: 4px; background: rgba(15, 30, 70, .6); }
+.bell-app .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; opacity: .75; }
+.bell-app .bar-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: #e8f2ff; }
+.bell-app .results-key { display: flex; align-items: center; gap: 6px; color: #7f98a7; }
+.bell-app .results-key i { display: inline-block; width: 2px; height: 12px; background: #e8f2ff; }
+.qontic-light.bell-app .results { border-left-color: #c9d9e0; color: #35505f; }
+.qontic-light.bell-app .results-head { background: #dcebf1; }
+.qontic-light.bell-app .results-head strong { color: #183747; }
+.qontic-light.bell-app .results-head button { color: #1d5a73; }
+.qontic-light.bell-app .results-grid output { color: #9a6200; }
+.qontic-light.bell-app .bar-track { background: #e3ecf1; }
+.qontic-light.bell-app .bar-label span:first-child { filter: brightness(.62) saturate(1.4); }
+.qontic-light.bell-app .bar-mark, .qontic-light.bell-app .results-key i { background: #183747; }
+.qontic-light.bell-app .results-note, .qontic-light.bell-app .results-key { color: #5f7684; }
+
+.bell-app .story { padding: 10px 14px 12px; border-top: 1px solid #23465a; font-size: 14px; line-height: 1.5; }
+.bell-app .story p { margin: 0; }
+.bell-app .story-live { margin-top: 4px !important; color: #d6e9f2; font-variant-numeric: tabular-nums; min-height: 1.5em; }
+.bell-app .story b { color: #7cecff; font-weight: 600; }
+.qontic-light.bell-app .story { border-top-color: #c9d9e0; }
+.qontic-light.bell-app .story-live { color: #183747; }
+.qontic-light.bell-app .story b { color: #075c69; }
+
+/* ---- reading tabs */
+.bell-app .details-panel { max-width: 860px; margin: 0 auto; padding: 18px 26px 24px; line-height: 1.6; font-size: 15px; }
+.bell-app .details-panel h2 { margin: 22px 0 6px; font-size: 17px; color: #7cecff; }
+.bell-app .details-panel h2:first-child { margin-top: 4px; }
+.qontic-light.bell-app .details-panel h2 { color: #075c69; }
+.bell-app .details-panel a { color: #70e2ed; }
+.qontic-light.bell-app .details-panel a { color: #0b6f7d; }
+.bell-app .formula { text-align: center; font-size: 16px; }
+.bell-app .references { font-size: 13.5px; }
+.bell-app .references li { margin: 4px 0; }
+.bell-app .references li.ref-flash { outline: 2px solid #f0ca61; outline-offset: 3px; border-radius: 3px; }
+.bell-app .trade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 10px 0; }
+.bell-app .trade > div { border: 1px solid #2b4e63; border-radius: 8px; padding: 8px 11px; font-size: 13.5px; line-height: 1.45; }
+.bell-app .trade h3 { margin: 0 0 4px; font-size: 14px; color: #7cecff; }
+.bell-app .trade p { margin: 3px 0; }
+.qontic-light.bell-app .trade > div { border-color: #c9d9e0; }
+.qontic-light.bell-app .trade h3 { color: #075c69; }
+
+@media (max-width: 900px) {
+  .bell-app .stage-row, .bell-app .visualization.results-min .stage-row { grid-template-columns: 1fr; }
+  .bell-app .results { border-left: 0; border-top: 1px solid #23465a; }
+  .bell-app .visualization.results-min .results-head strong { display: inline; }
+  .bell-app .bars { grid-template-rows: none; }
+  .bell-app .bar-track { flex: none; height: 12px; }
+}
+@media (max-width: 760px) {
+  .bell-app .shell { padding: 0 10px 14px; }
+  .bell-app .canvas-host { height: 400px; }
+  .bell-app .tag { font-size: 10.5px; padding: 4px 6px; }
+  .bell-app .tag .legend, .bell-app .tag .wide { display: none; }
+  .bell-app .stage-hint { font-size: 10px; }
+  .bell-app .cue { top: 44px; white-space: normal; text-align: center; width: 86%; }
+  .bell-app .details-panel { padding: 14px 14px 20px; font-size: 14px; }
+}

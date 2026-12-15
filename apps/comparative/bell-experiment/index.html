@@ -1,28 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bell Experiment — Q-Ontic Lab</title>
-    <meta name="description" content="Interactive visualization of the Bell experiment with two entangled spin-½ particles flying apart. Explore Copenhagen wavefunction collapse and Bohmian pilot-wave non-local guidance." />
-    <meta property="og:title" content="Bell Experiment — Quantum Entanglement" />
-    <meta property="og:description" content="Visualise EPR/Bell entanglement through two interpretations: Copenhagen wavefunction collapse and Bohmian pilot-wave non-local guidance. Two colored spinor branches superimpose on each particle until measurement." />
-    <meta property="og:type" content="website" />
-    <link rel="stylesheet" href="../../../shared/back-home.css" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛</text></svg>" />
-    <style>
-      html, body, #root {
-        width: 100%; height: 100%;
-        overflow: hidden;
-        display: flex; flex-direction: column;
-        margin: 0; padding: 0;
-      }
-    </style>
-    <script defer src="../../../shared/back-home.js"></script>
-    <script type="module" crossorigin src="./assets/index-nTtBhCFd.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DRrV8hpS.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bell Experiment — Q-Ontic Lab</title>
+<meta name="description" content="Two entangled spin-½ particles fly apart to two Stern–Gerlach magnets set at adjustable angles. Count the coincidences, compare with the quantum correlation, and see how the Orthodox and Pilot Wave views describe a run.">
+<link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
+<link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
+<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
+<link rel="stylesheet" href="css/bell.css?v=2.0.0">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body class="bell-app">
+<main class="shell">
+<header><div><p class="eyebrow">Q-Ontic · Entanglement</p><h1>Bell Experiment</h1></div></header>
+<nav class="tabs" aria-label="App sections">
+  <button class="active" type="button" data-view="sim" aria-pressed="true">Simulation</button>
+  <button type="button" data-view="physics" aria-pressed="false">Physics</button>
+  <button type="button" data-view="rationale" aria-pressed="false">Rationale</button>
+</nav>
+
+<section class="lab qontic-workspace" data-panel="sim">
+  <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
+    <section class="always-controls" aria-label="Simulation controls">
+      <qontic-controls interpretations="cpn,pw" interpretation="cpn" running="true" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core"></qontic-controls>
+    </section>
+    <div class="control-tab-body qontic-control-body">
+      <div class="control-pane" data-control-pane="core">
+        <label class="control-row side-a" title="Axis of the magnet on side A (left). 0° measures along +y, 90° along +x.">
+          <span>Magnet A angle</span><input id="phiA" type="range" min="0" max="180" step="1" value="0" aria-label="Angle of magnet A in degrees"><output id="phiAOut">0°</output>
+        </label>
+        <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet A angle presets" data-presets="A"></div>
+        <label class="control-row side-b" title="Axis of the magnet on side B (right). 0° measures along +y, 90° along +x.">
+          <span>Magnet B angle</span><input id="phiB" type="range" min="0" max="180" step="1" value="90" aria-label="Angle of magnet B in degrees"><output id="phiBOut">90°</output>
+        </label>
+        <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet B angle presets" data-presets="B"></div>
+        <p class="core-hint">Changing an angle or a distance empties the record.</p>
+      </div>
+
+      <div class="control-pane hidden" data-control-pane="advanced">
+        <label class="control-row side-a" title="Distance from the source to screen A. The closer screen fires first.">
+          <span>Screen A distance</span><input id="distA" type="range" min="2" max="20" step="0.1" value="7" aria-label="Distance of screen A from the source"><output id="distAOut">7.0</output>
+        </label>
+        <label class="control-row side-b" title="Distance from the source to screen B. The closer screen fires first.">
+          <span>Screen B distance</span><input id="distB" type="range" min="2" max="20" step="0.1" value="14" aria-label="Distance of screen B from the source"><output id="distBOut">14.0</output>
+        </label>
+        <p class="core-hint">The closer screen fires first. A screen can also be dragged in the picture.</p>
+      </div>
+
+      <div class="control-pane hidden" data-control-pane="display">
+        <div class="toggle-row"><span>Wave</span><button class="toggle" type="button" data-toggle="showWave" aria-pressed="true" aria-label="Show the wave"></button></div>
+        <label class="control-row" title="Brightness of the wave">
+          <span>Wave brightness</span><input id="waveBright" type="range" min="0.2" max="4" step="0.05" value="1" aria-label="Wave brightness"><output id="waveBrightOut">1.00</output>
+        </label>
+        <div class="toggle-row" data-only="pilot-wave"><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Show the particles and their paths"></button></div>
+        <div class="toggle-row" title="Draws a line and a label at the moment the first detector fires."><span>Mark the first detection</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the moment the first detector fires"></button></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="visualization qontic-stage qontic-panel">
+    <div class="stage-row">
+      <div class="canvas-host" id="stageHost">
+        <div class="tag tag-a" id="tagA"><div><span id="tagAText"></span><span class="order" id="tagAOrder"></span></div><div class="legend" id="legendA"></div></div>
+        <div class="tag tag-b" id="tagB"><div><span id="tagBText"></span><span class="order" id="tagBOrder"></span></div><div class="legend" id="legendB"></div></div>
+        <div class="cue" id="cue" aria-hidden="true"></div>
+        <div class="stage-hint">Drag a screen to move it · drag elsewhere to turn · scroll to zoom</div>
+      </div>
+      <section class="results" data-results-panel aria-label="Results">
+        <div class="results-head"><strong>Coincidences</strong><button type="button" data-results-collapse aria-label="Minimise results" title="Minimise">−</button></div>
+        <div class="results-body">
+          <div class="results-grid">
+            <span>Pairs counted</span><output data-result="n">0</output>
+            <span>Angle between magnets</span><output data-result="delta">90°</output>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="results-key"><i></i><span>quantum prediction</span></div>
+          <div class="results-grid">
+            <span>Correlation, counted</span><output data-result="cObs">—</output>
+            <span>Correlation, predicted</span><output data-result="cQM">0.000</output>
+          </div>
+          <p class="results-note" data-result="note"></p>
+        </div>
+      </section>
+    </div>
+    <div class="story" id="story" aria-live="polite">
+      <p id="viewCaption"></p>
+      <p class="story-live" id="liveLine" aria-live="off"></p>
+    </div>
+  </div>
+</section>
+
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="physics">
+  <h2>The experiment</h2>
+  <p>A source at the centre sends out pairs of spin-½ particles in the singlet state,</p>
+  <p class="formula">|Ψ⟩ = ( |↑⟩<sub>A</sub>|↓⟩<sub>B</sub> − |↓⟩<sub>A</sub>|↑⟩<sub>B</sub> ) / √2.</p>
+  <p>Particle A flies to the left and particle B to the right. Each passes a Stern–Gerlach magnet and lands on a screen. The magnet sends the particle up or down along its own axis, so each side gives one of two results, written + and −. The axes lie in the plane across the beam, at angles φ<sub>A</sub> and φ<sub>B</sub>. The screen that is closer to the source fires first.</p>
+
+  <h2>What quantum mechanics predicts</h2>
+  <p>With Δφ = φ<sub>A</sub> − φ<sub>B</sub>, the probabilities of the four joint results are</p>
+  <p class="formula">P(+,−) = P(−,+) = ½ cos²(Δφ/2), &nbsp; P(+,+) = P(−,−) = ½ sin²(Δφ/2),</p>
+  <p>and the correlation, the average of the product of the two results, is</p>
+  <p class="formula">C(φ<sub>A</sub>, φ<sub>B</sub>) = −cos Δφ.</p>
+  <p>With the same axis on both sides the results are always opposite. At 90° they are uncorrelated. On each side alone, + and − come up half the time each, whatever the other magnet is set to: the settings cannot be used to send a signal. The correlations appear only when the two records are compared.</p>
+  <p>The column on the right of the simulation counts the four joint results and marks the predicted fraction of each.</p>
+
+  <h2>Bell's inequality</h2>
+  <p>Suppose that the result on each side depends only on that side's own setting and on whatever the pair carries from the source. Bell showed in 1964 that no such account can give the correlation above for every pair of angles.<sup><a href="#ref-1">1</a></sup> In the form of Clauser, Horne, Shimony and Holt, with two settings a, a′ on side A and two settings b, b′ on side B, any such account obeys<sup><a href="#ref-2">2</a></sup></p>
+  <p class="formula">S = | C(a,b) − C(a,b′) + C(a′,b) + C(a′,b′) | ≤ 2.</p>
+  <p>For spin ½, quantum mechanics gives S = 2√2 ≈ 2.83 at a = 0°, a′ = 90°, b = 45°, b′ = 135°. Experiments agree with quantum mechanics, first with photons and settings changed during the flight,<sup><a href="#ref-3">3</a></sup> and since 2015 with the remaining loopholes closed.<sup><a href="#ref-4">4</a></sup></p>
+  <p>This app runs one pair of settings at a time. To obtain S, run the four combinations and combine the four counted correlations by hand.</p>
+
+  <h2>How each view describes a run</h2>
+  <p><b>Orthodox.</b> The standard formalism predicts the results; it gives no picture of what happens between the source and the screens. The pair has one wave function. When the first detector fires, the result is drawn with the probabilities above and the wave function is reduced on both sides at once: on the far side only the part that goes with the first result remains. In the picture, the packet still in flight changes colour at that moment, and at its own magnet its two branches have the weights sin²(Δφ/2) and cos²(Δφ/2).</p>
+  <p><b>Pilot Wave.</b> Each particle has a definite position at all times, and the wave function of the pair guides both. The velocity of each particle depends on where the other one is, through the pair's wave function, however far apart they are. The first particle's result is fixed by where it enters its magnet. From then on the second particle is guided by the part of the wave that goes with that result. The dots and lines in the picture are the particles and their paths.<sup><a href="#ref-5">5</a></sup></p>
+  <p>Both views give the same counts. Many Worlds is not shown in this app yet.</p>
+
+  <h2>What the model assumes</h2>
+  <p>This app is older than the other Q-Ontic apps and its model is schematic. The joint probabilities and the correlation are exact. The motion is not computed from the Pauli equation. In particular:</p>
+  <ul>
+    <li>Lengths and times are in arbitrary units. The packet width and the separation of the branches are chosen so that they can be seen.</li>
+    <li>The pair has a single wave function of both positions. The picture draws, on each side, the two branches as that side's magnet separates them.</li>
+    <li>The first particle starts at a position drawn uniformly across the packet, and moves along the magnet axis with velocity proportional to (ρ<sub>↑</sub> − ρ<sub>↓</sub>)/(ρ<sub>↑</sub> + ρ<sub>↓</sub>), where ρ<sub>↑</sub> and ρ<sub>↓</sub> are the densities of two Gaussian branches that move apart at constant speed. Its result is the side of the axis it starts on.</li>
+    <li>The paths begin to separate half-way to the screen. The drawn wave separates at the magnet. The two do not coincide in general.</li>
+    <li>The second particle's result is drawn with the probability conditional on the first result, and its path follows that branch from the moment the first detector fires. In pilot-wave theory the second result would follow from the second particle's own position; the app does not compute that yet.</li>
+    <li>Both views show the same sampled pair. Changing the view changes the picture, not the record.</li>
+  </ul>
+</section>
+
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="rationale">
+  <h2>Why this experiment</h2>
+  <p>The correlations of an entangled pair are where quantum mechanics departs most clearly from the idea that each particle carries its own answers. A student can set the two angles, watch the counts build up, and see that they follow −cos Δφ and not the weaker correlation that local accounts allow.</p>
+
+  <h2>What the experiment decides</h2>
+  <p>The experiment rules out every account in which each result depends only on local things. It does not decide between views that reproduce the quantum predictions: they give the same counts for every setting. They differ in what they say happens.</p>
+  <div class="trade">
+    <div>
+      <h3>Orthodox</h3>
+      <p>The wave function of the pair gives the probabilities of the results. The first detection reduces it for both particles at once. The formalism does not say what the particles do before they are detected.</p>
+    </div>
+    <div>
+      <h3>Pilot Wave</h3>
+      <p>The particles have positions and the wave guides them. The guidance of one particle depends on the position of the other, at any distance. Bell's result shows that this dependence cannot be removed from any account of this kind that agrees with the experiments.</p>
+    </div>
+  </div>
+  <p>Neither view allows a signal to be sent with the magnets: on each side alone the results are half + and half −.</p>
+
+  <h2>References</h2>
+  <ol class="references">
+    <li id="ref-1">J. S. Bell, “On the Einstein Podolsky Rosen paradox,” <i>Physics Physique Fizika</i> <b>1</b>, 195–200 (1964). <a href="https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195">doi:10.1103/PhysicsPhysiqueFizika.1.195</a></li>
+    <li id="ref-2">J. F. Clauser, M. A. Horne, A. Shimony and R. A. Holt, “Proposed experiment to test local hidden-variable theories,” <i>Phys. Rev. Lett.</i> <b>23</b>, 880–884 (1969). <a href="https://doi.org/10.1103/PhysRevLett.23.880">doi:10.1103/PhysRevLett.23.880</a></li>
+    <li id="ref-3">A. Aspect, J. Dalibard and G. Roger, “Experimental test of Bell's inequalities using time-varying analyzers,” <i>Phys. Rev. Lett.</i> <b>49</b>, 1804–1807 (1982). <a href="https://doi.org/10.1103/PhysRevLett.49.1804">doi:10.1103/PhysRevLett.49.1804</a></li>
+    <li id="ref-4">B. Hensen et al., “Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres,” <i>Nature</i> <b>526</b>, 682–686 (2015). <a href="https://doi.org/10.1038/nature15759">doi:10.1038/nature15759</a></li>
+    <li id="ref-5">T. Norsen, “The pilot-wave perspective on spin,” <i>Am. J. Phys.</i> <b>82</b>, 337–348 (2014). <a href="https://doi.org/10.1119/1.4848217">doi:10.1119/1.4848217</a></li>
+  </ol>
+</section>
+</main>
+<script type="module" src="js/app.js?v=2.0.0"></script>
+</body>
 </html>
