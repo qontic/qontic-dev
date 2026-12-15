@@ -829,7 +829,7 @@ function fpRenderCollapse(ctx, W, H) {
   ctx.fillRect(-1, -1, 2, 2);
   ctx.restore();
 
-  ctx.fillStyle = 'rgba(235,220,255,0.85)';
+  ctx.fillStyle = fpCanvasColor('rgba(235,220,255,0.85)', '#4c1d95');
   ctx.font = '13px Inter,sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(`${frame.p < 1 ? 'Collapsing into' : 'Localized in'} bin ${fp.bDetectedSection + 1}`, 8, 18);
@@ -1259,11 +1259,12 @@ function fpRenderDetector() {
   ctx.strokeRect(histL, 0, Math.max(1, histR - histL), H);
 
   // Labels
-  ctx.fillStyle = anyFired ? fp.hitColor : fp.detectorColor;
+  // Light theme: dark text (the detector and hit colours are bright and meant for a dark canvas).
+  ctx.fillStyle = fpLightCanvas ? '#1e293b' : (anyFired ? fp.hitColor : fp.detectorColor);
   ctx.font      = 'bold 12px Inter, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('D', Math.round((detL + detR) * 0.5), 16);
-  ctx.fillStyle = fpColorWithAlpha(fp.hitColor, 0.9);
+  ctx.fillStyle = fpLightCanvas ? '#14532d' : fpColorWithAlpha(fp.hitColor, 0.9);
   ctx.fillText(histR - histL > 44 ? 'Hits' : 'H', Math.round((histL + histR) * 0.5), 16);
 }
 

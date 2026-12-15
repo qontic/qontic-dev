@@ -85,3 +85,11 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 /* Phones: the shared compact tab labels (Sim / Phys / Views); the page's own .view-tab size must not override them. */
 @media (max-width: 560px) { .qontic-view-tabs button.view-tab { font-size: 0; } }
 .fp-template .info-top[hidden] { display:none; }
+/* Light theme: the Many Worlds status line uses darker shades of its colours (4.5:1 or better on its panel). */
+.qontic-light #fp-mw-status span[style*="#38bdf8"] { color:#075985 !important; }
+.qontic-light #fp-mw-status span[style*="#34d399"] { color:#065f46 !important; }
+.qontic-light #fp-mw-status span[style*="#94a3b8"], .qontic-light #fp-mw-status span[style*="#64748b"], .qontic-light #fp-mw-status span[style*="#475569"] { color:#334155 !important; }
+/* DOI and reference links readable on both themes. */
+.fp-template .fp-refs a { color:#7dd3fc; }
+.qontic-light .fp-template .fp-refs a, .fp-template.qontic-light .fp-refs a { color:#075985; }
+.qontic-light .rationale h4 { color:#1d4ed8; }

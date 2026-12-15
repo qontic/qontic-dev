@@ -1,5 +1,13 @@
 # Free Particle — changelog
 
+## 1.23 · 2026-12-15
+Light theme and focus, from the 1.18 student review (Sofia), with Pablo's decision of 13 Dec to remember the theme site-wide.
+- Light theme on the canvas: the "D" and "Hits" headers, the Orthodox "Collapsing into / Localized in bin" note and the Many Worlds status line now use dark shades (they measured 1.2–2.3:1 before). Reference links and Physics headings are darker in the light theme and lighter in the dark one.
+- Shared changes (all apps):
+  - the chosen theme is remembered across visits and across all apps that use the shared controls (shared/qontic-controls.js);
+  - toolbar buttons have a dark teal focus ring with a white halo in the light theme (shared/qontic-app.css), instead of a pale cyan ring on a near-white button (1.3:1);
+  - the distance scale draws light ink with a dark halo, so it reads on light and dark canvases (shared/qontic-overlays.js); it was white on light grey (1.15:1).
+
 ## 1.22 · 2026-12-15
 Physics fixes from the 1.18 student review (Raj), with Pablo's decision of 13 Dec on the damping.
 - Many Worlds: branches separate when the probability inside the detector window passes 2 %, now computed exactly from the normalised free packet. The old rule summed an unnormalised, damped slice, so the real threshold ran from 0.4 % to 7 % depending on settings. Below about 0.4 eV it never branched, and with a wide packet it branched far from the detector. Tests: 2.0 % at (1 eV, 2 nm), (1 eV, 6 nm), (4 eV, 6 nm) and (0.3 eV, 2 nm); 0.3 eV now branches at 117 fs.

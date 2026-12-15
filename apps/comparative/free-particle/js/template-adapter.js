@@ -362,7 +362,7 @@ function mountFreeParticleTemplate() {
   controlPanel.after(results);
 
   mountQonticShell({title:'Free Particle', navigation:'breadcrumbs', purpose:'Explore wave-packet spreading and detector outcomes in three quantum interpretations.',
-    version:'Free Particle · Version 1.22 · 2026-12-15', homeHref:'../../../index.html'});
+    version:'Free Particle · Version 1.23 · 2026-12-15', homeHref:'../../../index.html'});
   document.body.classList.add('fp-template');
   sync(); syncPage();
 
