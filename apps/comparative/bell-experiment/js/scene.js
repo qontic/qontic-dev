@@ -510,7 +510,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const landedA = travel >= detDistA * (1 - 0.5 / STEPS), landedB = travel >= detDistB * (1 - 0.5 / STEPS);
     const firstLanded = firstIsA ? landedA : landedB;
     const outcomeA = run.A.isUp ? 1 : -1, outcomeB = run.B.isUp ? 1 : -1;
-    const orthodox = state.interp === 'orthodox';
+    const orthodox = state.interp === 'orthodox';\n    const pilotWave = state.interp === 'pilot-wave';
     registerEvents(travel);
 
     detA.position.z = -detDistA;
@@ -565,7 +565,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     if (state.showNLCue) {
       const firstIn = firstIsA ? cs.A.inBranch : cs.B.inBranch;
       if (orthodox && firstLanded && !cycle.cueDetected) { cycle.cueDetected = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'detected'; }
-      if (!orthodox && Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'branch'; }
+      if (pilotWave && Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'branch'; }
     }
     {
       const fromA = cycle.flashFrom === 'A';
