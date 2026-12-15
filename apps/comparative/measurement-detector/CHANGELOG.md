@@ -1,0 +1,30 @@
+# Weak Position Measurement: changelog
+
+## 2.0.0 (2026-12-15): rebuilt on the shared template
+
+The app was a compiled React bundle around a simulation in a frame, with a script that rewrote the page after it loaded. It is now a normal template app. The model is unchanged: the engine reproduces release 1.74 on 2,215 recorded numbers.
+
+Structure
+- `<qontic-controls>` with Orthodox, Pilot Wave, Many Worlds; Start/Stop, Reset, rerun, speed 0.25–3; Core, Advanced, Display.
+- Tabs Simulation / Physics / Rationale. Shared shell, media toolbar (screenshot, share link, expand, video), keyboard shortcuts, Restore default settings.
+- Share link carries the view, the coordinates drawn and the parameters.
+- The model is in `js/engine.js` with no interface code; `tests/engine.test.mjs` checks it.
+- The simulation is drawn in the page. The frame, the React bundle and the override script are gone.
+
+Changed on purpose
+- The coordinate switch (X–Y, X–Z, Y–Z, 3D, All 4) is a bar above the picture, not in the controls.
+- The phase line and the result are below the picture, not over it. "Show annotations" became "Model numbers below the picture" (Display).
+- After a run ends, the line below the picture says which record was obtained and, in Pilot Wave, whether it matches the region the system was in.
+- Reset returns the same run to its start. Start after the end of a run draws a new run. With rerun on, a new run follows after 3 s, as before. The run menu (Restart same run / New run) is gone; the template has no such menu.
+- "Axis display" is now "Density drawn" and is shown in Pilot Wave only, where it applies.
+- "Show annotations" moved from Core to Display.
+- Many Worlds in 3D: each branch panel shows its own part of the wave. Before, every panel showed the whole wave.
+- 3D in the light theme: the brightness filter is not applied on the light background (it made it grey), and the boundary labels use dark colours.
+- 3D: the labels of the interaction boundaries moved to the lower edge of the planes, where they do not cover the Y axis label; the duplicate axis captions over the side curves were removed.
+- "Actual configuration" label moved to the lower left of the plot; in the All 4 view the small panels drop the boundary labels (the lines stay).
+- Labels are smaller on a phone.
+- Physics text edited for the project's wording (Orthodox, Pilot Wave, Many Worlds); a Rationale tab with references added.
+
+Removed because they did nothing in 1.74
+- "Trail length" (no trails were drawn), "3D wave visibility" (its shader was never used), "Color Pilot-wave runs by region" (the setting was not read).
+- The status box and the "Version" badge over the picture.

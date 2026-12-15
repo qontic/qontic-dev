@@ -15,11 +15,11 @@
     "many-worlds"
   ],
   "level": "intermediate",
-  "description": "Exactly solvable weak position measurement with coupling and readout stages, adjustable interaction strength and duration, marginal or conditional projections, and optional Bohmian configurations.",
+  "description": "A position measurement in two steps, solved exactly: the system shifts a pointer and the pointer is then recorded. The coupling goes from weak to sharp; Orthodox, Pilot Wave and Many Worlds views of the same run.",
   "tags": [
     "Multiview",
     "Measurement",
-    "Exact analytic model"
+    "Exact model"
   ],
   "entry": "index.html",
   "status": "published"

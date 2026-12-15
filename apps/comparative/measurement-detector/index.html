@@ -1,30 +1,221 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Exact analytic position-measurement demonstration for Q-Ontic.">
-    <title>Weak Position Measurement · Q-Ontic</title>
-    <link rel="stylesheet" href="app.css?v=1.45">
-    <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=1.45">
-    <link rel="stylesheet" href="template-adapter.css?v=1.45">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="app.js?v=1.74"></script>
-    <script type="module" src="local-overrides.js?v=1.74&amp;release=20261107"></script>
-    <script type="module">
-      import { mountQonticShell } from '../../../shared/qontic-shell.js?v=1.45';
-      mountQonticShell({
-        title: 'Weak Position Measurement',
-        eyebrow: 'Comparative quantum demonstration',
-        navigation: 'breadcrumbs',
-        purpose: 'Follow the coupling and readout stages of a weak position measurement. Compare how Orthodox, Pilot-wave, and Many-Worlds views represent the same analytical evolution.',
-        badge: 'Exact analytical model',
-        version: 'Template 2.4 · Detector v1.74',
-        homeHref: '../../../index.html',
-        labHref: 'https://qonticlab.rice.edu/'
-      });
-    </script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weak Position Measurement — Q-Ontic Lab</title>
+<meta name="description" content="A position measurement in two steps, solved exactly: the system shifts a pointer, and the pointer is then recorded. Vary the coupling from weak to sharp and compare the Orthodox, Pilot Wave and Many Worlds views.">
+<link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
+<link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
+<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
+<link rel="stylesheet" href="css/measurement.css?v=2.0.0">
+</head>
+<body class="wpm-app">
+<main class="shell">
+<header><div><p class="eyebrow">Q-Ontic · Measurement</p><h1>Weak Position Measurement</h1></div></header>
+<nav class="tabs" aria-label="App sections">
+  <button class="active" type="button" data-view="sim" aria-pressed="true">Simulation</button>
+  <button type="button" data-view="physics" aria-pressed="false">Physics</button>
+  <button type="button" data-view="rationale" aria-pressed="false">Rationale</button>
+</nav>
+
+<section class="lab qontic-workspace" data-panel="sim">
+  <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
+    <section class="always-controls" aria-label="Simulation controls">
+      <qontic-controls interpretations="cpn,pw,mw" interpretation="pw" running="true" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="3" speed-step="0.25" active-tab="core"></qontic-controls>
+    </section>
+    <div class="control-tab-body qontic-control-body">
+      <div class="control-pane" data-control-pane="core">
+        <label class="control-row" title="Integrated strength G of the X–Y interaction. It sets how far apart the pointer packets end, and stays the same when the duration changes.">
+          <span>Interaction strength</span><input id="coupling" type="range" min="0.25" max="3" step="0.05" value="1" aria-label="Interaction strength"><output id="couplingOut">1.00</output>
+        </label>
+        <p class="regime" id="regime" title="Separation of neighbouring pointer packets divided by the pointer width σy. Below 1.5 the packets overlap strongly (weak measurement); above 3 they are resolved (sharp measurement)."></p>
+        <label class="control-row" title="Number of position regions of the system, and of possible records.">
+          <span>Detector regions</span><input id="regionCount" type="range" min="2" max="8" step="1" value="4" aria-label="Number of detector regions"><output id="regionCountOut">4</output>
+        </label>
+        <label class="control-row" data-only="pilot-wave" title="Number of configurations drawn. Each is a separate run of the experiment with its own starting configuration, not one of several particles in the same run.">
+          <span>Independent runs</span><input id="particleCount" type="range" min="1" max="500" step="1" value="1" aria-label="Number of independent runs drawn"><output id="particleCountOut">1</output>
+        </label>
+        <div class="choice-row" data-only="pilot-wave">
+          <span title="Marginal: the density summed over the coordinate that is not drawn. Conditional: the density on the slice through the actual configuration; with one run only.">Density drawn</span>
+          <div class="qontic-app-toggle-group" role="group" aria-label="Density drawn">
+            <button type="button" class="qontic-app-toggle" data-axis="marginal" aria-pressed="false" title="The density summed over the coordinate that is not drawn.">Marginal</button>
+            <button type="button" class="qontic-app-toggle" data-axis="conditional" aria-pressed="true" title="The density on the slice through the actual configuration. Available with one run.">Conditional</button>
+          </div>
+        </div>
+        <p class="core-hint">Changing a setting returns the run to its start.</p>
+      </div>
+
+      <div class="control-pane hidden" data-control-pane="advanced">
+        <label class="control-row" title="Length of the X–Y interaction. At zero the pointer is shifted at one instant.">
+          <span>Duration τ</span><input id="dur" type="range" min="0" max="2.5" step="0.05" value="1.5" aria-label="Duration of the X–Y interaction"><output id="durOut">1.50</output>
+        </label>
+        <label class="control-row" title="Width of the system packet in X. In equal-probability spacing the region boundaries scale with it.">
+          <span>System width σ<sub>x</sub></span><input id="sx" type="range" min="0.4" max="1.6" step="0.02" value="0.92" aria-label="System packet width sigma x"><output id="sxOut">0.92</output>
+        </label>
+        <label class="control-row" title="Width of the pointer packet in Y. A wider pointer overlaps more and resolves less.">
+          <span>Pointer width σ<sub>y</sub></span><input id="sy" type="range" min="0.35" max="1.5" step="0.02" value="0.82" aria-label="Pointer packet width sigma y"><output id="syOut">0.82</output>
+        </label>
+        <label class="control-row" title="Width of the record packet in Z. Its range keeps neighbouring record channels apart.">
+          <span>Record width σ<sub>z</sub></span><input id="sz" type="range" min="0.12" max="0.45" step="0.01" value="0.26" aria-label="Record packet width sigma z"><output id="szOut">0.26</output>
+        </label>
+        <label class="control-row" title="Position of the packet centre when the X–Y interaction starts. The region boundaries are centred here.">
+          <span>X–Y starts at x</span><input id="weakX" type="range" min="-1.5" max="1.5" step="0.1" value="0" aria-label="Position at which the X–Y interaction starts"><output id="weakXOut">0.00</output>
+        </label>
+        <label class="control-row" title="Position of the packet centre when the Y–Z interaction starts. It cannot start sooner than 0.8 time units after the X–Y interaction ends.">
+          <span>Y–Z starts at x</span><input id="strongX" type="range" min="0.5" max="7" step="0.1" value="6" aria-label="Position at which the Y–Z interaction starts"><output id="strongXOut">6.00</output>
+        </label>
+        <label class="control-row" title="Time shown after the Y–Z interaction ends.">
+          <span>Time after readout</span><input id="post" type="range" min="2" max="18" step="0.5" value="6.8" aria-label="Time shown after the readout"><output id="postOut">6.8</output>
+        </label>
+        <div class="choice-row">
+          <span title="Equal probability: every region holds the same share of the system packet at the start of the X–Y interaction. Equal width: the boundaries are evenly spaced.">Region spacing</span>
+          <div class="qontic-app-toggle-group" role="group" aria-label="Region spacing">
+            <button type="button" class="qontic-app-toggle" data-spacing="probability" aria-pressed="true">Equal probability</button>
+            <button type="button" class="qontic-app-toggle" data-spacing="width" aria-pressed="false">Equal width</button>
+          </div>
+        </div>
+        <p class="core-hint">The Y–Z interaction lasts 1.5 time units.</p>
+      </div>
+
+      <div class="control-pane hidden" data-control-pane="display">
+        <div class="choice-row">
+          <span title="The colours label the region of X each part of the wave is in when the X–Y interaction starts. They do not change the state.">Region colours</span>
+          <div class="qontic-app-toggle-group" role="group" aria-label="Region colours">
+            <button type="button" class="qontic-app-toggle" data-colors="start" aria-pressed="true" title="Coloured from the beginning">From start</button>
+            <button type="button" class="qontic-app-toggle" data-colors="emerge" aria-pressed="false" title="The colours appear as the X–Y interaction proceeds">Emerge</button>
+            <button type="button" class="qontic-app-toggle" data-colors="off" aria-pressed="false">Off</button>
+          </div>
+        </div>
+        <label class="control-row" title="Size of the labels in the picture.">
+          <span>Label size</span><input id="labelScale" type="range" min="0.8" max="1.8" step="0.05" value="1.3" aria-label="Label size"><output id="labelScaleOut">130%</output>
+        </label>
+        <label class="control-row" title="Brightness of the 3D picture. It does not change the density.">
+          <span>3D brightness</span><input id="brightness" type="range" min="0.25" max="1.25" step="0.05" value="0.65" aria-label="Brightness of the 3D picture"><output id="brightnessOut">65%</output>
+        </label>
+        <div class="toggle-row" title="Adds a line below the picture with the pointer shifts, the channel separation and the smearing width of this setting."><span>Model numbers below the picture</span><button class="toggle" type="button" data-toggle="showNumbers" aria-pressed="false" aria-label="Show the model numbers below the picture"></button></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="visualization qontic-stage qontic-panel">
+    <div class="plane-bar">
+      <div class="qontic-app-toggle-group planes" role="group" aria-label="Coordinates drawn">
+        <button type="button" class="qontic-app-toggle" data-plane="xy" aria-pressed="true" title="System X against pointer Y. The record Z is not drawn.">X–Y</button>
+        <button type="button" class="qontic-app-toggle" data-plane="xz" aria-pressed="false" title="System X against record Z. The pointer Y is not drawn.">X–Z</button>
+        <button type="button" class="qontic-app-toggle" data-plane="yz" aria-pressed="false" title="Pointer Y against record Z. The system X is not drawn.">Y–Z</button>
+        <button type="button" class="qontic-app-toggle" data-plane="3d" aria-pressed="false" title="All three coordinates. They are coordinates of the configuration of system, pointer and record, not directions in space.">3D</button>
+        <button type="button" class="qontic-app-toggle" data-plane="all" aria-pressed="false" title="The three planes and the 3D picture together.">All 4</button>
+      </div>
+      <span class="plane-key"><b>X</b> system · <b>Y</b> pointer · <b>Z</b> record</span>
+    </div>
+    <div class="canvas-host" id="stageHost">
+      <div class="projection-view"></div>
+      <div class="all-view">
+        <section class="all-cell"><header>X–Y</header><div class="all-xy"></div></section>
+        <section class="all-cell"><header>X–Z</header><div class="all-xz"></div></section>
+        <section class="all-cell"><header>Y–Z</header><div class="all-yz"></div></section>
+        <section class="all-cell"><header>3D</header><div class="all-3d"></div></section>
+      </div>
+      <div class="three-view"></div>
+      <canvas class="overlay"></canvas>
+      <div class="many-worlds-view" aria-label="Many Worlds: one panel for each branch"></div>
+      <div class="three-help"></div>
+    </div>
+    <div class="story" id="story" aria-live="polite">
+      <p id="viewCaption"></p>
+      <p class="story-live" id="liveLine" aria-live="off"></p>
+      <p class="story-outcome" id="outcomeLine"></p>
+      <p class="story-numbers hidden" id="numbersLine"></p>
+    </div>
+  </div>
+</section>
+
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="physics">
+  <h2>A position measurement in two steps</h2>
+  <p>The app follows three coordinates. <b>X is the system</b>: a packet that moves to the right through a row of fixed position regions. <b>Y is the pointer</b>: the first interaction shifts it by an amount that depends on the region the system is in. <b>Z is the record</b>: the second interaction reads the pointer and stores the result in one of several well-separated channels.</p>
+  <p>X, Y and Z are coordinates of the configuration of system, pointer and record together. They are not three directions in space. The X–Y picture shows the first interaction, the Y–Z picture shows how the pointer is recorded, and the X–Z picture compares the system with the final record.</p>
+  <p class="formula">H(t) = v<sub>x</sub>p<sub>x</sub> + g<sub>τ</sub>(t) A(x) p<sub>y</sub> + g<sub>z</sub>(t) B(y) p<sub>z</sub> &nbsp; (ℏ = 1)</p>
+  <p>A(x) takes the value a<sub>j</sub> in region j, and B(y) takes the value a<sub>k</sub> in readout interval k. This is von Neumann's measurement model, applied twice.<sup><a href="#ref-1">1</a></sup></p>
+
+  <h2>Why the pointer is shifted and not pushed</h2>
+  <p>The momentum p<sub>y</sub> generates translations in y. The first interaction therefore moves the pointer packet that goes with region j by G a<sub>j</sub>, where G = ∫g<sub>τ</sub>(t)dt is the interaction strength:</p>
+  <p class="formula">φ<sub>j</sub>(y) = φ<sub>0</sub>(y − G a<sub>j</sub>)</p>
+  <p>The position information goes straight into the pointer position. The pointer is not given a momentum kick followed by free flight.</p>
+
+  <h2>From a weak to a sharp measurement</h2>
+  <p>What matters is the separation of neighbouring pointer packets compared with the pointer width σ<sub>y</sub>. The line under the Interaction strength slider gives this ratio. When it is small the packets overlap: the pointer carries little information about the region, and the record often disagrees with the region the system was in. This is a weak, or unsharp, measurement. When the ratio is large the packets are resolved and the same model is a sharp measurement of the region.</p>
+  <p>There is no postselection in this app. It is not a weak-value experiment.</p>
+  <p>When the number of regions changes, the app widens the total span in Y and Z so that neighbouring packets keep the same separation in units of their width.</p>
+
+  <h2>The readout</h2>
+  <p>The second interaction acts on the pointer, not on the system:</p>
+  <p class="formula">Ψ(t<sub>r</sub> + T<sub>r</sub>; x, y, z) = Ψ(t<sub>r</sub>; x, y, z − G<sub>z</sub>B(y))</p>
+  <p>B(y) divides the Y axis into intervals, with boundaries half-way between the centres of the pointer packets. Each interval is moved to its own channel in Z. The record width σ<sub>z</sub> is kept small enough for the channels to stay apart. The two interactions together are one measurement of the region of X.</p>
+
+  <h2>Finite duration</h2>
+  <p>Both interactions are switched on and off smoothly. The first lasts τ and the second 1.5 time units. While the first is on, the system keeps moving, so a part of the wave can cross a region boundary. Its shift is then the average of the values it passes through, weighted by the switching curve. This smears the boundaries over a length v<sub>x</sub>τ. At τ = 0 the shift happens at one instant.</p>
+  <p>The regions are set when the X–Y interaction starts. With equal-probability spacing each region then holds the same share of the system packet. Because the packet moves on during a finite τ, the record channels do not end with equal weights; at τ = 0 and a sharp measurement they do.</p>
+
+  <h2>How the model is solved</h2>
+  <p>The Hamiltonian is of first order in the momenta. The wave is therefore carried along the lines</p>
+  <p class="formula">dX/dt = v<sub>x</sub>, &nbsp; dY/dt = g<sub>τ</sub>(t) A(X), &nbsp; dZ/dt = g<sub>z</sub>(t) B(Y)</p>
+  <p>and the app evaluates these shifts in closed form. It does not step the Schrödinger equation in time. For this Hamiltonian the pilot-wave velocity does not depend on Ψ, so the pilot-wave trajectories are these same lines.</p>
+
+  <h2>What is drawn</h2>
+  <p>The shaded field is the probability density, drawn from 5,200 points that are carried along with the wave. A <b>marginal</b> picture sums over the coordinate that is not drawn:</p>
+  <p class="formula">ρ<sub>XY</sub>(x, y, t) = ∫dz |Ψ|², &nbsp; ρ<sub>XZ</sub>(x, z, t) = ∫dy |Ψ|², &nbsp; ρ<sub>YZ</sub>(y, z, t) = ∫dx |Ψ|²</p>
+  <p>In the Pilot Wave view with one run, a <b>conditional</b> picture replaces the sum by a slice through the actual value of the hidden coordinate. The conditional X–Y density, for example, is proportional to |Ψ(x, y, Z(t), t)|². The curves at the side are the matching one-dimensional marginals or slices.</p>
+  <p>The plotted pointer and record axes are scaled: Ỹ = (Y − Y<sub>0</sub>)/G and Z̃ = (Z − Z<sub>0</sub>)/G<sub>z</sub>. The dashed lines mark the values a<sub>j</sub>. This makes settings easy to compare; the real separation of the packets still grows with the interaction strength.</p>
+  <p>The colours label the region of X that each part of the wave is in when the X–Y interaction starts. They are bookkeeping and do not change the state. The dashed vertical lines, and the planes in 3D, mark where each interaction starts and ends.</p>
+  <p>Each new run draws a starting configuration at random from |Ψ(x, y, z, 0)|². Stopping, changing the view or changing the picture keeps the run. With several runs drawn, each dot is a separate run of the experiment, never one of several particles in the same run.</p>
+
+  <h2>How each view describes a run</h2>
+  <p><b>Orthodox.</b> The standard formalism predicts the record; it gives no picture of what the system, pointer and record do before it. The wave function gives the probabilities of the records. In this app the end of the Y–Z interaction is taken as the moment of the measurement: one record is drawn with those probabilities, and the wave function is reduced to the part that goes with it. Where to place this moment is a choice the formalism leaves open.</p>
+  <p><b>Pilot Wave.</b> The system, pointer and record have a definite configuration (X, Y, Z) at all times, guided by the wave. The record is the channel the configuration ends in.<sup><a href="#ref-2">2</a></sup> Nothing is reduced: the whole wave remains, and the other channels are empty. In a weak measurement the record can differ from the region X was in, because the pointer packets overlap.</p>
+  <p><b>Many Worlds.</b> Only the wave exists and it is never reduced. When the readout ends, each record channel is a branch. The app shows the branches in separate panels, each with its weight, the integral of |Ψ|² over that branch.</p>
+  <p>The three views show the same run. The record drawn in the Orthodox view is the channel that the Pilot Wave configuration ends in. Both are distributed as |Ψ|², so the statistics are the same; the Orthodox view does not say that a particle causes the reduction.</p>
+
+  <h2>What the model assumes</h2>
+  <ul>
+    <li>Units are arbitrary, with ℏ = 1 and v<sub>x</sub> = 1.</li>
+    <li>The pointer and the record are heavy: their kinetic terms are left out, so their packets do not spread.</li>
+    <li>The system term v<sub>x</sub>p<sub>x</sub> stands for p<sub>x</sub>²/2M taken to first order about a narrow range of momenta. The system packet moves rigidly and does not spread.</li>
+    <li>The position observable is coarse: A(x) is constant inside each region.</li>
+    <li>The record interaction is a model of a readout, not of a particular detector.</li>
+    <li>The shaded densities and the curves are built from a finite number of points and smoothed for drawing. This affects the picture only.</li>
+  </ul>
+</section>
+
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="rationale">
+  <h2>Why this model</h2>
+  <p>Textbooks usually treat a measurement as a single step with a rule attached. Here the measurement is an interaction that can be watched: the system shifts a pointer, and the pointer is then recorded. The student can make the interaction weaker or stronger and see when the pointer packets separate, which is what turns an interaction into a measurement.</p>
+
+  <h2>What the experiment decides</h2>
+  <p>The views in this app give the same statistics of records for every setting, so no run of this experiment can tell them apart. They differ in what they say happens.</p>
+  <div class="trade">
+    <div>
+      <h3>Orthodox</h3>
+      <p>The wave function gives the probabilities of the records. At the measurement it is reduced to the part that goes with the record. The formalism does not say where along the chain system, pointer, record the reduction belongs.</p>
+    </div>
+    <div>
+      <h3>Pilot Wave</h3>
+      <p>There is a wave and a configuration. The record is where the configuration ends. The wave is never reduced; the conditional wave of the system changes because the pointer and the record have moved.</p>
+    </div>
+    <div>
+      <h3>Many Worlds</h3>
+      <p>There is only the wave. Every record occurs, each in its own branch, with a weight given by |Ψ|².</p>
+    </div>
+  </div>
+  <p>Theories in which the wave function collapses by itself are different: they change the predictions, and experiments can test them. They are not shown in this app.</p>
+
+  <h2>References</h2>
+  <ol class="references">
+    <li id="ref-1">J. von Neumann, <i>Mathematical Foundations of Quantum Mechanics</i>, translated by R. T. Beyer (Princeton University Press, Princeton, 1955), Chapter VI, “The measuring process.”</li>
+    <li id="ref-2">D. Bohm, “A suggested interpretation of the quantum theory in terms of ‘hidden’ variables. II,” <i>Phys. Rev.</i> <b>85</b>, 180–193 (1952). <a href="https://doi.org/10.1103/PhysRev.85.180">doi:10.1103/PhysRev.85.180</a></li>
+  </ol>
+</section>
+</main>
+<script type="module" src="js/app.js?v=2.0.0"></script>
+</body>
 </html>
