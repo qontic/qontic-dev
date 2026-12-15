@@ -1,5 +1,17 @@
 # Free Particle — changelog
 
+## 1.26 · 2026-12-15
+Smaller items from the second student review.
+- Detector pixels are numbered 1…N in the detector column, matching "pixel 4" and "Branch 4 of 6".
+- Hit counts are at least 12 CSS px and sit at the lower right of each pixel's row, so the top count no longer reads as a "Hits" total. Light theme: darker counts.
+- Phones: the picture is at least 300 px tall, so each pixel row has room for its number and count.
+- A click stays on screen about 0.9 s at speed 1× before the next run (it was about 0.15 s); shorter at higher speeds.
+- Results while the Many Worlds panels wait: "Detected: branched, choose one" (manual) or "branched" (random), instead of "YES" with Runs still 0.
+- Palette chooser: Tab and Shift+Tab stay inside the dialog.
+- A saved light theme is applied before the page draws (no dark flash).
+- Shared (all apps): the Restore button's tooltip says it reloads the page and clears the counts, and keeps the theme (shared/qontic-defaults.js).
+- Views text in plain words: no "phenomenologically", "subcanvases" or bare "conditional wave function".
+
 ## 1.25 · 2026-12-15
 Fixes from the second student review (of 1.24), with Pablo's decision of 15 Dec (option A).
 - Many Worlds branches at the median arrival time, when half of the probability has crossed the front of the detector window (∫J dt = ½): the typical click time of the other two views (77.7 fs at 1 eV, 2 nm). It used to branch at 2 % in the window, around the 2nd percentile of click times. At 0.1 eV, 10 nm that was 138.5 fs with the packet 20 nm short of the detector; it is now 245.3 fs. Tested at four settings.

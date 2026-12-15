@@ -102,3 +102,5 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 .qontic-light .fp-template .mw-mini-wrap:focus-visible, .fp-template.qontic-light .mw-mini-wrap:focus-visible { outline-color: #0a5c6b; }
 /* The Results panel must not clip its own focus ring. */
 .fp-template .fp-results:focus-visible, .fp-template .fp-results :focus-visible { outline-offset: -3px; }
+/* Phones: a taller picture, so each detector pixel has room for its number and its count below the headers. */
+@media (max-width: 560px) { .fp-template #fp-canvas-wrap { min-height: 300px; } }

@@ -1206,12 +1206,24 @@ function fpRenderDetector() {
       ctx.strokeRect(detL + 1, secY + 1, Math.max(1, detR - detL - 2), Math.max(1, secH - 2));
     }
 
-    // Per-section count labels directly on detector panel.
-    ctx.fillStyle = cnt > 0 ? fpCanvasColor('#f8fafc', '#334155') : fpCanvasColor('rgba(148,163,184,0.7)', '#64748b');
-    ctx.font = 'bold 10px Inter, sans-serif';
+    // Per-section counts: at the lower right of each pixel's row (clear of the "Hits" header),
+    // at least 12 CSS px whatever the canvas scale.
+    const cssScale = Math.max(0.2, (fpDetCanvas.clientWidth || W) / W);
+    const fontPx = Math.max(10, Math.round(12 / cssScale));
+    ctx.fillStyle = cnt > 0 ? fpCanvasColor('#f8fafc', '#1e293b') : fpCanvasColor('rgba(148,163,184,0.85)', '#475569');
+    ctx.font = `bold ${fontPx}px Inter, sans-serif`;
     ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(cnt), histR - 4, secY + Math.max(1, secH) * 0.5);
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(String(cnt), histR - 4, secY + Math.max(1, secH) - 3);
+
+    // Pixel numbers in the detector column, so "pixel 4" and "branch 4" can be found.
+    if (detR - detL >= fontPx * 1.4 && secH >= fontPx * 1.3) {
+      ctx.fillStyle = secFired ? fpCanvasColor('#0b1220', '#0b1220') : fpCanvasColor('rgba(226,232,240,0.85)', '#1e293b');
+      ctx.font = `${fontPx}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), (detL + detR) / 2, secY + secH * 0.5 + (i === 0 ? fontPx * 0.5 : 0));
+    }
   }
 
   // Section dividers in both zones
@@ -1876,7 +1888,7 @@ function fpUpdateInfoPanel() {
   setTxt('fp-bpos',     fp.interpMode === 'pilotwave' ?
     (fp.bDetected ? '— detected' : `(${fp.bPos_nm.toFixed(3)}, ${fp.bPosY_nm.toFixed(3)}) nm`) : '—');
   setTxt('fp-ntrials',  fp.nTrials.toString());
-  setTxt('fp-detected', fp.bDetected || fp.mwFired ? 'YES' : 'No');
+  setTxt('fp-detected', fp.mwFired && fp.mwWaitingForChoice && !fp.mwChoiceCommitted ? (fp.mwChoiceMode === 'manual' ? 'branched, choose one' : 'branched') : (fp.bDetected || fp.mwFired ? 'YES' : 'No'));
 
   // Bohmian velocity v_B at current particle position
   if (fp.interpMode === 'pilotwave' && !fp.bDetected) {
@@ -1932,10 +1944,12 @@ function fpStep(timestamp = performance.now()) {
     // In MW, auto-next is allowed only after branch choice (mwWaitingForChoice is handled above).
     const autoNext = fp.autoNextCycle;
     if (fp.interpMode === 'collapse') {
-      fp.collapseElapsed_ms = Math.min(FP_COLLAPSE_DURATION_MS + FP_COLLAPSE_HOLD_MS,
+      fp.collapseElapsed_ms = Math.min(FP_COLLAPSE_DURATION_MS + Math.max(FP_COLLAPSE_HOLD_MS, 900 / Math.max(1, fp.speed || 1)),
         fp.collapseElapsed_ms + elapsed_ms);
       fpRender();
-      const finishAt = FP_COLLAPSE_DURATION_MS + (autoNext ? FP_COLLAPSE_HOLD_MS : 0);
+      // Keep the click on screen long enough to see at normal speed (about 0.9 s at 1×).
+      const holdMs = Math.max(FP_COLLAPSE_HOLD_MS, 900 / Math.max(1, fp.speed || 1));
+      const finishAt = FP_COLLAPSE_DURATION_MS + (autoNext ? holdMs : 0);
       if (fp.collapseElapsed_ms < finishAt) {
         if (fp.running) fp.animId = requestAnimationFrame(fpStep);
         return;
@@ -1944,7 +1958,7 @@ function fpStep(timestamp = performance.now()) {
     } else if (autoNext) {
       fp.postDetectFrames++;
       fpRender();
-      if (fp.postDetectFrames >= 24) { fpRunReset(); return; }
+      if (fp.postDetectFrames >= Math.max(24, Math.round(54 / Math.max(1, fp.speed || 1)))) { fpRunReset(); return; }
       if (fp.running) fp.animId = requestAnimationFrame(fpStep);
       return;
     }

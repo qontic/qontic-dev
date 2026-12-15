@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+<script>/* Remembered theme applied before the page draws, so a saved light theme does not flash dark first. */
+try { if (localStorage.getItem('qontic-theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.documentElement.classList.add('qontic-light'); } } catch (e) {}
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Particle — Q-Ontic Lab</title>
@@ -736,7 +739,7 @@
   </style>
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.7">
-  <link rel="stylesheet" href="template-adapter.css?v=15">
+  <link rel="stylesheet" href="template-adapter.css?v=16">
 </head>
 <body>
 
@@ -753,7 +756,7 @@
 <!-- ================================================================
      App body
 ================================================================ -->
-<div style="margin:10px 16px 0; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; font-size:0.9rem;">Pedagogical 2D packet model. The detector is modeled phenomenologically with an effective absorbing region rather than a full detector Hamiltonian.</div>
+<div style="margin:10px 16px 0; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; font-size:0.9rem;">A 2D packet model for teaching. The detector is drawn as an absorbing region, not modelled atom by atom.</div>
 
   <div class="app-outer">
 
@@ -1007,11 +1010,11 @@
 
       <h4>The Detector</h4>
         <p>
-          In this pedagogical setup, the detector is modeled phenomenologically;
-          this is no longer a strictly free-particle Hamiltonian once detection is included.
-          We therefore treat this as a particle with a phenomenological detector and ask:
-          <em>how does a detection event happen?</em>  The three views displayed here give
-          different answers:
+          The particle is free until it reaches the detector. The detector is not
+          modelled atom by atom: it is a simple absorbing region with a rule for when
+          it clicks (see the Physics tab). With that, the question is:
+          <em>how does a detection event happen?</em>  The three views give different
+          answers:
         </p>
       <p>
         Important distinction: the lower |&psi;|&sup2; strip is a
@@ -1027,15 +1030,16 @@
           has a definite position at all times, guided by the velocity field
           v(x,t) derived from the wavefunction.  The detector fires when the
           particle&rsquo;s actual trajectory enters the detector window. After detection the
-          wave drawn is the particle&rsquo;s own (conditional) wave function, which has
-          collapsed in effect; the particle itself had a trajectory throughout.</li>
+          wave drawn is the part of the wave that still guides this particle (its
+          conditional wave function: the wave with the detector&rsquo;s record fixed), and it
+          has collapsed in effect; the particle itself had a trajectory throughout.</li>
         <li><strong>Many Worlds</strong> (Everett [3]): the wavefunction never
-          collapses. At detection, the display separates the possible detector-pixel
-          records into subcanvases. One record is followed either randomly according
+          collapses. At detection, the display shows one small panel for each
+          possible detector-pixel record. One record is followed either randomly according
           to its Born weight or by manual choice, and is enlarged back to the full
           view before the next packet begins. Following one record does not remove
-          the other branches; the grid is a coarse-grained visualization of the
-          detector outcomes rather than a microscopic model of decoherence.</li>
+          the other branches; the panels show the detector outcomes, not a detailed
+          model of how the branches separate.</li>
       </ul>
     </div><!-- /viewpanel-rationale -->
 
@@ -1187,7 +1191,7 @@
             <td>Detection event</td>
             <td>The particle reaches the detector</td>
             <td>A click with the Born probability; the wave function collapses</td>
-            <td>The particle enters the window; the particle&rsquo;s own (conditional) wave function then collapses in effect</td>
+            <td>The particle enters the window; the part of the wave that still guides it then collapses in effect</td>
             <td>One branch for each pixel record; the wave function never collapses</td>
           </tr>
           <tr>
@@ -1218,7 +1222,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.25"></script>
+<script src="js/free-particle.js?v=1.26"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1426,6 +1430,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.25"></script>
+<script type="module" src="js/template-adapter.js?v=1.26"></script>
 </body>
 </html>
