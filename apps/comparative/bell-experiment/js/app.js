@@ -22,8 +22,8 @@ mountQonticShell({
 
 const $ = (sel) => document.querySelector(sel);
 const controlsEl = $('qontic-controls');
-const VIEW_OF = { cpn: 'orthodox', pw: 'pilot-wave' };
-const ID_OF = { orthodox: 'cpn', 'pilot-wave': 'pw' };
+const VIEW_OF = { cpn: 'orthodox', pw: 'pilot-wave', mw: 'many-worlds' };
+const ID_OF = { orthodox: 'cpn', 'pilot-wave': 'pw', 'many-worlds': 'mw' };
 const PRESETS = [0, 30, 60, 90, 120, 150];
 
 const state = {
@@ -196,7 +196,7 @@ function syncControls() {
   document.querySelectorAll('[data-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(!!state[b.dataset.toggle])));
   document.querySelectorAll('[data-only]').forEach((el) => el.classList.toggle('hidden', el.dataset.only !== state.interp));
   controlsEl.setAttribute('interpretation', ID_OF[state.interp]);
-  controlsEl.setAttribute('accent', state.interp === 'orthodox' ? '#ff9966' : '#44ddff');
+  controlsEl.setAttribute('accent', state.interp === 'orthodox' ? '#ff9966' : state.interp === 'pilot-wave' ? '#44ddff' : '#c59cff');
   renderTags(); renderStory();
 }
 
@@ -253,7 +253,7 @@ function readUrl() {
   const b = num('b'); if (Number.isFinite(b)) state.phiB = clamp(Math.round(b), 0, 180);
   const da = num('da'); if (Number.isFinite(da)) state.detDistA = clamp(Math.round(da * 10) / 10, DIST_MIN, DIST_MAX);
   const db = num('db'); if (Number.isFinite(db)) state.detDistB = clamp(Math.round(db * 10) / 10, DIST_MIN, DIST_MAX);
-  const v = q.get('view'); if (v === 'orthodox' || v === 'pilot-wave') state.interp = v;
+  const v = q.get('view'); if (v === 'orthodox' || v === 'pilot-wave' || v === 'many-worlds') state.interp = v;
 }
 function shareUrl() {
   const u = new URL(location.href);
