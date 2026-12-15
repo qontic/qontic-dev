@@ -1150,44 +1150,17 @@ function fpRenderParticle() {
 // RENDER – detector layer
 // ---------------------------------------------------------------------------
 function fpDetectorLayout(W) {
-  const xd     = fpXtoPixel(fp.detectorX_nm);
-  const hw     = Math.abs(fpXtoPixel(fp.detectorX_nm + fp.detectorW_nm) - fpXtoPixel(fp.detectorX_nm));
-  const xLeft  = Math.round(xd - hw);
-  const xRight = Math.round(xd + hw);
-
-  const fullW = Math.max(12, xRight - xLeft);
-
-  // Geometry: detector strip (about 1/3 original width) + separate histogram area to the right.
-  const detW = Math.max(8, Math.round(fullW / 3));
-  const gapW = 3;
-  const histWTarget = fullW; // keep histogram width equal to old detector width
-
-  let detL  = xLeft;
-  let detR  = detL + detW;
-  let histL = detR + gapW;
-  let histR = histL + histWTarget;
-
-  if (histR > W - 2) {
-    const shift = histR - (W - 2);
-    detL  -= shift;
-    detR  -= shift;
-    histL -= shift;
-    histR -= shift;
-  }
-  if (detL < 2) {
-    const shift = 2 - detL;
-    detL  += shift;
-    detR  += shift;
-    histL += shift;
-    histR += shift;
-  }
-  detL  = Math.max(2, detL);
-  detR  = Math.min(W - 4, detR);
-  histL = Math.max(detR + 1, histL);
-  histR = Math.min(W - 2, histR);
-  // Let the horizontal bars use all remaining space, preserving the detector
-  // position and the existing Many-Worlds layout.
-  if (fp.interpMode !== 'manyworlds') histR = W - 2;
+  // The detector column covers exactly the detector window, x_d ± w, as drawn in the |ψ|² strip below,
+  // so the absorption drawn in the window is seen where the detector is. The Hits column uses the
+  // space to the right of the window (all views).
+  const xd = fpXtoPixel(fp.detectorX_nm);
+  const hw = Math.abs(fpXtoPixel(fp.detectorX_nm + fp.detectorW_nm) - xd);
+  const gapW = 4;
+  let detL = Math.max(2, Math.round(xd - hw));
+  let detR = Math.min(W - 40, Math.round(xd + hw));
+  if (detR - detL < 8) detR = detL + 8;
+  const histL = detR + gapW;
+  const histR = W - 2;
   const histW = Math.max(4, histR - histL);
   return { detL, detR, histL, histR, histW };
 }
@@ -1225,7 +1198,7 @@ function fpRenderDetector() {
     const secFired = anyFired && (mwUnchosen || fp.bDetectedSection === i);
     ctx.fillStyle = secFired
       ? fpColorWithAlpha(fp.hitColor, 0.74)
-      : fpColorWithAlpha(fp.detectorColor, 0.28);
+      : fpColorWithAlpha(fp.detectorColor, 0.22);
     ctx.fillRect(detL, secY, Math.max(1, detR - detL), secH);
     if (collapse && secFired) {
       ctx.strokeStyle = fpColorWithAlpha(fp.hitColor, 0.95);
@@ -1263,7 +1236,7 @@ function fpRenderDetector() {
   ctx.fillStyle = fpLightCanvas ? '#1e293b' : (anyFired ? fp.hitColor : fp.detectorColor);
   ctx.font      = 'bold 12px Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('D', Math.round((detL + detR) * 0.5), 16);
+  ctx.fillText(detR - detL > 70 ? 'Detector' : 'D', Math.round((detL + detR) * 0.5), 16);
   ctx.fillStyle = fpLightCanvas ? '#14532d' : fpColorWithAlpha(fp.hitColor, 0.9);
   ctx.fillText(histR - histL > 44 ? 'Hits' : 'H', Math.round((histL + histR) * 0.5), 16);
 }
@@ -1322,7 +1295,7 @@ function fpRenderYProjection() {
   ctx.font = '11px Inter, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('rho(y)', 4, 4);
+  ctx.fillText('ρ(y)', 4, 4);
 }
 
 // ---------------------------------------------------------------------------

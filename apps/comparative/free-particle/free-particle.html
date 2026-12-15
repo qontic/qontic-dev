@@ -736,7 +736,7 @@
   </style>
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.7">
-  <link rel="stylesheet" href="template-adapter.css?v=13">
+  <link rel="stylesheet" href="template-adapter.css?v=14">
 </head>
 <body>
 
@@ -944,7 +944,7 @@
           <div class="canvas-spacer"></div><!-- aspect ratio placeholder -->
           <canvas id="fpWaveCanvas"></canvas>
           <canvas id="fpPartCanvas"></canvas>
-          <canvas id="fpDetCanvas" title="D: the detector window. Hits: clicks counted in each detector pixel."></canvas>
+          <canvas id="fpDetCanvas" title="Detector: the detector window (x = 26 to 34 nm), split into pixels. Hits: clicks counted in each pixel, one per run."></canvas>
           <!-- Many-worlds branches overlay the exact main-canvas footprint. -->
           <div id="fp-mw-grid" class="mw-grid" style="display:none"></div>
         </div>
@@ -962,7 +962,7 @@
       <div class="panel-card info-compact">
         <div class="info-top">
           <span>Detected: <b id="fp-detected">No</b></span>
-          <span>Runs: <b id="fp-ntrials">0</b></span>
+          <span title="One run = one wave packet sent to the detector; it ends in one click in one pixel">Runs: <b id="fp-ntrials">0</b></span>
         </div>
         <div class="info-top fp-mw-counts" id="fp-mw-counts" hidden>
           <span title="Many Worlds: each detection splits the world into one branch per detector pixel">Branches: <b id="fp-mwbranches">&mdash;</b></span>
@@ -1213,7 +1213,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.23"></script>
+<script src="js/free-particle.js?v=1.24"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1421,6 +1421,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.23"></script>
+<script type="module" src="js/template-adapter.js?v=1.24"></script>
 </body>
 </html>

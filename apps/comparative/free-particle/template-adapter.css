@@ -93,3 +93,7 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 .fp-template .fp-refs a { color:#7dd3fc; }
 .qontic-light .fp-template .fp-refs a, .fp-template.qontic-light .fp-refs a { color:#075985; }
 .qontic-light .rationale h4 { color:#1d4ed8; }
+/* Many Worlds status line keeps a fixed height, so the |ψ|² strip below does not jump when its text changes. */
+.fp-template #fp-mw-status { min-height: 3.3em; box-sizing: border-box; }
+/* Phones: the ρ(y) strip would sit above the picture, squeezed and turned; the picture and Hits show the same spread. */
+@media (max-width: 560px) { .fp-template #fp-yproj-wrap { display: none !important; } }

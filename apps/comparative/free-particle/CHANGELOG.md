@@ -1,5 +1,12 @@
 # Free Particle — changelog
 
+## 1.24 · 2026-12-15
+Clarity items from the 1.18 student review (Emma, Priya, Tomás).
+- Where the detector is: the detector column now covers exactly the detector window (x = 26 to 34 nm), the same strip that the two green lines mark in the |ψ|² strip below, and is labelled "Detector" when wide enough. It used to cover only the first third of the window, with the Hits column drawn over the rest. Hits now uses the space to the right of the window in every view; in Many Worlds the bars filled only a third of the column before.
+- What a run and a click are: the title's purpose line (shown on hover) now says it ("Each run ends in one click in one pixel; the Hits column counts the clicks"), and so do the tooltips on Runs and on the detector.
+- The Many Worlds status line keeps a fixed height, so the |ψ|² strip no longer jumps.
+- Phones: the ρ(y) strip is hidden; above the picture it was squeezed and turned and did not line up with the picture. The label reads ρ(y) instead of rho(y).
+
 ## 1.23 · 2026-12-15
 Light theme and focus, from the 1.18 student review (Sofia), with Pablo's decision of 13 Dec to remember the theme site-wide.
 - Light theme on the canvas: the "D" and "Hits" headers, the Orthodox "Collapsing into / Localized in bin" note and the Many Worlds status line now use dark shades (they measured 1.2–2.3:1 before). Reference links and Physics headings are darker in the light theme and lighter in the dark one.
