@@ -832,7 +832,7 @@ function fpRenderCollapse(ctx, W, H) {
   ctx.fillStyle = fpCanvasColor('rgba(235,220,255,0.85)', '#4c1d95');
   ctx.font = '13px Inter,sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`${frame.p < 1 ? 'Collapsing into' : 'Localized in'} bin ${fp.bDetectedSection + 1}`, 8, 18);
+  ctx.fillText(`${frame.p < 1 ? 'Collapsing into' : 'Localized in'} pixel ${fp.bDetectedSection + 1}`, 8, 18);
 }
 
 // Draw continuous, subpixel-accurate profiles instead of rounded pixel bars.
@@ -970,7 +970,7 @@ function fpRenderWave() {
     ctx.fillText('Particle absorbed', W / 2, H / 2 - 10);
     ctx.fillStyle = fpCanvasColor('rgba(200,200,200,0.45)', '#64748b');
     ctx.font      = '12px Inter,sans-serif';
-    ctx.fillText('Bohmian particle registered at detector', W / 2, H / 2 + 14);
+    ctx.fillText('Particle registered at the detector', W / 2, H / 2 + 14);
     return;
   }
 
@@ -1532,7 +1532,10 @@ function fpWorldsCount(d) {
   const nS = Math.max(2, fp.nSections || 2);
   if (d <= 0) return '1';
   const n = Math.pow(nS, d);
-  return n < 1e6 ? n.toLocaleString() : `${nS}^${d} ≈ ${n.toExponential(1).replace('e+', ' × 10^')}`;
+  const sup = k => String(k).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+  if (n < 1e6) return n.toLocaleString();
+  const [m, e] = n.toExponential(1).split('e+');
+  return `${nS}${sup(d)} ≈ ${m} × 10${sup(e)}`;
 }
 function fpWorldsText(d) {
   if (d <= 0) return '';
@@ -1551,7 +1554,7 @@ function fpUpdateMWStatus() {
   const nS          = Math.max(2, fp.nSections || 2);
 
   if (!fp.mwFired) {
-    el.innerHTML = '<span style="color:#475569">Approaching detector — branching will occur...</span>'
+    el.innerHTML = '<span style="color:#475569">Branching happens when the packet reaches the detector.</span>'
       + (path.length ? '<br><span style="color:#64748b">Followed so far: ' + trail + '</span>' : '');
   } else if (fp.mwZoom?.complete) {
     el.innerHTML = '<span style="color:#34d399">Entered world: ' + trail + '</span>'
@@ -1561,7 +1564,7 @@ function fpUpdateMWStatus() {
       + ' of ' + nS + ' · the other branches continue.</span>';
   } else if (fp.mwWaitingForChoice) {
     const instruction = fp.mwChoiceMode === 'manual'
-      ? 'Click a panel to enter that world.'
+      ? 'Choose a panel to enter that world (click, tap, or Tab and Enter).'
       : 'A branch will be followed automatically using its Born weight.';
     el.innerHTML =
       '<span style="color:#38bdf8">Universe branched. ' + instruction + '</span>'
@@ -1575,7 +1578,7 @@ function fpUpdateMWStatus() {
       + '<br><span style="color:#64748b">' + fpWorldsText(depthChosen) + '</span>';
   } else {
     el.innerHTML =
-      '<span style="color:#475569">Approaching detector - branching will occur...</span>';
+      '<span style="color:#475569">Branching happens when the packet reaches the detector.</span>';
   }
 }
 
@@ -1597,8 +1600,14 @@ function fpBuildMWCanvases() {
     const wrap = document.createElement('div');
     wrap.className = 'mw-mini-wrap';
     const cnv = document.createElement('canvas');
-    cnv.addEventListener('click', () => {
-      if (fp.mwWaitingForChoice && fp.mwChoiceMode === 'manual') fpMWChooseBranch(i);
+    // Each branch panel is a button: click, tap, or Enter/Space with the keyboard.
+    const choose = () => { if (fp.mwWaitingForChoice && fp.mwChoiceMode === 'manual') fpMWChooseBranch(i); };
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'button');
+    wrap.setAttribute('aria-label', `Branch ${i + 1} of ${N}`);
+    wrap.addEventListener('click', choose);
+    wrap.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); }
     });
     wrap.appendChild(cnv);
     const tag = document.createElement('span');
@@ -1670,6 +1679,7 @@ function fpRenderMWGrid() {
       tag.textContent = (narrow ? `${i + 1}/${N}` : `Branch ${i + 1} of ${N}`) + (pct ? ` · ${pct}` : '');
       tag.classList.toggle('mw-branch-tag--narrow', narrow);
       tag.title = `Branch ${i + 1} of ${N}` + (pct ? `, Born weight ${pct}` : '');
+      cnv.parentElement?.setAttribute('aria-label', `Branch ${i + 1} of ${N}` + (pct ? `, Born weight ${pct}` : ''));
     }
   });
   fpRenderMWZoom();
@@ -1887,7 +1897,7 @@ function fpUpdateInfoPanel() {
   const isMW = fp.interpMode === 'manyworlds';
   const depth = (fp.mwBranchPath?.length || 0) + (fp.mwFired && fp.mwWaitingForChoice && !fp.mwZoom ? 1 : 0);
   setTxt('fp-mwbranches', `${fp.nSections} per detection`);
-  setTxt('fp-mwworlds', fpWorldsCount(depth));
+  setTxt('fp-mwworlds', fpWorldsCount(depth) + (depth > 0 ? ` after ${depth} detection${depth === 1 ? '' : 's'}` : ''));
   const counts = document.getElementById('fp-mw-counts');
   if (counts) counts.hidden = !isMW;
 }
@@ -1964,10 +1974,11 @@ function fpStep(timestamp = performance.now()) {
       fpComputeGrid();
       // MW: "firing" is when sufficient probability has accumulated in window
       if (!fp.mwFired) {
-        // Branches separate when the probability inside the detector window passes 2 %
-        // (exact, normalised, free packet; the drawn damping does not enter).
-        const pw = fpWindowProbability(fp.time_fs);
-        if (pw > 0.02) {
+        // Branches separate at the median arrival time: when half of the probability has crossed
+        // the front face of the detector window (∫J dt = ½). This is the typical click time of the
+        // other two views (Pablo, 15 Dec).
+        if (fp.mwBranchTime_fs == null) fp.mwBranchTime_fs = fpSampleArrivalTime(0.5);
+        if (fp.time_fs >= fp.mwBranchTime_fs) {
           const branchProb = fpDetectorSectionProbabilities(fp.time_fs).secMass;
           fp.mwFired          = true;
           fp.mwFireTime       = fp.time_fs;
@@ -1986,7 +1997,7 @@ function fpStep(timestamp = performance.now()) {
     }
 
     // Freeze the detected packet at the event time, even at a high speed.
-    if (fp.bDetected && fp.interpMode !== 'manyworlds') break;
+    if (fp.bDetected) break;
 
     // auto-advance to next run when packet exits or after a brief post-detection pause
     if (fp.waveMode === 'packet') {
@@ -2013,6 +2024,7 @@ function fpResetParticle() {
   fpClearCollapse();
   // Reset particle but keep stats accumulating
   fp.orthoArrival_fs = null;
+  fp.mwBranchTime_fs = null;
   fp.bDetected     = false;
   fp.bDetectedTime = null;
   fp.mwFired       = false;
@@ -2068,6 +2080,7 @@ function fpRunReset(options = {}) {
   if (!options.preserveMWZoom) fp.mwZoom = null;
   fp.eventCommitted     = false;
   fp.orthoArrival_fs    = null; // a new Orthodox arrival time is drawn for the next packet
+  fp.mwBranchTime_fs    = null;
   if (!options.preserveMWZoom) {
     if (_fpMWZoomTimer) clearTimeout(_fpMWZoomTimer);
     _fpMWZoomTimer = null;
@@ -2122,6 +2135,7 @@ function fpFullReset() {
   fp.mwZoom              = null;
   fp.eventCommitted     = false;
   fp.orthoArrival_fs    = null; // a new Orthodox arrival time is drawn for the next packet
+  fp.mwBranchTime_fs    = null;
   if (_fpMWZoomTimer) clearTimeout(_fpMWZoomTimer);
   _fpMWZoomTimer = null;
   if (_fpMWZoomCanvas) _fpMWZoomCanvas.hidden = true;

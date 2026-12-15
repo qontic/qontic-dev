@@ -97,3 +97,8 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 .fp-template #fp-mw-status { min-height: 3.3em; box-sizing: border-box; }
 /* Phones: the ρ(y) strip would sit above the picture, squeezed and turned; the picture and Hits show the same spread. */
 @media (max-width: 560px) { .fp-template #fp-yproj-wrap { display: none !important; } }
+/* Branch panels are buttons: visible keyboard focus. */
+.fp-template .mw-mini-wrap:focus-visible { outline: 3px solid #7cecff; outline-offset: 1px; }
+.qontic-light .fp-template .mw-mini-wrap:focus-visible, .fp-template.qontic-light .mw-mini-wrap:focus-visible { outline-color: #0a5c6b; }
+/* The Results panel must not clip its own focus ring. */
+.fp-template .fp-results:focus-visible, .fp-template .fp-results :focus-visible { outline-offset: -3px; }

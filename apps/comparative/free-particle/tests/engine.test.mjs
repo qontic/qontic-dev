@@ -119,15 +119,14 @@ for (const [x, y, t] of [[-21, 3, 10], [-12, -6, 25], [5, 8, 60]]) {
   check('Orthodox and pilot-wave spreads of arrival times agree', Math.abs(so - sp) < 3 * sp / Math.sqrt(2 * N), `${so.toFixed(2)} vs ${sp.toFixed(2)} fs`);
 }
 
-// 8. Many Worlds trigger: the window probability is exact and normalised (compare with a direct sum).
+// 8. Many Worlds branching time: the median arrival time, where half of the probability has crossed the
+//    front face of the window (integral of J up to it = 1/2), at four settings.
 {
-  for (const [E, s0] of [[1, 2], [1, 6], [4, 6], [0.3, 2]]) {
+  for (const [E, s0] of [[1, 2], [1, 6], [4, 6], [0.1, 10]]) {
     fp.energy_eV = E; fp.sigma0_nm = s0; try { fpUpdatePhysics(); } catch (e) {}
-    const lo = fp.detectorX_nm - fp.detectorW_nm, hi = fp.detectorX_nm + fp.detectorW_nm;
-    let t = 0; while (fpWindowProbability(t) <= 0.02 && t < 2000) t += 0.05;
-    const tau = HB * t / (2 * M * s0 * s0), sig = s0 * Math.sqrt(1 + tau * tau), xbar = fp.x0_nm + fp.vGroupX_nm_fs * t;
-    let sum = 0; for (let x = lo; x <= hi; x += 0.001) sum += Math.exp(-((x - xbar) ** 2) / (2 * sig * sig)) / (Math.sqrt(2 * Math.PI) * sig) * 0.001;
-    check(`branching at ${E} eV, sigma0 ${s0} nm: window probability 2 %`, t < 2000 && Math.abs(sum - 0.02) < 1e-3, `t = ${t.toFixed(1)} fs, P = ${(100 * sum).toFixed(2)} %`);
+    const tm = fpSampleArrivalTime(0.5);
+    let I = 0; const h = tm / 20000; for (let k = 0; k < 20000; k++) I += Math.max(0, fpArrivalCurrent((k + 0.5) * h)) * h;
+    check(`branching at ${E} eV, sigma0 ${s0} nm: half the probability has arrived`, Math.abs(I - 0.5) < 2e-3, `t = ${tm.toFixed(1)} fs, integral of J = ${I.toFixed(4)}`);
   }
   fp.energy_eV = 1; fp.sigma0_nm = 2; try { fpUpdatePhysics(); } catch (e) {}
 }

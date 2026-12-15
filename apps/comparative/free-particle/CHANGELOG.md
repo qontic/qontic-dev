@@ -1,5 +1,20 @@
 # Free Particle — changelog
 
+## 1.25 · 2026-12-15
+Fixes from the second student review (of 1.24), with Pablo's decision of 15 Dec (option A).
+- Many Worlds branches at the median arrival time, when half of the probability has crossed the front of the detector window (∫J dt = ½): the typical click time of the other two views (77.7 fs at 1 eV, 2 nm). It used to branch at 2 % in the window, around the 2nd percentile of click times. At 0.1 eV, 10 nm that was 138.5 fs with the packet 20 nm short of the detector; it is now 245.3 fs. Tested at four settings.
+- The clock stops at the moment of branching. The Time readout and the |ψ|² strip ran 3–6 fs past it.
+- Keyboard: branch panels are buttons (Tab, then Enter or Space), with a visible focus ring. The status line says "click, tap, or Tab and Enter".
+- Shared header (all apps): the title shows a focus ring when it has keyboard focus (shared/qontic-shell.css). It took focus with no visible ring.
+- Results: "Runs (all views)", with a tooltip saying the three views add to the same count and histogram. "Worlds" reads e.g. "36 after 2 detections" and counts Many Worlds detections only. Large counts are written with superscripts (12¹² ≈ 8.9 × 10¹²).
+- Text:
+  - the Physics tab says the drawn absorber is partial (47 % at 1 eV, 87 % at 0.1 eV, 18 % at 10 eV) while the clicks treat the detector as perfect;
+  - F(x) is described exactly;
+  - the Views note says "very nearly the same statistics".
+- The Many Worlds status line before branching reads "Branching happens when the packet reaches the detector."
+- "Bohmian particle registered at detector" → "Particle registered at the detector"; "bin" → "pixel".
+- The Results panel no longer clips its focus ring.
+
 ## 1.24 · 2026-12-15
 Clarity items from the 1.18 student review (Emma, Priya, Tomás).
 - Where the detector is: the detector column now covers exactly the detector window (x = 26 to 34 nm), the same strip that the two green lines mark in the |ψ|² strip below, and is labelled "Detector" when wide enough. It used to cover only the first third of the window, with the Hits column drawn over the rest. Hits now uses the space to the right of the window in every view; in Many Worlds the bars filled only a third of the column before.

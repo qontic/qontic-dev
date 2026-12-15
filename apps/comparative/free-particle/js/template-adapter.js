@@ -362,7 +362,7 @@ function mountFreeParticleTemplate() {
   controlPanel.after(results);
 
   mountQonticShell({title:'Free Particle', navigation:'breadcrumbs', purpose:'One electron wave packet spreads as it flies to a detector split into pixels. Each run ends in one click in one pixel; the Hits column counts the clicks. The three views tell different stories about the same clicks.',
-    version:'Free Particle · Version 1.24 · 2026-12-15', homeHref:'../../../index.html'});
+    version:'Free Particle · Version 1.25 · 2026-12-15', homeHref:'../../../index.html'});
   document.body.classList.add('fp-template');
   sync(); syncPage();
 

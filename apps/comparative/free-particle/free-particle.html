@@ -736,7 +736,7 @@
   </style>
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.7">
-  <link rel="stylesheet" href="template-adapter.css?v=14">
+  <link rel="stylesheet" href="template-adapter.css?v=15">
 </head>
 <body>
 
@@ -962,11 +962,11 @@
       <div class="panel-card info-compact">
         <div class="info-top">
           <span>Detected: <b id="fp-detected">No</b></span>
-          <span title="One run = one wave packet sent to the detector; it ends in one click in one pixel">Runs: <b id="fp-ntrials">0</b></span>
+          <span title="One run = one wave packet sent to the detector; it ends in one click in one pixel. The three views add to the same count and histogram.">Runs (all views): <b id="fp-ntrials">0</b></span>
         </div>
         <div class="info-top fp-mw-counts" id="fp-mw-counts" hidden>
           <span title="Many Worlds: each detection splits the world into one branch per detector pixel">Branches: <b id="fp-mwbranches">&mdash;</b></span>
-          <span title="Many Worlds: worlds after the detections followed so far, one branch chosen each time">Worlds: <b id="fp-mwworlds">&mdash;</b></span>
+          <span title="Many Worlds only: worlds after the detections followed in a row in this view, one branch chosen each time">Worlds: <b id="fp-mwworlds">&mdash;</b></span>
         </div>
         <div class="info-grid">
           <span class="ig-l">Time</span><span class="ig-v" id="fp-time">0.0 fs</span>
@@ -1098,11 +1098,15 @@
       </p>
       <div class="math">&psi;<sub>eff</sub>(x,t) = e<sup>&minus;&gamma;&thinsp;F(x)/v<sub>group</sub></sup>&thinsp;&psi;<sub>free</sub>(x,t)</div>
       <p>
-        where F(x) is the depth into the detector window (it rises from 0 at the
-        front, through a smooth 1.5&nbsp;nm edge, to the full width), and
+        where F(x) is the depth into the absorbing region: it rises smoothly from 0,
+        1.5&nbsp;nm before the front of the window, to 9.5&nbsp;nm (the 8&nbsp;nm window
+        plus its two 1.5&nbsp;nm edges), and
         &gamma;&nbsp;=&nbsp;0.02&nbsp;fs<sup>&minus;1</sup>
-        (W&nbsp;=&nbsp;&gamma;&hbar;&nbsp;&asymp;&nbsp;13&nbsp;meV). At 1&nbsp;eV about
-        half the probability that crosses the window is absorbed on the way.
+        (W&nbsp;=&nbsp;&gamma;&hbar;&nbsp;&asymp;&nbsp;13&nbsp;meV). The drawn absorber is
+        partial: it takes about 47&nbsp;% of the probability crossing it at 1&nbsp;eV,
+        87&nbsp;% at 0.1&nbsp;eV and 18&nbsp;% at 10&nbsp;eV. The clicks, however, treat the
+        detector as perfect: every packet gives exactly one click. The drawing shows
+        where absorption happens; it is not a model of detector efficiency.
         This is not a numerical solution of the Schr&ouml;dinger equation: a real
         absorber would also reflect part of the wave, and the factor ignores the
         spread of velocities in the packet. The factor changes only the size of
@@ -1123,11 +1127,12 @@
         agree on when the detector clicks. At that time the pixel is drawn from
         |&psi;|&sup2; inside the window. The damping drawn in the window shows where
         the wave is absorbed; it does not set the click time.
-        <strong>Many Worlds:</strong> the branches separate when the probability inside
-        the window (of the free packet, before any damping) passes 2&nbsp;%; each
-        pixel&rsquo;s branch has the weight of |&psi;|&sup2; inside the window in that
-        pixel. The branching therefore starts a little before the typical click time
-        of the other two views.
+        <strong>Many Worlds:</strong> the branches separate at the median arrival time,
+        when half of the probability has crossed the front of the window
+        (&int;J&nbsp;dt&nbsp;=&nbsp;&frac12;), which is the typical click time of the other two
+        views. Each pixel&rsquo;s branch has the weight of |&psi;|&sup2; inside the window in
+        that pixel at that moment. In a real detector the branching is gradual, as the
+        wave passes; one moment is chosen here to draw it.
         In all three, the expected share of hits in each pixel is very nearly the same. Which moment counts as the arrival time is in general a subtle question in quantum mechanics [5]; the current is the standard answer when it does not change sign.
       </p>
 
@@ -1201,7 +1206,7 @@
           </tr>
         </tbody>
       </table>
-      <p class="fp-compare-note">The three views use the same &psi; and give the same statistics of clicks; they differ in what happens at the detector. References [1]&ndash;[5] are listed in the Physics tab.</p>
+      <p class="fp-compare-note">The three views use the same &psi; and give very nearly the same statistics of clicks; they differ in what happens at the detector. References [1]&ndash;[5] are listed in the Physics tab.</p>
     </div><!-- /viewpanel-compare -->
 
   </div><!-- /canvas-area -->
@@ -1213,7 +1218,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.24"></script>
+<script src="js/free-particle.js?v=1.25"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1421,6 +1426,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.24"></script>
+<script type="module" src="js/template-adapter.js?v=1.25"></script>
 </body>
 </html>
