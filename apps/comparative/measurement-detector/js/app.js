@@ -4,9 +4,10 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.1.0';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.1.0';
-import { createStage } from './view.js?v=2.1.0';
+import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
+import { APP_RELEASE } from './release.js?v=2.2.0';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.2.0';
+import { createStage } from './view.js?v=2.2.0';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -242,13 +243,15 @@ mountQonticShortcuts({
   reset: rewind,
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
-// Restore default settings: the app keeps nothing between visits, so the plain address is the
-// first-visit state (Orthodox, X–Y, four regions, strength 1, running).
-mountQonticDefaults({ host: document.querySelector('.controls') });
+// The picture can be resized with the grip at its lower right corner; the size is remembered.
+const resize = mountQonticCanvasResize({ stage: $('.visualization'), canvas: $('#stageHost'), storageKey: 'qontic-weak-position-measurement-picture-size' });
+// Restore default settings: the plain address is the first-visit state (Orthodox, X–Y, four
+// regions, strength 1, running); the remembered picture size is dropped too.
+mountQonticDefaults({ host: document.querySelector('.controls'), clear: () => resize?.forget() });
 
 syncControls();
 draw();
 requestAnimationFrame((now) => { last = now; requestAnimationFrame(loop); });
 
 // For automated checks only (tests drive the page with ?debug=1).
-if (new URLSearchParams(location.search).has('debug')) window.qonticMeasurement = { state, model, stage, draw, advance, rewind, newRun, shareUrl, DEFAULTS };
+if (new URLSearchParams(location.search).has('debug')) window.qonticMeasurement = { resize, state, model, stage, draw, advance, rewind, newRun, shareUrl, DEFAULTS };

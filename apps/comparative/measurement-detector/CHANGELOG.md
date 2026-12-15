@@ -1,5 +1,10 @@
 # Weak Position Measurement: changelog
 
+## 2.2.0 (2026-12-15): picture shape and resizable picture
+
+- The picture is at most 1.8 times as wide as it is high. In 2.1.0 it took the whole window width, which was too wide on a large screen.
+- The picture can be resized: drag the grip at its lower right corner. Double-click the grip to return to the starting size. The size is remembered; Restore default settings drops it. This is a new shared tool, `shared/qontic-canvas-resize.js`, for any app on the template.
+
 ## 2.1.0 (2026-12-15): opens in Orthodox; regions centred on the middle of the interaction
 
 - The app opens in the Orthodox view (Pablo's decision; it opened in Pilot Wave).

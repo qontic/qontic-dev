@@ -10,8 +10,10 @@ body.wpm-app.qontic-light { background: #eef3f6; color: #183747; }
 :root.qontic-light { --qontic-panel-background: #ffffff; --qontic-panel-border: #b9cdd6; --qontic-text: #183747; --qontic-muted: #5f7684; }
 .wpm-app .shell { max-width: none; margin: auto; padding: 0 18px 20px; }
 .wpm-app .hidden { display: none !important; }
-/* the picture takes all the width the window gives */
+/* the workspace takes the window; the picture is at most 1.8 times as wide as it is high,
+   unless the visitor resizes it (shared/qontic-canvas-resize.js) */
 .wpm-app .qontic-workspace { max-width: 100%; }
+.wpm-app .visualization { max-width: calc(clamp(420px, 100dvh - 350px, 800px) * 1.8); }
 
 /* ---- controls */
 .wpm-app .control-tab-body { margin-top: -1px; }
@@ -102,6 +104,7 @@ body.wpm-app.qontic-light { background: #eef3f6; color: #183747; }
 .qontic-light.wpm-app .trade > div { border-color: #c9d9e0; }
 .qontic-light.wpm-app .trade h3 { color: #075c69; }
 
+@media (max-width: 900px) { .wpm-app .visualization { max-width: none; } }
 @media (max-width: 760px) {
   .wpm-app .shell { padding: 0 10px 14px; }
   .wpm-app .canvas-host { height: 430px; }

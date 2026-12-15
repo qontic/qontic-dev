@@ -7,6 +7,7 @@ The template is executable shared code, not a set of copied pages:
 - `shared/qontic-app.css`: opt-in controls-and-canvas layout, panels, reading surfaces, compact control sections, and display-layer/color controls.
 - `shared/qontic-shortcuts.js`: common Space, R, and S keyboard behavior with app-supplied handlers.
 - `shared/qontic-expanded-resize.js`: optional display-only canvas resizing in the shared expanded dialog.
+- `shared/qontic-canvas-resize.js`: optional grip that lets the visitor resize the picture in the normal page (see "Optional resizable picture").
 - Each app has a small adapter and scoped layout CSS. The adapter translates shared events into existing engine actions. Physics, accumulated statistics, canvas rendering, and recording belong to the app.
 
 Free Particle uses `apps/comparative/free-particle/js/template-adapter.js`. Its original inputs remain hidden event endpoints so the engine, keyboard shortcuts, and recorder share one behavior. Existing inputs are moved rather than cloned. Shared components must not depend on any Free Particle IDs.
@@ -145,3 +146,14 @@ mountClassLock({
 ```
 
 Stages are in class order; a code opens its stage and all earlier ones. Reference: N-Slits 4.13 (`js/qontic-template.js`). It keeps a room in step; it is not access control.
+
+
+## Optional resizable picture
+
+`shared/qontic-canvas-resize.js`: `mountQonticCanvasResize({ stage, canvas, storageKey, minWidth?, minHeight?, maxHeight?, breakpoint?, onResize? })` puts a grip at the lower right corner of the picture. `stage` is the stage panel (`.qontic-stage`); `canvas` is the positioned element that holds the picture. Dragging the grip limits the width of the stage and sets the height of the picture holder; double-click (or Home on the grip) returns to the app's own size; arrow keys move it by 20 px. With `storageKey` the size is remembered between visits. At or below `breakpoint` (900 px) the grip is hidden and the app's own layout applies.
+
+- The app's stylesheet gives the default size (a height for the picture holder and, where wanted, a `max-width` for the stage so that the picture keeps a sensible shape on a wide window). The tool only adds inline styles on top and removes them on reset.
+- The picture must follow its holder: draw from the holder's size and redraw on a `ResizeObserver`, or pass `onResize`.
+- Pass `clear: () => resize.forget()` to `mountQonticDefaults` so that Restore default settings also returns to the starting size.
+- The grip is not a canvas, so screenshots and video do not include it.
+- First used in `apps/comparative/measurement-detector` (2.2.0). Other apps adopt it one at a time, each checked on dev.

@@ -12,6 +12,7 @@ This directory is the canonical, reusable template for simulation-style Q-Ontic 
 - `starter.html` — short entry point for developers.
 - `../../shared/qontic-shell.js` and `.css` — logo, title-purpose tooltip, Demo/Math navigation, footer, and responsive shell.
 - `../../shared/qontic-media.js`, `qontic-shortcuts.js`, and `qontic-expanded-resize.js` — optional canvas tools and standard interactions.
+- `../../shared/qontic-canvas-resize.js` — optional grip that lets the visitor resize the picture (see `shared/QONTIC_TEMPLATE.md`, "Optional resizable picture").
 
 ## Functional contract
 
