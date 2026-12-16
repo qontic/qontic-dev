@@ -1,5 +1,12 @@
 # Weak Position Measurement: changelog
 
+## 2.4.0 (2026-12-15): records column
+
+- New column to the right of the picture, as high as the picture and minimisable: the number of runs, the records per channel with the predicted share marked, and how often the record names the region, with the predicted fraction.
+- Every count is a run: a run is counted when its readout ends (all drawn runs, when several are drawn in Pilot Wave). "Add 100 runs" adds a hundred runs at once without drawing them.
+- Changing a setting or pressing Reset empties the record. Changing the view keeps it.
+- Reason: the review found that nothing on the screen showed the numbers the quiz asks about (64, 97, 84 out of 100), and that the one count line was wiped by the next run.
+
 ## 2.3.1 (2026-12-15): bugs from the student review
 
 - The weights of the record channels were inaccurate for an instant interaction (3 regions, sharp: 34.4 / 31.3 / 34.4 %; exact 33.3 each). The integral over the system packet is now split at the region boundaries. Values at the starting settings are unchanged.
