@@ -1,5 +1,12 @@
 # Bell Experiment — changelog
 
+## 2.7.0 · 2026-12-15
+Quiz, step 5 of 7 from the ten-student review (item 7).
+- Seven questions in a new order: same axis; 90°; 60°; Bell's inequality (now straight after the 60° question it builds on); no signalling; Orthodox; Pilot Wave last.
+- New Orthodox question: what the orthodox account says about B once screen A has given +. It is the counterpart of the Pilot Wave question and says that the reduction is not local either.
+- Pilot Wave question: the question gives the probability ¼ and says that paths cannot cross; the picture marks the top quarter of the packet. Six reviewers found the old version impossible to answer from what was shown.
+- No-signalling question: has a "Watch it" button, and the explanation says how to check it with "Add 100 pairs" and "A alone gave +".
+
 ## 2.6.0 · 2026-12-15
 Steps 2–4 of 7 from the ten-student review (items 3–6). Built in one release; Pablo checks at this point.
 - Results column: how often each side alone gave + ("A alone gave +", "B alone gave +"), in place of "Angle between magnets". It stays near one half at every setting, which is the fact behind quiz question 4.
