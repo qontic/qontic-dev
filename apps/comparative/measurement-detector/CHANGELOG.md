@@ -1,5 +1,12 @@
 # Weak Position Measurement: changelog
 
+## 2.6.0 (2026-12-16): Records column, bars only
+
+- First change brought back after 2.5.0, on its own. A column to the right of the picture, as high as it and minimisable: the number of runs and one bar per record channel, with its count and percentage. A white mark on each bar shows the predicted share.
+- A run is counted once, when its readout ends (every drawn run, when several are drawn in Pilot Wave). "Add 100 runs" adds a hundred runs without drawing them.
+- Changing a setting or pressing Reset empties the records; changing the view keeps them.
+- Not brought back: the line "Record names the region" (how often the record is the right channel), which sat next to the bars and answered a different question.
+
 ## 2.5.0 (2026-12-16): back to the 2.3.0 screen
 
 Pablo found the app confusing after 2.4.0–2.4.6 ("I used to understand this app, now with all the changes I am confused"). Seven releases in one night changed too much at once. The screen, the quiz and the pictures are back to 2.3.0. Kept from later releases, because they correct errors and change nothing on the screen's layout:

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=14">
-<link rel="stylesheet" href="css/measurement.css?v=2.5.0">
+<link rel="stylesheet" href="css/measurement.css?v=2.6.0">
 </head>
 <body class="wpm-app">
 <main class="shell">
@@ -45,7 +45,7 @@
             <button type="button" class="qontic-app-toggle" data-axis="conditional" aria-pressed="true" title="The density on the slice through the actual configuration. Available with one run.">Conditional</button>
           </div>
         </div>
-        <p class="core-hint">Changing a setting returns the run to its start.</p>
+        <p class="core-hint">Changing a setting returns the run to its start and empties the records.</p>
       </div>
 
       <div class="control-pane hidden" data-control-pane="advanced">
@@ -111,6 +111,7 @@
       </div>
       <span class="plane-key"><b>X</b> system · <b>Y</b> pointer · <b>Z</b> record</span>
     </div>
+    <div class="stage-row">
     <div class="canvas-host" id="stageHost">
       <div class="projection-view"></div>
       <div class="all-view">
@@ -123,6 +124,16 @@
       <canvas class="overlay"></canvas>
       <div class="many-worlds-view" aria-label="Many Worlds: one panel for each branch"></div>
       <div class="three-help"></div>
+    </div>
+    <section class="results" data-results-panel aria-label="Records">
+      <div class="results-head"><strong>Records</strong><button type="button" data-results-collapse aria-label="Minimise the records" title="Minimise">−</button></div>
+      <div class="results-body">
+        <div class="results-grid"><span>Runs</span><output data-result="n">0</output></div>
+        <div class="bars" id="bars"></div>
+        <div class="results-key"><i></i><span>predicted share</span></div>
+        <button type="button" class="qontic-app-toggle" id="addRuns" title="Adds 100 runs at once, without drawing them. Each run gives one record.">Add 100 runs</button>
+      </div>
+    </section>
     </div>
     <div class="story" id="story" aria-live="polite">
       <p id="viewCaption"></p>
@@ -215,6 +226,6 @@
   <p>Theories in which the wave function collapses by itself are different: they change the predictions, and experiments can test them. They are not shown in this app.</p>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.5.0"></script>
+<script type="module" src="js/app.js?v=2.6.0"></script>
 </body>
 </html>
