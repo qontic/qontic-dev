@@ -1,5 +1,14 @@
 # Bell Experiment — changelog
 
+## 2.14.0 · 2026-12-16
+Many Worlds: a pair is counted only when a branch is chosen, and the branch can be chosen by hand, as in N-Slits (Pablo).
+- After both screens have fired the clock waits with the four (or two) pictures. Random (default): after 0.9 s of running, the branch of the sampled results is followed (a choice with the weights). Manual: each picture says "click to follow" (keyboard: Tab, Enter); the clicked branch is followed. Only then are its results added to the counts and marked on the screens; the picture is framed "followed, counted" for 0.65 s and grows to the whole canvas before the next pair.
+- Before 2.14.0 the pair was counted when both screens fired, before any branch was chosen.
+- "Branch to follow: Random, by weight / Manual" is back (Core, Many Worlds only). With Manual the counts are no longer a fair sample; the Physics text and the control's title say so.
+- Results panel in Many Worlds: titled "Record of the branch followed", with the line "Every branch has its own record. This is the record of the branches followed …".
+- Leaving Many Worlds or turning the splitting off while a branch is being chosen keeps the sampled results and counts the pair once.
+- Checks: new 21-check Many Worlds suite with a controlled clock (nothing counted before the choice; Random waits while stopped and for the pause; counted once; merge; Manual waits and counts the clicked branch even when it is not the sampled one; view switch; same axis; splitting off; phone). Other suites and 29 node tests pass.
+
 ## 2.13.2 · 2026-12-16
 - Fix for 2.13.1: when the branch pictures vanished during their animation (view switched, or the splitting turned off), their labels stayed on the picture. All 16 Many Worlds checks pass.
 

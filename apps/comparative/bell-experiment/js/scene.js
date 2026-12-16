@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.13.2';
+} from './bell-engine.js?v=2.14.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -370,11 +370,53 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
 
   // ---- the pair in flight
   let run = null;
-  const cycle = { hit: [false, false], counted: false, cueDetected: false, cueBranch: false, flash: 0, flashFrom: 'A', flashKind: 'detected', deferred: [], linger: 0 };
+  const cycle = { hit: [false, false], counted: false, cueDetected: false, cueBranch: false, flash: 0, flashFrom: 'A', flashKind: 'detected', phase: 'flight', tPhase: 0, tReady: null };
   // Many Worlds with the splitting shown: one picture per branch
   const branchPictures = () => state.interp === 'many-worlds' && state.showSplit;
-  function flushMarks() { cycle.deferred.forEach(([pool, x, y, c]) => pool.add(x, y, c)); cycle.deferred = []; }
-  const LINGER = 100; // ticks the branch pictures stay after the last screen has fired
+  // Many Worlds with the pictures: after both screens have fired the clock waits while a branch
+  // is chosen (phase 'choose'), shows the choice ('chosen'), merges into it ('merging'), and
+  // only then goes on ('done'). The pair is counted, and its marks put on the screens, when the
+  // branch is chosen.
+  const AUTO_WAIT = 900, CHOSEN_MS = 650;
+  function chooseBranch(br) {
+    if (cycle.phase !== 'choose') return false;
+    run.result = { A: br.A, B: br.B };
+    recordPair();
+    cycle.phase = 'chosen'; cycle.tPhase = performance.now(); cycle.mergeStarted = false;
+    return true;
+  }
+  // the marks and the count of the pair, with the results of run.result
+  function recordPair() {
+    const cA = axisColors(run.phiA), cB = axisColors(run.phiB);
+    [[run.A, hitsA, cA, 0], [run.B, hitsB, cB, 1]].forEach(([traj, pool, colors, k]) => {
+      if (cycle.hit[k]) return;
+      cycle.hit[k] = true;
+      const end = traj.pts[STEPS], r = run.result[k ? 'B' : 'A'];
+      const n = nHat(k ? run.phiB : run.phiA), same = (end.u > 0 ? 1 : -1) === r;
+      pool.add(same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex());
+    });
+    if (!cycle.counted) {
+      cycle.counted = true;
+      state.counts[(run.result.A === 1 ? 'p' : 'm') + (run.result.B === 1 ? 'p' : 'm')]++;
+      hooks.onCounts?.(state.counts);
+    }
+  }
+  // the pictures were turned off or the view changed while a branch was being chosen: keep the
+  // sampled results, as in the other views
+  function settlePhases() {
+    if (branchPictures() || cycle.phase === 'flight' || cycle.phase === 'done') return;
+    if (cycle.phase === 'choose') { cycle.phase = 'chosen'; recordPair(); }
+    cycle.phase = 'done';
+  }
+  function progressPhases(now) {
+    if (cycle.phase === 'choose' && state.mwFollow !== 'manual') {
+      // Random: the branch of the sampled results, which is a choice with the weights
+      if (!state.running || anim) { cycle.tReady = null; return; }
+      cycle.tReady ??= now;
+      if (now - cycle.tReady > AUTO_WAIT) chooseBranch(run.result);
+    } else if (cycle.phase === 'chosen' && now - cycle.tPhase > CHOSEN_MS) cycle.phase = 'merging';
+    else if (cycle.phase === 'merging' && ((cycle.mergeStarted && !anim) || now - cycle.tPhase > CHOSEN_MS + MERGE_MS + 400)) cycle.phase = 'done';
+  }
   const magnetStep = (dist) => Math.round((dist - MAG_OFFSET) / dist * STEPS);
 
   function uploadPaths() {
@@ -400,8 +442,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     // The result on each side: where the path ends. In Many Worlds it is the branch whose
     // results are counted.
     run.result = { A: run.A.isUp ? 1 : -1, B: run.B.isUp ? 1 : -1 };
-    flushMarks();
-    cycle.linger = 0;
+    cycle.phase = 'flight'; cycle.tReady = null;
     cycle.hit[0] = cycle.hit[1] = false;
     cycle.counted = cycle.cueDetected = cycle.cueBranch = false;
     cycle.flash = 0;
@@ -418,6 +459,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // Marks on the screens and the count, for a pair that has flown `travel`. A particle leaves
   // its mark where its path meets the screen. The pair is counted when both have landed.
   function registerEvents(travel) {
+    if (branchPictures() && cycle.phase !== 'done') return; // recorded when a branch is chosen
     const cA = axisColors(run.phiA), cB = axisColors(run.phiB);
     [[run.A, hitsA, run.detDistA, cA, 0], [run.B, hitsB, run.detDistB, cB, 1]].forEach(([traj, pool, dist, colors, k]) => {
       if (cycle.hit[k] || travel < dist * (1 - 0.5 / STEPS)) return;
@@ -425,9 +467,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       const end = traj.pts[STEPS], r = run.result[k ? 'B' : 'A'];
       // a followed branch other than the path's end: the mark goes on the other side
       const n = nHat(k ? run.phiB : run.phiA), same = (end.u > 0 ? 1 : -1) === r;
-      const mark = [pool, same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex()];
-      // Many Worlds pictures: the record gets this pair's marks when the pictures merge
-      if (branchPictures()) cycle.deferred.push(mark); else mark[0].add(mark[1], mark[2], mark[3]);
+      pool.add(same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex());
     });
     if (cycle.hit[0] && cycle.hit[1] && !cycle.counted) {
       cycle.counted = true;
@@ -565,12 +605,14 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   // Advance the clock by `ticks` (one tick is 1/60 s at speed 1).
   function advance(ticks) {
+    settlePhases();
+    // Many Worlds: the clock waits while a branch is chosen and the pictures merge
+    if (branchPictures() && cycle.phase !== 'flight' && cycle.phase !== 'done') return;
     const before = Math.floor(state.tick / PERIOD);
     state.tick += ticks;
     if (Math.floor(state.tick / PERIOD) !== before) {
-      // Many Worlds: the branch pictures stay a moment after the last screen has fired
-      if (branchPictures() && state.autoRun && cycle.linger + ticks < LINGER) {
-        cycle.linger += ticks;
+      if (branchPictures() && cycle.phase === 'flight') {
+        cycle.phase = 'choose'; cycle.tReady = null;
         state.tick = (before + 1) * PERIOD - 1e-6;
         return;
       }
@@ -589,7 +631,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // (or two, when two weights are zero) after both. Rows: result of the first screen; columns:
   // result of the second. `counted` marks the branch whose results go into the counts.
   function branchTiles(firstIsA, landedA, landedB, firstLanded) {
-    if (!branchPictures() || !firstLanded || host.clientWidth === 0) return [];
+    if (!branchPictures() || !firstLanded || host.clientWidth === 0 || cycle.phase === 'merging' || cycle.phase === 'done') return [];
     const f = firstIsA ? 'A' : 'B', g = firstIsA ? 'B' : 'A';
     const both = landedA && landedB, W = run.grid.W, out = [];
     for (const r1 of [1, -1]) {
@@ -604,15 +646,15 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const W0 = host.clientWidth, H0 = host.clientHeight, gap = 3;
     out.forEach((t) => {
       const c = cols === 1 ? 0 : t.col;
-      t.counted = t.A !== null ? t.A === run.result.A : true;
-      t.counted &&= t.B !== null ? t.B === run.result.B : true;
+      t.counted = cycle.phase === 'chosen' && t.A === run.result.A && t.B === run.result.B;
+      t.choosable = cycle.phase === 'choose' && state.mwFollow === 'manual';
       t.first = f;
       t.rect = { x: c * W0 / cols + (c ? gap / 2 : 0), y: t.row * H0 / 2 + (t.row ? gap / 2 : 0), w: W0 / cols - (cols > 1 ? gap / 2 : 0), h: H0 / 2 - gap / 2 };
     });
     return out;
   }
   let lastTilesKey = '';
-  const tilesKey = (tiles) => tiles.map((t) => `${t.A}${t.B}${t.counted ? '*' : ''}${Math.round(t.rect.w)}x${Math.round(t.rect.h)}`).join('|');
+  const tilesKey = (tiles) => tiles.map((t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${Math.round(t.rect.w)}x${Math.round(t.rect.h)}`).join('|');
   // Draw each branch into its own part of the canvas, with the camera fitted to that part.
   // The split and the merge are animated in real time, as in N-Slits: the pictures first peel
   // apart a little, then spread into their places; labels fade in at the end. When the next
@@ -639,6 +681,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       } else if (lastTiles.length && branchPictures()) {
         const c = lastTiles.find((q) => q.counted);
         anim = c ? { kind: 'merge', t0: now, from: { ...c.shown } } : null;
+        cycle.mergeStarted = true;
       } else anim = null;
       lastIds = ids;
     }
@@ -702,6 +745,8 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     paintWave(run.result.A, run.result.B);
   }
   function draw() {
+    settlePhases();
+    progressPhases(performance.now());
     const frac = (state.tick % PERIOD) / PERIOD;
     const { detDistA, detDistB } = run; // the pair in flight keeps the settings it was sent with
     const travel = Math.max(detDistA, detDistB) * frac;
@@ -859,6 +904,9 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     // for tests: advance by a number of ticks and draw once, without the clock
     step(ticks) { advance(ticks); draw(); },
     pairResult: () => ({ ...run.result }),
+    // Many Worlds: follow this branch ({A, B}); only while a branch is being chosen
+    chooseBranch: (br) => chooseBranch(br),
+    phase: () => cycle.phase,
     currentPair: () => run,
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();

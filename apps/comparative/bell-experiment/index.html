@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.13.2">
+<link rel="stylesheet" href="css/bell.css?v=2.14.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -38,6 +38,7 @@
         </label>
         <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet B angle presets" data-presets="B"></div>
         <div class="toggle-row" data-only="many-worlds" title="When a screen fires, the picture divides into one picture for each result, with its weight: two, then four (or two when the axes are the same or opposite)."><span>Show the world splitting</span><button class="toggle" type="button" data-toggle="showSplit" aria-pressed="true" aria-label="Show the world splitting"></button></div>
+        <label class="control-row mw-follow" data-only="many-worlds" title="After both screens have fired, one branch is followed and its results are counted. Random: chosen with its weight. Manual: you click the picture of the branch to follow; the counts are then no longer a fair sample."><span>Branch to follow</span><select id="mwFollow" aria-label="Branch to follow"><option value="random">Random, by weight</option><option value="manual">Manual</option></select><span></span></label>
         <p class="core-hint">Each pair of angles keeps its own counts. Reset clears them all.</p>
       </div>
 
@@ -72,8 +73,9 @@
         <div class="stage-hint">Drag a screen to move it · drag elsewhere, or arrow keys, to turn · scroll or + − to zoom · double-click or Home for the first view</div>
       </div>
       <section class="results" data-results-panel aria-label="Results">
-        <div class="results-head"><strong>Joint results</strong><button type="button" data-results-collapse aria-label="Minimise results" aria-expanded="true" title="Minimise">−</button></div>
+        <div class="results-head"><strong id="resultsTitle">Joint results</strong><button type="button" data-results-collapse aria-label="Minimise results" aria-expanded="true" title="Minimise">−</button></div>
         <div class="results-body">
+          <p class="results-note" data-only="many-worlds">Every branch has its own record. This is the record of the branches followed: after each pair one branch is followed, and its results are added here.</p>
           <div class="results-grid">
             <span>Pairs counted at these angles</span><output data-result="n">0</output>
           </div>
@@ -144,7 +146,7 @@
   <p>The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random. That the starting positions follow |Ψ|² is a postulate of the theory (quantum equilibrium), as the Born rule is a postulate of the orthodox account. With it, the positions stay distributed as |Ψ|² at all later times, and the statistics are those of quantum mechanics.<sup><a href="#ref-8">8</a></sup></p>
   <p>Take the case in which one particle reaches its magnet well before the other, as with the default distances. The particle that reaches its magnet first goes up if, at the magnet, it lies above the centre of its conditional packet, a point fixed by where the other particle is, not simply above the axis. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). That particle goes up if it lies in the upper fraction of its conditional packet given by the weight of the up branch. Its result follows from the positions of both particles and from the result on the other side. When the two screens are less than about 1 unit apart in distance, the two packets divide at nearly the same time and these rules no longer hold for every pair; the paths are still fixed by the two starting positions and the statistics are unchanged. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
   <p>The same starting positions can give different results if the order of the magnets is reversed: with magnets at 0° and 60°, about one pair in five. The statistics are the same in both orders, so no experiment shows which magnet acted first. When the magnets are far apart, which one acts first depends on the frame of reference, and pilot-wave theory needs a definite order, that is a preferred frame of simultaneity, which no experiment can detect. The violation of Bell's inequalities seems to indicate that nature is not local for any realistic theory.</p>
-  <p><b>Many Worlds.</b> The wave function of the pair never collapses. When a screen fires, the screen becomes entangled with its particle and the state divides into two branches, one for each result, with weights given by the wave. Both branches continue. When the other screen fires, each branch divides again: four branches in all, with weights P(a,b), or two when the axes are the same or opposite, because two of the weights are then zero. After n pairs there are up to 4<sup>n</sup> branches. The picture shows the branches of the pair in flight: it divides in two when the first screen fires, and each half divides again when the second screen fires. In each branch the packet still in flight is the part of the wave that goes with the result already seen there, so each picture looks as in the Orthodox view. The counts follow one branch, chosen with its weight and marked “counted”; the next pair is shown in that branch, whose past results are the ones on the screens.</p>
+  <p><b>Many Worlds.</b> The wave function of the pair never collapses. When a screen fires, the screen becomes entangled with its particle and the state divides into two branches, one for each result, with weights given by the wave. Both branches continue. When the other screen fires, each branch divides again: four branches in all, with weights P(a,b), or two when the axes are the same or opposite, because two of the weights are then zero. After n pairs there are up to 4<sup>n</sup> branches. The picture shows the branches of the pair in flight: it divides in two when the first screen fires, and each half divides again when the second screen fires. In each branch the packet still in flight is the part of the wave that goes with the result already seen there, so each picture looks as in the Orthodox view. When both screens have fired, one branch is followed: chosen at random with its weight, or, with “Manual”, by the user. Its results are then added to the record and marked on the screens, and the next pair is shown in that branch. Every branch has a record of its own; the one shown is that of the branches followed. With “Manual” the counts are no longer a fair sample.</p>
   <p>The three views give the same counts. One sampled pair serves all three: the results are those of the paths, the Orthodox picture shows the reduction that goes with them, and Many Worlds counts the branch with the same results. In the Orthodox and Many Worlds views the results are therefore not drawn afresh; the statistics are identical.</p>
 
   <h2>What the model assumes</h2>
@@ -196,6 +198,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.13.2"></script>
+<script type="module" src="js/app.js?v=2.14.0"></script>
 </body>
 </html>

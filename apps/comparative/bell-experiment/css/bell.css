@@ -164,6 +164,14 @@ body.bell-app.qontic-light { background: #eef3f6; color: #183747; }
 .bell-app .mw-tiles { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .bell-app .mw-tiles[hidden] { display: none; }
 .bell-app .mw-tiles-on .stage-hint { display: none; }
+.bell-app .mw-tile.choosable { pointer-events: auto; cursor: pointer; }
+.bell-app .mw-tile.choosable:hover, .bell-app .mw-tile.choosable:focus-visible { border: 2px solid #7cf2ff; outline: none; }
+.bell-app .mw-tile.choosable .mw-tile-label b { color: #7cf2ff; font-weight: 600; }
+.qontic-light.bell-app .mw-tile.choosable:hover, .qontic-light.bell-app .mw-tile.choosable:focus-visible { border-color: #0a7d98; }
+.qontic-light.bell-app .mw-tile.choosable .mw-tile-label b { color: #0a6a82; }
+.bell-app .control-row.mw-follow { grid-template-columns: 104px 1fr 0; }
+.bell-app .control-row.mw-follow select { width: 100%; font: inherit; font-size: 13px; background: #07131e; color: inherit; border: 1px solid #31556c; border-radius: 5px; padding: 4px; }
+.qontic-light.bell-app .control-row.mw-follow select { background: #eef4f6; border-color: #aec2cb; }
 .bell-app .mw-tile { position: absolute; box-sizing: border-box; border: 1px solid rgba(150, 190, 220, .35); }
 .bell-app .mw-tile.counted { border: 2px solid #ffe476; }
 .bell-app .mw-tile-label { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 4px; font-size: 12.5px; color: #e9faff; background: rgba(7, 16, 30, .8); white-space: nowrap; }

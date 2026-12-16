@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.13.2';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.13.2';
-import { createBellScene, axisColors } from './scene.js?v=2.13.2';
+import { APP_RELEASE } from './release.js?v=2.14.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.14.0';
+import { createBellScene, axisColors } from './scene.js?v=2.14.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.13.2';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.14.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -32,7 +32,7 @@ const state = {
   detDistA: Z_DET, detDistB: Z_DET_FAR,
   interp: 'orthodox',
   speed: 1, running: false, autoRun: true, finished: false,
-  showWave: true, showParticles: true, showNLCue: false, waveBright: 1, showSplit: true, hold: false,
+  showWave: true, showParticles: true, showNLCue: false, waveBright: 1, showSplit: true, mwFollow: 'random', hold: false,
   tick: 0,
   counts: null, // the counts of the current pair of angles (see useRecord)
 };
@@ -81,22 +81,33 @@ const pct = (w) => `${(Math.round(w * 1000) / 10).toString()}%`;
 function renderTiles(tiles) {
   // while the pictures move only the frames and the fading of the labels change
   const kids = tilesEl.children;
-  if (kids.length === tiles.length && tiles.every((t, i) => kids[i].dataset.id === `${t.A}${t.B}${t.counted ? '*' : ''}${t.rect.w < 280 ? 's' : ''}`)) {
+  const idOf = (t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${t.rect.w < 280 ? 's' : ''}`;
+  if (kids.length === tiles.length && tiles.every((t, i) => kids[i].dataset.id === idOf(t))) {
     tiles.forEach((t, i) => place(kids[i], t));
     return;
   }
   tilesEl.replaceChildren();
   tilesEl.hidden = !tiles.length;
+  tilesEl.setAttribute('aria-hidden', String(!tiles.some((t) => t.choosable)));
   host.classList.toggle('mw-tiles-on', tiles.length > 0); // the stage hint makes room
   for (const t of tiles) {
     const el = document.createElement('div');
-    el.className = 'mw-tile' + (t.counted ? ' counted' : '');
-    el.dataset.id = `${t.A}${t.B}${t.counted ? '*' : ''}${t.rect.w < 280 ? 's' : ''}`;
+    el.className = 'mw-tile' + (t.counted ? ' counted' : '') + (t.choosable ? ' choosable' : '');
+    el.dataset.id = idOf(t);
     const parts = ['A', 'B'].filter((k) => t[k] !== null).sort((p, q) => (p === t.first ? -1 : q === t.first ? 1 : 0)).map((k) => `${k} ${sign(t[k])}`);
     // narrow pictures (phone, four at a time) get the short form
+    const tail = t.counted ? (t.rect.w < 280 ? ' <b>★</b>' : ' · <b>followed, counted</b>') : t.choosable ? (t.rect.w < 280 ? ' · tap' : ' · <b>click to follow</b>') : '';
     el.innerHTML = t.rect.w < 280
-      ? `<span class="mw-tile-label">${parts.join(' ')} · ${pct(t.w)}${t.counted ? ' <b>★</b>' : ''}</span>`
-      : `<span class="mw-tile-label">${parts.join(', ')} · weight ${pct(t.w)}${t.counted ? ' · <b>counted</b>' : ''}</span>`;
+      ? `<span class="mw-tile-label">${parts.join(' ')} · ${pct(t.w)}${tail}</span>`
+      : `<span class="mw-tile-label">${parts.join(', ')} · weight ${pct(t.w)}${tail}</span>`;
+    if (t.choosable) {
+      // Manual: the user chooses the branch to follow
+      Object.assign(el, { tabIndex: 0, role: 'button' });
+      el.setAttribute('aria-label', `Follow the branch ${parts.join(', ')}, weight ${pct(t.w)}`);
+      const pick = () => scene.chooseBranch({ A: t.A, B: t.B });
+      el.addEventListener('click', pick);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    }
     place(el, t);
     tilesEl.append(el);
   }
@@ -213,7 +224,7 @@ function noteOutcome(counts) {
 // ---------------------------------------------------------------- caption below the picture
 const CAPTIONS = {
   orthodox: '<b>Orthodox.</b> The coloured shapes are the wave function: one packet on each side, which the magnet divides into two branches. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
-  'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. The counts follow the branch marked “counted”.',
+  'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. When both screens have fired, one branch is followed, at random with its weight or by your click; its results are then counted.',
   'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is.',
 };
 const INTRO = [
@@ -294,6 +305,7 @@ function syncControls() {
   });
   document.querySelectorAll('[data-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(!!state[b.dataset.toggle])));
   document.querySelectorAll('[data-only]').forEach((el) => el.classList.toggle('hidden', el.dataset.only !== state.interp));
+  $('#resultsTitle').textContent = state.interp === 'many-worlds' ? 'Record of the branch followed' : 'Joint results';
   controlsEl.setAttribute('interpretation', ID_OF[state.interp]);
   controlsEl.setAttribute('accent', { orthodox: '#ff9966', 'pilot-wave': '#44ddff', 'many-worlds': '#c39bff' }[state.interp]);
   renderTags(); renderStory(); describePicture();
@@ -323,6 +335,7 @@ $('#addPairs').addEventListener('click', () => {
 controlsEl.addEventListener('qontic:start', start);
 controlsEl.addEventListener('qontic:stop', stop);
 controlsEl.addEventListener('qontic:reset', reset);
+document.getElementById('mwFollow').addEventListener('change', (e) => { state.mwFollow = e.target.value; });
 controlsEl.addEventListener('qontic:autorun', (e) => { state.autoRun = e.detail.autoRun; controlsEl.setAttribute('auto-run', String(state.autoRun)); });
 controlsEl.addEventListener('qontic:speed', (e) => { state.speed = e.detail.speed; });
 controlsEl.addEventListener('qontic:interpretation', (e) => {
