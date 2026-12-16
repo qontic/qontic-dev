@@ -1,5 +1,15 @@
 # Weak Position Measurement: changelog
 
+## 2.5.0 (2026-12-16): back to the 2.3.0 screen
+
+Pablo found the app confusing after 2.4.0–2.4.6 ("I used to understand this app, now with all the changes I am confused"). Seven releases in one night changed too much at once. The screen, the quiz and the pictures are back to 2.3.0. Kept from later releases, because they correct errors and change nothing on the screen's layout:
+- the exact weights of the record channels (2.3.1);
+- the right reason when a record differs from the region (2.3.1);
+- the readout formula in the Physics tab (2.3.1).
+Shared fixes made in the same period stay, since they live outside the app: quiz feedback "Correct.", light-theme quiz contrast, scrolling expanded view on a phone.
+
+Removed for now, to be brought back one at a time with Pablo's agreement: the Records column, the rewritten quiz, the line saying what the app is, the names "pointer shift" and "readout" on the screen, the fixed pointer axis, the 3D colour legend, the coloured side curves, the Many Worlds panel changes, the wording changes to the three views.
+
 ## 2.4.6 (2026-12-16)
 
 - The curves beside the picture are split by colour in every picture: one curve for each region of the system along X and Y, one for each record channel along Z, under the white sum. In 3D all three curves were white, and in the flat pictures the X curve was. (Pablo's request.)

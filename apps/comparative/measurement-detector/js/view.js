@@ -1,8 +1,8 @@
 // Weak Position Measurement: the picture. Builds the drawing data from the model and the
 // current run and hands it to the plane and perspective renderers. Ported from release 1.74.
-import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.6';
-import { ProjectionPanels } from './projection-panels.js?v=2.4.6';
-import { XYZWebGL } from './xyz-webgl.js?v=2.4.6';
+import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.5.0';
+import { ProjectionPanels } from './projection-panels.js?v=2.5.0';
+import { XYZWebGL } from './xyz-webgl.js?v=2.5.0';
 
 const COLOR_STOPS = [[255, 111, 145], [255, 209, 102], [77, 217, 192], [105, 167, 255]];
 const NEUTRAL_WAVE = [77, 217, 192];
@@ -28,17 +28,13 @@ export function createStage({ host, model, state }) {
   const narrow = () => host.clientWidth < 600;
   /** Label size actually used: smaller on a phone so the plot keeps most of the picture. */
   const labelScale = () => state.labelScale * (narrow() ? 0.62 : 1);
-  const projectionWidth = (w) => (state.viewMode === 'all' ? Math.min(135, Math.max(110, w * 0.13)) : narrow() ? Math.round(w * (state.viewMode === '3d' ? 0.22 : 0.34)) : w < 900 ? 176 : Math.min(270, Math.max(220, w * 0.26)));
+  const projectionWidth = (w) => (state.viewMode === 'all' ? Math.min(135, Math.max(110, w * 0.13)) : narrow() ? Math.round(w * 0.34) : Math.min(270, Math.max(220, w * 0.26)));
   const collapsed = () => state.interp === 'orthodox' && state.time >= model.readoutEnd() && state.collapseRegion !== null;
 
   function sceneData() {
     const p = model.params, time = state.time, aq = model.aq, n = p.regionCount, C = regionColors(n);
     const r = model.ranges(), samples = [], positions = [], colors = [], sizes = [], labels = aq.map((_, q) => channelLetter(q));
     const xMid = (r.xmin + r.xmax) / 2, xSpan = r.xmax - r.xmin, G = model.shiftScale(), Gz = model.strongReadoutScale();
-    // The pointer axis has a fixed unit U, the same for every strength: a stronger interaction moves the
-    // pointer positions apart on the screen. U keeps the outermost packet inside the plot at the
-    // largest strength (slider maximum 3).
-    const U = (1.5 * 3 * 1.15 * model.zoneCountScale() + 2.6 * p.sy) / CAL_RANGE;
     const colorProgress = state.waveColorMode === 'start' ? 1 : state.waveColorMode === 'emerge' ? model.couplingProgress(time) : 0;
     const wavePalette = C.map((c) => blendRgb(NEUTRAL_WAVE, c, colorProgress));
     const actual = model.config(time, state.starts[0]), planeBand = { x: (r.xmax - r.xmin) * 0.045, y: 0.18, z: 0.18 };
@@ -46,9 +42,9 @@ export function createStage({ host, model, state }) {
     for (const seed of state.waveSeeds) {
       const c = model.config(time, model.initial(seed)), yBranch = c.systemRegion, zBranch = time < readStart ? null : c.readoutRegion;
       if (isCollapsed && zBranch !== state.collapseRegion) continue;
-      const col = wavePalette[yBranch], y = (c.y - Y0) / U, z = (c.z - Z0) / Gz;
+      const col = wavePalette[yBranch], y = (c.y - Y0) / G, z = (c.z - Z0) / Gz;
       samples.push({ x: c.x, y, z, color: col.map((v) => v / 255), yBranch, zBranch });
-      const onPlane = Math.abs(c.x - actual.x) < planeBand.x || Math.abs(y - (actual.y - Y0) / U) < planeBand.y || Math.abs(z - (actual.z - Z0) / Gz) < planeBand.z;
+      const onPlane = Math.abs(c.x - actual.x) < planeBand.x || Math.abs(y - (actual.y - Y0) / G) < planeBand.y || Math.abs(z - (actual.z - Z0) / Gz) < planeBand.z;
       if (state.projectionMode === 'marginal' || onPlane) { positions.push((c.x - xMid) / xSpan * 9.4, y * POINTER_SCALE, z * POINTER_SCALE); colors.push(col[0] / 255, col[1] / 255, col[2] / 255, 0.045); sizes.push(15); }
     }
     const axisPositions = new Float32Array([-4.7, 0, 0, 4.7, 0, 0, 0, -3.6, 0, 0, 3.6, 0, 0, 0, -3.6, 0, 0, 3.6]), axisColors = new Float32Array(Array(6).fill([0.45, 0.72, 0.82, 0.8]).flat());
@@ -59,7 +55,7 @@ export function createStage({ host, model, state }) {
     quad(weakX, [0.25, 0.85, 0.92, 0.10]); quad(weakEndX, [0.20, 0.70, 1, 0.28]); quad(strongX, [1, 0.72, 0.28, 0.10]); quad(strongEndX, [1, 0.38, 0.12, 0.22]);
     const single = state.particleCount === 1;
     const shown = state.interp === 'pilot-wave' ? state.starts.map((start) => model.config(time, start)) : [];
-    const projectedParticles = shown.map((c) => ({ x: c.x, y: (c.y - Y0) / U, z: (c.z - Z0) / Gz }));
+    const projectedParticles = shown.map((c) => ({ x: c.x, y: (c.y - Y0) / G, z: (c.z - Z0) / Gz }));
     const particlePositions = [], particleColors = [], particleSizes = [];
     shown.forEach((c, i) => { const q = projectedParticles[i], col = single ? [255, 228, 155] : C[c.readoutRegion]; particlePositions.push((q.x - xMid) / xSpan * 9.4, q.y * POINTER_SCALE, q.z * POINTER_SCALE); particleColors.push(col[0] / 255, col[1] / 255, col[2] / 255, 0.98); particleSizes.push(single ? 22 : 13); });
     const ls = labelScale();
@@ -68,19 +64,17 @@ export function createStage({ host, model, state }) {
       particlePositions: new Float32Array(particlePositions), particleColors: new Float32Array(particleColors), particleSizes: new Float32Array(particleSizes),
       axisPositions, axisColors, planePositions: new Float32Array(planePositions), planeColors: new Float32Array(planeColors),
       detectorLabelPositions: new Float32Array([weakX, -3.5, 3.5, weakEndX, -3.5, 3.5, strongX, -3.5, 3.5, strongEndX, -3.5, 3.5]),
-      detectorLabels: [] /* the four planes are named in the legend line above the picture, not in the scene */, detectorLabelColors: ['#65e3ec', '#35b9ff', '#ffc35d', '#ff7a35'], detectorLabelColorsLight: ['#0b7f8c', '#0a6fa8', '#9a6500', '#b8440a'], detectorLabelRows: [-3, -2, -1, 0], labelScale: ls,
+      detectorLabels: ['X–Y start', 'X–Y end', 'Y–Z start', 'Y–Z end'], detectorLabelColors: ['#65e3ec', '#35b9ff', '#ffc35d', '#ff7a35'], detectorLabelColorsLight: ['#0b7f8c', '#0a6fa8', '#9a6500', '#b8440a'], detectorLabelRows: [-3, -2, -1, 0], labelScale: ls,
       panels: {
-        samples, particles: projectedParticles, mode: state.projectionMode, results: aq, resultsY: aq.map((a) => a * G / U), palette: wavePalette.map((c) => c.map((v) => v / 255)), labels, labelScale: ls,
-        detectors: [{ x: X0 + VX * p.tm, label: 'shift starts', color: '#55d8e6', lightColor: '#0b7f8c', labelRow: 0 }, { x: X0 + VX * (p.tm + p.dur), label: 'shift ends', color: '#35b9ff', lightColor: '#0a6fa8', labelRow: 1 }, { x: X0 + VX * readStart, label: 'readout starts', color: '#ffba47', lightColor: '#9a6500', labelRow: 2 }, { x: X0 + VX * model.readoutEnd(), label: 'readout ends', color: '#ffba47', lightColor: '#9a6500', labelRow: 3 }],
+        samples, particles: projectedParticles, mode: state.projectionMode, results: aq, palette: wavePalette.map((c) => c.map((v) => v / 255)), labels, labelScale: ls,
+        detectors: [{ x: X0 + VX * p.tm, label: 'X–Y start', color: '#55d8e6', lightColor: '#0b7f8c', labelRow: 0 }, { x: X0 + VX * (p.tm + p.dur), label: 'X–Y end', color: '#35b9ff', lightColor: '#0a6fa8', labelRow: 1 }, { x: X0 + VX * readStart, label: 'Y–Z start', color: '#ffba47', lightColor: '#9a6500', labelRow: 2 }, { x: X0 + VX * model.readoutEnd(), label: 'Y–Z end', color: '#ffba47', lightColor: '#9a6500', labelRow: 3 }],
         ranges: { x: [r.xmin, r.xmax], y: [-CAL_RANGE, CAL_RANGE], z: [-CAL_RANGE, CAL_RANGE] },
       },
     };
   }
 
   function drawManyWorlds(data) {
-    // All 4 has no room in a branch panel: the branches are then shown in the Y–Z plane, where they are apart
-    const n = model.params.regionCount, weights = model.readoutWeights(), plane = state.viewMode === 'all' ? 'yz' : state.viewMode, css = regionCss(n);
-    const small = n > 4, planeName = { xy: 'X–Y', xz: 'X–Z', yz: 'Y–Z', '3d': '3D' }[plane];
+    const n = model.params.regionCount, weights = model.readoutWeights(), plane = (state.viewMode === '3d' || state.viewMode === 'all') ? '3d' : state.viewMode, css = regionCss(n);
     const columns = n === 2 ? 2 : Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / columns);
     el.worlds.style.setProperty('--world-cols', columns); el.worlds.style.setProperty('--world-rows', rows);
     if (el.worlds.dataset.worldCount !== String(n)) {
@@ -93,14 +87,13 @@ export function createStage({ host, model, state }) {
     }
     [...el.worlds.children].forEach((card, q) => {
       const body = card.querySelector('.world-body');
-      card.querySelector('.world-name').textContent = small ? `Branch ${channelLetter(q)} · ${planeName}` : `Branch ${channelLetter(q)} · record in channel ${channelLetter(q)} · ${planeName}`;
-      body.classList.toggle('world-compact', small);
+      card.querySelector('.world-name').textContent = `Branch ${channelLetter(q)} · record in channel ${channelLetter(q)}`;
       card.querySelector('.world-weight').textContent = `weight ${(100 * weights[q]).toFixed(1)}%`;
       if (plane === '3d') {
         // each branch keeps the wave samples whose record is in its channel
         const keep = []; data.panels.samples.forEach((s, i) => { if (s.zBranch === q) keep.push(i); });
         XYZWebGL.update(body, { ...data, positions: pick(data.positions, keep, 3, data), colors: pick(data.colors, keep, 4, data), sizes: pick(data.sizes, keep, 1, data), particlePositions: new Float32Array(), particleColors: new Float32Array(), particleSizes: new Float32Array() }, { compact: true });
-      } else ProjectionPanels.update(body, plane, { ...data.panels, labelScale: Math.min(data.panels.labelScale, 1.3) * (small ? 0.72 : 1), mode: 'marginal', activeResult: q, particles: [], samples: data.panels.samples.filter((s) => s.zBranch === q) });
+      } else ProjectionPanels.update(body, plane, { ...data.panels, mode: 'marginal', activeResult: q, particles: [], samples: data.panels.samples.filter((s) => s.zBranch === q) });
     });
   }
   // In Many Worlds the display is marginal, so the point arrays and the samples have the same order.
@@ -126,17 +119,6 @@ export function createStage({ host, model, state }) {
     oc.strokeStyle = color; oc.lineWidth = 2.2; oc.beginPath(); for (let i = 0; i < hx.length; i++) { const x = i / (hx.length - 1) * PW, y = xBase - hx[i] / xMax * xAmp; i ? oc.lineTo(x, y) : oc.moveTo(x, y); } oc.stroke();
     const vertical = (a, base, amp, m) => { oc.beginPath(); for (let i = 0; i < a.length; i++) { const x = base - a[i] / m * amp, y = PH - i / (a.length - 1) * PH; i ? oc.lineTo(x, y) : oc.moveTo(x, y); } oc.stroke(); };
     vertical(hy, yBase, yAmp, yMax); vertical(hz, zBase, zAmp, zMax);
-    // one coloured curve for each region (X and Y) or record channel (Z), scaled like the sum
-    const pal = data.panels.palette.map((c) => `rgba(${c.map((u) => Math.round(u * 255)).join(',')},.9)`);
-    const part = (dim, n, key, q) => { const keep = (s) => s[key] === q && (!conditionFor(dim) || conditionFor(dim)(s)); const range = ranges3[dim], raw = new Float64Array(n); for (const s of samples) { if (!keep(s)) continue; const u = (s[dim] - range[0]) / (range[1] - range[0]) * (n - 1), i = Math.floor(u), f = u - i; if (i >= 0 && i < n) raw[i] += 1 - f; if (i + 1 >= 0 && i + 1 < n) raw[i + 1] += f; } return dim === 'z' ? smooth(raw, 2, 1) : smooth(raw); };
-    oc.lineWidth = 1.6;
-    pal.forEach((c, q) => {
-      oc.strokeStyle = c;
-      const px = part('x', hx.length, 'yBranch', q); if (px.some((u) => u > 0)) { oc.beginPath(); for (let i = 0; i < px.length; i++) { const x = i / (px.length - 1) * PW, y = xBase - px[i] / xMax * xAmp; i ? oc.lineTo(x, y) : oc.moveTo(x, y); } oc.stroke(); }
-      const py = part('y', hy.length, 'yBranch', q); if (py.some((u) => u > 0)) vertical(py, yBase, yAmp, yMax);
-      const pz = part('z', hz.length, 'zBranch', q); if (pz.some((u) => u > 0)) vertical(pz, zBase, zAmp, zMax);
-    });
-    oc.lineWidth = 2.2; oc.strokeStyle = color;
     const kind = conditional ? 'conditional slice' : 'marginal';
     oc.fillStyle = text; oc.font = `${10 * ls}px Arial`; oc.textAlign = 'center';
     oc.fillText(`X (system) ${kind}`, PW * 0.5, H - 6);
@@ -161,9 +143,7 @@ export function createStage({ host, model, state }) {
     if (is3d) {
       el.three.style.right = `${projectionWidth(over.width)}px`;
       drawSceneMarginals(over.width, over.height, data); XYZWebGL.update(el.three, data, { compact: narrow() });
-      el.help.style.right = `${projectionWidth(over.width) + 8}px`;
-      const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
-      el.help.innerHTML = narrow() ? 'Drag to turn' : `${sw('#65e3ec', 'shift starts')}${sw('#35b9ff', 'shift ends')}${sw('#ffc35d', 'readout starts')}${sw('#ff7a35', 'readout ends')}<span>${state.projectionMode === 'conditional' ? 'cloud: slices of the wave through the actual configuration' : 'cloud: |Ψ(x,y,z)|²'} · drag or arrow keys to turn · scroll to zoom</span>`;
+      el.help.textContent = narrow() ? 'Drag to turn' : `${state.projectionMode === 'conditional' ? 'Planes through the actual configuration' : 'Joint density |Ψ(x,y,z)|²'} · drag to turn · scroll to zoom`;
     } else if (isAll) {
       ProjectionPanels.update($('.all-xy'), 'xy', data.panels); ProjectionPanels.update($('.all-xz'), 'xz', data.panels); ProjectionPanels.update($('.all-yz'), 'yz', data.panels); XYZWebGL.update($('.all-3d'), data, { compact: true });
     } else ProjectionPanels.update(el.projection, state.viewMode, data.panels);

@@ -5,11 +5,11 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.6';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.5.0';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.4.6';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.6';
-import { createStage, regionCss } from './view.js?v=2.4.6';
+import { APP_RELEASE } from './release.js?v=2.5.0';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.5.0';
+import { createStage } from './view.js?v=2.5.0';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -33,63 +33,22 @@ const state = {
   labelScale: 1.3, brightness: 0.65, showNumbers: false, collapseRegion: null,
   speed: 1, running: true, autoRun: true, finished: false, runNumber: 1,
   seed: sampleBornSeed(), starts: [], waveSeeds: waveSeeds(),
-  counted: false,                       // this run's record is already in the tally
-  record: { counts: [], match: 0, n: 0 },   // records of the runs so far, at the current settings
 };
-let quiz = null, quizQuestions = [];   // mounted below
 readUrl();
 state.starts = model.ensemble(state.seed, state.particleCount, state.runNumber);
 
 const stage = createStage({ host: $('#stageHost'), model, state });
 
 // ---------------------------------------------------------------- run
-// ---------------------------------------------------------------- record of the runs
-function emptyRecord() { state.record = { counts: new Array(model.params.regionCount).fill(0), match: 0, n: 0 }; predicted = null; renderResults(); }
-/** Add the records of the given starting configurations (each one run of the experiment). */
-function tally(starts) {
-  const t = model.readoutEnd();
-  for (const s of starts) { const c = model.config(t, s); state.record.counts[c.readoutRegion]++; if (c.readoutRegion === c.systemRegion) state.record.match++; state.record.n++; }
-}
-let predicted = null;   // { weights, agree } for the current settings, worked out when first needed
-function prediction() { if (!predicted) predicted = { weights: model.readoutWeights(), agree: model.agreementProbability() }; return predicted; }
-const result = (name) => document.querySelector(`[data-result="${name}"]`);
-const NOTES = {
-  orthodox: 'Each run gives one record, drawn with the predicted shares.',
-  'pilot-wave': 'Each run gives one record: the channel its configuration ends in.',
-  'many-worlds': 'The counts are those of one history. Every record occurs in some branch.',
-};
-function renderResults() {
-  const r = state.record, n = model.params.regionCount, pred = prediction(), css = regionCss(n), bars = document.querySelector('#bars');
-  if (bars.childElementCount !== n) bars.innerHTML = Array.from({ length: n }, (_, q) => `<div class="bar" data-bar="${q}"><div class="bar-label"><b style="color:${css[q]}">${channelLetter(q)}</b><span data-count></span></div><div class="bar-track"><div class="bar-fill" style="background:${css[q]}"></div><div class="bar-mark"></div></div></div>`).join('');
-  const scale = Math.min(100, 100 / (1.6 * Math.max(...pred.weights)));   // the largest predicted share sits at 5/8 of the track
-  result('n').textContent = String(r.n);
-  [...bars.children].forEach((el, q) => {
-    const k = r.counts[q] || 0;
-    el.querySelector('[data-count]').textContent = `${k} · ${r.n ? Math.round(100 * k / r.n) : 0}%`;
-    el.querySelector('.bar-fill').style.width = `${r.n ? Math.min(100, scale * k / r.n) : 0}%`;
-    el.querySelector('.bar-mark').style.left = `calc(${scale * pred.weights[q]}% - 1px)`;
-    el.querySelector('.bar-track').title = `Predicted: ${(100 * pred.weights[q]).toFixed(1)}%`;
-  });
-  result('match').textContent = r.n ? `${r.match} of ${r.n} · ${Math.round(100 * r.match / r.n)}%` : '—';
-  result('matchQM').textContent = `${Math.round(100 * pred.agree)}%`;
-  result('note').textContent = NOTES[state.interp];
-}
-document.querySelector('#addRuns').addEventListener('click', () => { tally(Array.from({ length: 100 }, () => model.initial(sampleBornSeed()))); renderResults(); });
-document.querySelector('[data-results-collapse]').addEventListener('click', (e) => {
-  const min = document.querySelector('.visualization').classList.toggle('results-min');
-  e.currentTarget.textContent = min ? '+' : '−';
-  e.currentTarget.setAttribute('aria-label', min ? 'Show the records' : 'Minimise the records'); e.currentTarget.title = min ? 'Show the records' : 'Minimise';
-});
-
 function rebuildRun() { state.starts = model.ensemble(state.seed, state.particleCount, state.runNumber); }
 /** Back to the start of the same run, stopped. */
 function rewind() {
-  state.time = 0; state.collapseRegion = null; state.finished = false; state.counted = false; holdUntil = 0;
+  state.time = 0; state.collapseRegion = null; state.finished = false; holdUntil = 0;
   rebuildRun(); setRunning(false); draw();
 }
 function newRun() {
   state.runNumber += 1; state.seed = sampleBornSeed();
-  state.time = 0; state.collapseRegion = null; state.finished = false; state.counted = false; holdUntil = 0;
+  state.time = 0; state.collapseRegion = null; state.finished = false; holdUntil = 0;
   rebuildRun();
 }
 function setRunning(on) { state.running = on; controlsEl.setAttribute('running', String(on)); }
@@ -106,8 +65,6 @@ function advance(dt, now = performance.now()) {
     return;
   }
   state.time += dt * state.speed;
-  // the record of a run is counted when its readout ends (every drawn run, when several are drawn)
-  if (!state.counted && state.time >= model.readoutEnd()) { state.counted = true; tally(state.starts); renderResults(); }
   if (state.time >= model.tmax()) {
     state.time = model.tmax(); state.finished = true;
     if (state.autoRun) holdUntil = now + HOLD_AFTER_RUN_MS; else setRunning(false);
@@ -118,20 +75,19 @@ function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; 
 
 // ---------------------------------------------------------------- picture and caption
 const CAPTIONS = {
-  orthodox: '<b>Orthodox.</b> The shading is the probability density of system, pointer and record together. It gives the probabilities of the records. When the readout ends, one record occurs, with those probabilities, and the wave function is reduced to the part that goes with it. The formalism gives no picture of what happens before.',
+  orthodox: '<b>Orthodox.</b> The shading is the probability density of system, pointer and record together. It gives the probabilities of the records. When the Y–Z interaction ends, one record is drawn with those probabilities and the wave function is reduced to it. The formalism gives no picture of what happens before.',
   'pilot-wave': '<b>Pilot Wave.</b> The dot is the actual configuration of system, pointer and record, guided by the wave (the shading). The whole wave remains after the readout; the record is the channel the configuration ends in.',
-  'pilot-wave-slice': '<b>Pilot Wave.</b> The dot is the actual configuration of system, pointer and record. The shading is a slice of the wave through that configuration. The whole wave remains after the readout (choose Marginal, or Y–Z, to see it); the record is the channel the configuration ends in.',
-  'many-worlds': '<b>Many Worlds.</b> Only the wave exists (the shading) and it is never reduced. Once the record channels no longer overlap, each is a branch. The app splits the picture into one panel for each branch when the readout ends.',
+  'many-worlds': '<b>Many Worlds.</b> Only the wave exists (the shading) and it is never reduced. When the Y–Z interaction ends, each record channel is a branch, shown in its own panel with its weight.',
 };
 const PHASES = [
   'Before the interactions: system, pointer and record are uncorrelated',
-  'Pointer shift (X–Y interaction): the pointer positions for the regions move apart',
+  'X–Y interaction: the pointer packets move apart',
   'Between the interactions: the pointer is correlated with the system',
-  'Readout (Y–Z interaction): the record channels move apart',
+  'Y–Z interaction: the record channels move apart',
 ];
 // why this run's record differs from the region (engine.mismatchCause)
 const MISMATCH = {
-  tail: 'the pointer packets overlap and the pointer was in the part of its packet that reaches another interval',
+  tail: 'the pointer packets overlap and the pointer was in the part of its packet that reaches the next interval',
   crossing: 'the system crossed a region boundary while the interaction was on',
   both: 'the system crossed a region boundary while the interaction was on, which left the pointer between two packets',
 };
@@ -151,21 +107,21 @@ function draw() {
 }
 function renderStory() {
   const p = model.params, phase = model.phase(state.time);
-  $('#viewCaption').innerHTML = CAPTIONS[state.interp === 'pilot-wave' && state.projectionMode === 'conditional' ? 'pilot-wave-slice' : state.interp];
+  $('#viewCaption').innerHTML = CAPTIONS[state.interp];
   $('#liveLine').textContent = `${phase < 4 ? PHASES[phase] : afterText()} · t = ${state.time.toFixed(2)}`;
   let outcome = '';
   if (phase === 4) {
     const c = model.config(state.time, state.starts[0]), k = c.readoutRegion, j = c.systemRegion;
     if (state.interp === 'many-worlds') {
       const w = model.readoutWeights();
-      outcome = `Weights of the branches (the integral of |Ψ|² over each): ${w.map((v, q) => `${channelLetter(q)} ${(100 * v).toFixed(1)}%`).join(', ')}.`;
+      outcome = `Weights of the branches: ${w.map((v, q) => `${channelLetter(q)} ${(100 * v).toFixed(1)}%`).join(', ')}.`;
     } else if (state.interp === 'orthodox') {
-      outcome = `Record: channel ${channelLetter(k)}.`;
+      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}.`;
     } else if (state.particleCount === 1) {
-      outcome = `Record: channel ${channelLetter(k)}. The system was in region ${channelLetter(j)} at the middle of the pointer shift${j === k ? '.' : `: the record does not match it, because ${MISMATCH[model.mismatchCause(state.starts[0])]}.`}`;
+      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} at the middle of the X–Y interaction${j === k ? '.' : `: the record does not match it, because ${MISMATCH[model.mismatchCause(state.starts[0])]}.`}`;
     } else {
       const match = state.starts.filter((s) => { const e = model.config(state.time, s); return e.readoutRegion === e.systemRegion; }).length;
-      outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in at the middle of the pointer shift.`;
+      outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in at the middle of the X–Y interaction.`;
     }
   }
   $('#outcomeLine').textContent = outcome;
@@ -187,21 +143,19 @@ const sliders = [
   ['sy', () => model.params.sy, (v) => model.set('sy', v), (v) => v.toFixed(2)],
   ['sz', () => model.params.sz, (v) => model.set('sz', v), (v) => v.toFixed(2)],
   ['weakX', () => X0 + VX * model.params.tm, (v) => model.set('tm', (v - X0) / VX), (v) => v.toFixed(2)],
-  // the readout cannot start sooner than 0.8 after the pointer shift ends: show where it really starts
-  ['strongX', () => model.params.strongDetectorX, (v) => model.set('strongDetectorX', v), (v) => { const actual = X0 + VX * model.readoutStart(); return actual - v > 0.01 ? `${actual.toFixed(1)} min` : v.toFixed(2); }],
+  ['strongX', () => model.params.strongDetectorX, (v) => model.set('strongDetectorX', v), (v) => v.toFixed(2)],
   ['post', () => model.params.postMeasurementTime, (v) => model.set('postMeasurementTime', v), (v) => v.toFixed(1)],
 ];
-sliders.forEach(([id, , write]) => $(`#${id}`).addEventListener('input', (e) => { write(Number(e.target.value)); syncControls(); rewind(); emptyRecord(); }));
+sliders.forEach(([id, , write]) => $(`#${id}`).addEventListener('input', (e) => { write(Number(e.target.value)); syncControls(); rewind(); }));
 $('#particleCount').addEventListener('input', (e) => {
   state.particleCount = Math.round(Number(e.target.value));
   state.projectionMode = state.particleCount === 1 && state.interp === 'pilot-wave' ? 'conditional' : 'marginal';
-  // the rewound run would otherwise be counted a second time
-  syncControls(); rewind(); emptyRecord();
+  syncControls(); rewind();
 });
 $('#labelScale').addEventListener('input', (e) => { state.labelScale = Number(e.target.value); syncControls(); draw(); });
 $('#brightness').addEventListener('input', (e) => { state.brightness = Number(e.target.value); stage.setBrightness(state.brightness); syncControls(); });
 document.querySelectorAll('[data-axis]').forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; state.projectionMode = b.dataset.axis; syncControls(); draw(); }));
-document.querySelectorAll('[data-spacing]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.spacing === model.params.partitionMode) return; model.set('partitionMode', b.dataset.spacing); syncControls(); rewind(); emptyRecord(); }));
+document.querySelectorAll('[data-spacing]').forEach((b) => b.addEventListener('click', () => { model.set('partitionMode', b.dataset.spacing); syncControls(); rewind(); }));
 document.querySelectorAll('[data-colors]').forEach((b) => b.addEventListener('click', () => { state.waveColorMode = b.dataset.colors; syncControls(); draw(); }));
 document.querySelectorAll('[data-plane]').forEach((b) => b.addEventListener('click', () => { state.viewMode = b.dataset.plane; syncControls(); draw(); }));
 document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => { state[b.dataset.toggle] = !state[b.dataset.toggle]; syncControls(); renderStory(); }));
@@ -213,7 +167,7 @@ function syncControls() {
   $('#labelScale').value = state.labelScale; $('#labelScaleOut').textContent = `${Math.round(state.labelScale * 100)}%`;
   $('#brightness').value = state.brightness; $('#brightnessOut').textContent = `${Math.round(state.brightness * 100)}%`;
   const ratio = model.separationRatio();
-  $('#regime').textContent = `Separation / pointer width = ${ratio.toFixed(2)}: ${regimeLabel(ratio)}`;
+  $('#regime').textContent = `Packet separation / σy = ${ratio.toFixed(2)}: ${regimeLabel(ratio)}`;
   pressed('[data-axis]', 'axis', state.projectionMode);
   const conditional = $('[data-axis="conditional"]');
   conditional.disabled = state.particleCount > 1;
@@ -228,7 +182,7 @@ function syncControls() {
 
 controlsEl.addEventListener('qontic:start', start);
 controlsEl.addEventListener('qontic:stop', stop);
-controlsEl.addEventListener('qontic:reset', () => { rewind(); emptyRecord(); });
+controlsEl.addEventListener('qontic:reset', rewind);
 controlsEl.addEventListener('qontic:autorun', (e) => {
   state.autoRun = e.detail.autoRun; controlsEl.setAttribute('auto-run', String(state.autoRun));
   if (!state.autoRun && holdUntil) { holdUntil = 0; setRunning(false); }
@@ -239,16 +193,14 @@ controlsEl.addEventListener('qontic:interpretation', (e) => {
   state.interp = VIEW_OF[e.detail.interpretation] || 'orthodox';
   state.collapseRegion = null;
   state.projectionMode = state.interp === 'pilot-wave' && state.particleCount === 1 ? 'conditional' : 'marginal';
-  syncControls(); draw(); renderResults();
+  syncControls(); draw();
 });
 controlsEl.addEventListener('qontic:tab', (e) => {
   controlsEl.setAttribute('active-tab', e.detail.tab);
   document.querySelectorAll('[data-control-pane]').forEach((pane) => pane.classList.toggle('hidden', pane.dataset.controlPane !== e.detail.tab));
 });
-// a theme change redraws the picture, the records and the quiz picture (all drawn with theme colours)
-function retheme() { draw(); stage.redraw3d(); renderResults(); const c = document.querySelector('#quiz canvas'); if (c && quiz) quizQuestions[quiz.index]?.draw?.(c); }
-controlsEl.addEventListener('qontic:theme', retheme);
-new MutationObserver(retheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+controlsEl.addEventListener('qontic:theme', () => { draw(); stage.redraw3d(); });
+new MutationObserver(() => { draw(); stage.redraw3d(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 let simVisible = true;
 document.querySelector('.tabs').addEventListener('click', (event) => {
@@ -291,13 +243,12 @@ function prepareFor({ model: over, view, plane }) {
   for (const [name, value] of Object.entries({ ...DEFAULTS, ...over })) model.set(name, value);
   state.interp = view; state.viewMode = plane; state.particleCount = 1;
   state.projectionMode = view === 'pilot-wave' ? 'conditional' : 'marginal';
-  newRun(); syncControls(); draw(); emptyRecord();
+  newRun(); syncControls(); draw();
 }
-quizQuestions = measurementQuestions({ prepare: prepareFor });
-quiz = mountQonticQuiz({
+mountQonticQuiz({
   panel: $('#quiz'), tab: $('.tabs [data-view="quiz"]'), simulationTab: $('.tabs [data-view="sim"]'),
   intro: QUIZ_INTRO, score: true, shareLink: true, shuffle: true,
-  questions: quizQuestions,
+  questions: measurementQuestions({ prepare: prepareFor }),
   onWatch: () => start(),
 });
 
@@ -312,9 +263,8 @@ mountQonticMedia({
   endRecording: (was) => { if (!was) stop(); },
 });
 mountQonticShortcuts({
-  // on the reading and quiz tabs the keys must not drive the hidden simulation
-  togglePlayback: () => { if (simVisible) (state.running ? stop() : start()); },
-  reset: () => { if (simVisible) { rewind(); emptyRecord(); } },
+  togglePlayback: () => (state.running ? stop() : start()),
+  reset: rewind,
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
 // The picture can be resized with the grip at its lower right corner; the size is remembered.
@@ -324,9 +274,8 @@ const resize = mountQonticCanvasResize({ stage: $('.visualization'), canvas: $('
 mountQonticDefaults({ host: document.querySelector('.controls'), clear: () => resize?.forget() });
 
 syncControls();
-emptyRecord();
 draw();
 requestAnimationFrame((now) => { last = now; requestAnimationFrame(loop); });
 
 // For automated checks only (tests drive the page with ?debug=1).
-if (new URLSearchParams(location.search).has('debug')) window.qonticMeasurement = { tally, emptyRecord, renderResults, resize, state, model, stage, draw, advance, rewind, newRun, shareUrl, DEFAULTS };
+if (new URLSearchParams(location.search).has('debug')) window.qonticMeasurement = { resize, state, model, stage, draw, advance, rewind, newRun, shareUrl, DEFAULTS };
