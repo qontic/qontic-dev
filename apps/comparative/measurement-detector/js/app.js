@@ -5,11 +5,11 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.0';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.1';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.4.0';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.0';
-import { createStage, regionCss } from './view.js?v=2.4.0';
+import { APP_RELEASE } from './release.js?v=2.4.1';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.1';
+import { createStage, regionCss } from './view.js?v=2.4.1';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -36,6 +36,7 @@ const state = {
   counted: false,                       // this run's record is already in the tally
   record: { counts: [], match: 0, n: 0 },   // records of the runs so far, at the current settings
 };
+let quiz = null, quizQuestions = [];   // mounted below
 readUrl();
 state.starts = model.ensemble(state.seed, state.particleCount, state.runNumber);
 
@@ -241,8 +242,10 @@ controlsEl.addEventListener('qontic:tab', (e) => {
   controlsEl.setAttribute('active-tab', e.detail.tab);
   document.querySelectorAll('[data-control-pane]').forEach((pane) => pane.classList.toggle('hidden', pane.dataset.controlPane !== e.detail.tab));
 });
-controlsEl.addEventListener('qontic:theme', () => { draw(); stage.redraw3d(); });
-new MutationObserver(() => { draw(); stage.redraw3d(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+// a theme change redraws the picture, the records and the quiz picture (all drawn with theme colours)
+function retheme() { draw(); stage.redraw3d(); renderResults(); const c = document.querySelector('#quiz canvas'); if (c && quiz) quizQuestions[quiz.index]?.draw?.(c); }
+controlsEl.addEventListener('qontic:theme', retheme);
+new MutationObserver(retheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 let simVisible = true;
 document.querySelector('.tabs').addEventListener('click', (event) => {
@@ -287,10 +290,11 @@ function prepareFor({ model: over, view, plane }) {
   state.projectionMode = view === 'pilot-wave' ? 'conditional' : 'marginal';
   newRun(); syncControls(); draw(); emptyRecord();
 }
-mountQonticQuiz({
+quizQuestions = measurementQuestions({ prepare: prepareFor });
+quiz = mountQonticQuiz({
   panel: $('#quiz'), tab: $('.tabs [data-view="quiz"]'), simulationTab: $('.tabs [data-view="sim"]'),
   intro: QUIZ_INTRO, score: true, shareLink: true, shuffle: true,
-  questions: measurementQuestions({ prepare: prepareFor }),
+  questions: quizQuestions,
   onWatch: () => start(),
 });
 

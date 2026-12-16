@@ -1,5 +1,15 @@
 # Weak Position Measurement: changelog
 
+## 2.4.1 (2026-12-15): quiz rewritten after the student review
+
+- Question 1 now uses the settings the app opens with (the record names the region in about 58 runs out of 100; the old question used an instant interaction, 64, which a class at the starting settings could not reproduce). Question 2 makes the interaction three times stronger (84). Question 3 makes it instant (97) and asks what changes.
+- "The region" is defined once, in the line under the title, as the one a sharp position measurement would find. The old wording, "the region the system was in", has a meaning only in Pilot Wave.
+- The pictures are computed from the model: where the pointer ends, one curve for each region. The long interaction now shows the weight between the peaks; the old picture drew ideal packets and was the same for two different questions.
+- Questions no longer give the answer in their own text; the options of the Many Worlds and Orthodox questions were rewritten so that none stands out. The Orthodox question asks what the formalism says, not what the app does.
+- The explanation of the long interaction says both things that matter: a boundary crossing leaves the pointer between two peaks, and the pointer width carries it over.
+- Explanations of questions 1–3 point to "Add 100 runs" in the simulation.
+- The quiz picture follows the theme, including when the page opens on the quiz; its letters are dark in the light theme.
+
 ## 2.4.0 (2026-12-15): records column
 
 - New column to the right of the picture, as high as the picture and minimisable: the number of runs, the records per channel with the predicted share marked, and how often the record names the region, with the predicted fraction.
