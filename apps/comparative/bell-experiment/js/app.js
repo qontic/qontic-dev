@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.13.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.13.0';
-import { createBellScene, axisColors } from './scene.js?v=2.13.0';
+import { APP_RELEASE } from './release.js?v=2.13.1';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.13.1';
+import { createBellScene, axisColors } from './scene.js?v=2.13.1';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.13.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.13.1';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -79,20 +79,32 @@ host.append(tilesEl);
 const sign = (r) => (r === 1 ? '+' : '−');
 const pct = (w) => `${(Math.round(w * 1000) / 10).toString()}%`;
 function renderTiles(tiles) {
+  // while the pictures move only the frames and the fading of the labels change
+  const kids = tilesEl.children;
+  if (kids.length === tiles.length && tiles.every((t, i) => kids[i].dataset.id === `${t.A}${t.B}${t.counted ? '*' : ''}${t.rect.w < 280 ? 's' : ''}`)) {
+    tiles.forEach((t, i) => place(kids[i], t));
+    return;
+  }
   tilesEl.replaceChildren();
   tilesEl.hidden = !tiles.length;
   host.classList.toggle('mw-tiles-on', tiles.length > 0); // the stage hint makes room
   for (const t of tiles) {
     const el = document.createElement('div');
     el.className = 'mw-tile' + (t.counted ? ' counted' : '');
-    Object.assign(el.style, { left: `${t.rect.x}px`, top: `${t.rect.y}px`, width: `${t.rect.w}px`, height: `${t.rect.h}px` });
+    el.dataset.id = `${t.A}${t.B}${t.counted ? '*' : ''}${t.rect.w < 280 ? 's' : ''}`;
     const parts = ['A', 'B'].filter((k) => t[k] !== null).sort((p, q) => (p === t.first ? -1 : q === t.first ? 1 : 0)).map((k) => `${k} ${sign(t[k])}`);
     // narrow pictures (phone, four at a time) get the short form
     el.innerHTML = t.rect.w < 280
       ? `<span class="mw-tile-label">${parts.join(' ')} · ${pct(t.w)}${t.counted ? ' <b>★</b>' : ''}</span>`
       : `<span class="mw-tile-label">${parts.join(', ')} · weight ${pct(t.w)}${t.counted ? ' · <b>counted</b>' : ''}</span>`;
+    place(el, t);
     tilesEl.append(el);
   }
+}
+function place(el, t) {
+  const r = t.shown || t.rect;
+  Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+  el.firstChild.style.opacity = String(t.labelAlpha ?? 1);
 }
 
 function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {

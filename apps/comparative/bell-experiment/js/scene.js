@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.13.0';
+} from './bell-engine.js?v=2.13.1';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -614,6 +614,68 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   let lastTilesKey = '';
   const tilesKey = (tiles) => tiles.map((t) => `${t.A}${t.B}${t.counted ? '*' : ''}${Math.round(t.rect.w)}x${Math.round(t.rect.h)}`).join('|');
   // Draw each branch into its own part of the canvas, with the camera fitted to that part.
+  // The split and the merge are animated in real time, as in N-Slits: the pictures first peel
+  // apart a little, then spread into their places; labels fade in at the end. When the next
+  // pair begins, the counted picture grows back to the whole canvas.
+  const SPLIT_MS = 1100, PEEL = 0.3, MERGE_MS = 550;
+  const smooth = (x) => x * x * (3 - 2 * x);
+  const lerpRect = (a, b, e) => ({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e) });
+  let anim = null, lastTiles = [], lastIds = '';
+  const tileId = (t) => `${t.A}${t.B}`;
+  function animateTiles(tiles) {
+    const now = performance.now(), W0 = host.clientWidth, H0 = host.clientHeight, full = { x: 0, y: 0, w: W0, h: H0 };
+    const ids = tiles.map(tileId).join('|');
+    if (ids !== lastIds) {
+      if (tiles.length) {
+        // each new picture comes out of the picture it belongs to (as shown at this moment)
+        const from = new Map();
+        tiles.forEach((t) => {
+          const parent = lastTiles.find((q) => q[t.first] === t[t.first]);
+          from.set(tileId(t), parent ? { ...parent.shown } : { ...full });
+        });
+        const sib = new Map();
+        tiles.forEach((t) => { const k = t[t.first]; const i = sib.get(k) ?? 0; sib.set(k, i + 1); t.sibling = i; });
+        anim = { kind: 'split', t0: now, from, sib: new Map(tiles.map((t) => [tileId(t), t.sibling])) };
+      } else if (lastTiles.length && branchPictures()) {
+        const c = lastTiles.find((q) => q.counted);
+        anim = c ? { kind: 'merge', t0: now, from: { ...c.shown } } : null;
+      } else anim = null;
+      lastIds = ids;
+    }
+    if (anim?.kind === 'split') {
+      const p = Math.min(1, (now - anim.t0) / SPLIT_MS), peel = smooth(Math.min(1, p / PEEL)), spread = Math.max(0, (p - PEEL) / (1 - PEEL)), e = smooth(spread);
+      tiles.forEach((t) => {
+        const f = anim.from.get(tileId(t)) || full, i = anim.sib.get(tileId(t)) || 0, d = (i ? 1 : -1) * 14 * peel, k = 1 - 0.06 * peel;
+        const start = { x: f.x + f.w * (1 - k) / 2 + d, y: f.y + f.h * (1 - k) / 2 + d, w: f.w * k, h: f.h * k };
+        t.shown = lerpRect(start, t.rect, e);
+        t.fromAspect = f.w / f.h; t.ease = e;
+        t.labelAlpha = spread > 0.75 ? (spread - 0.75) / 0.25 : 0;
+      });
+      if (p >= 1) anim = null;
+    } else tiles.forEach((t) => { t.shown = { ...t.rect }; t.fromAspect = t.rect.w / t.rect.h; t.ease = 1; t.labelAlpha = 1; });
+    lastTiles = tiles;
+    // the merge: one picture, growing from the counted picture to the whole canvas
+    if (anim?.kind === 'merge') {
+      const p = Math.min(1, (now - anim.t0) / MERGE_MS), e = smooth(p);
+      const rect = lerpRect(anim.from, full, e);
+      if (p >= 1) anim = null;
+      return { rect, fromAspect: anim ? anim.from.w / anim.from.h : W0 / H0, ease: e };
+    }
+    return null;
+  }
+  // One picture drawn into part of the canvas (the merge).
+  function renderInRect(m) {
+    const H0 = host.clientHeight, fullAspect = camera.aspect, rFull = fitR(fullAspect), saveR = cam.r;
+    const { x, y, w, h } = m.rect;
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, host.clientWidth, H0); renderer.setScissor(0, 0, host.clientWidth, H0); renderer.clear();
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    cam.r = saveR * lerp(fitR(m.fromAspect), rFull, m.ease) / rFull; updateCam();
+    renderer.setViewport(x, H0 - y - h, w, h); renderer.setScissor(x, H0 - y - h, w, h);
+    renderer.render(scene, camera);
+    cam.r = saveR; camera.aspect = fullAspect; camera.updateProjectionMatrix(); updateCam();
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, host.clientWidth, H0);
+  }
   function renderTiles(tiles, paintWave, colorsA, colorsB) {
     const H0 = host.clientHeight, fullAspect = camera.aspect, rFull = fitR(fullAspect), saveR = cam.r;
     renderer.setScissorTest(true);
@@ -626,9 +688,10 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
         const end = traj.pts[STEPS], n = nHat(phi), same = (end.u > 0 ? 1 : -1) === r;
         cur.show(same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex());
       });
-      const { x, y, w, h } = t.rect, aspect = w / h;
+      const { x, y, w, h } = t.shown, aspect = w / h;
       camera.aspect = aspect; camera.updateProjectionMatrix();
-      cam.r = saveR * fitR(aspect) / rFull; updateCam();
+      // distance: eased between the fits of the start and end shapes (no refit every frame)
+      cam.r = saveR * lerp(fitR(t.fromAspect), fitR(t.rect.w / t.rect.h), t.ease) / rFull; updateCam();
       renderer.setViewport(x, H0 - y - h, w, h); renderer.setScissor(x, H0 - y - h, w, h);
       renderer.render(scene, camera);
     }
@@ -742,9 +805,11 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     });
 
     const tiles = branchTiles(firstIsA, landedA, landedB, firstLanded);
-    if (!tiles.length) { curA.hide(); curB.hide(); renderer.render(scene, camera); }
+    const merging = animateTiles(tiles);
+    if (!tiles.length) { curA.hide(); curB.hide(); if (merging) renderInRect(merging); else renderer.render(scene, camera); }
     else renderTiles(tiles, paintWave, colorsA, colorsB);
-    if (tilesKey(tiles) !== lastTilesKey) { lastTilesKey = tilesKey(tiles); hooks.onTiles?.(tiles); }
+    // labels: every frame while they move, otherwise only when they change
+    if (anim || tilesKey(tiles) !== lastTilesKey) { lastTilesKey = anim ? '' : tilesKey(tiles); hooks.onTiles?.(tiles); }
 
     // where the two screens are on the page, for the labels
     const w = host.clientWidth || 1;

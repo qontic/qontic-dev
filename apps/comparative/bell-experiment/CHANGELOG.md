@@ -1,5 +1,10 @@
 # Bell Experiment — changelog
 
+## 2.13.1 · 2026-12-16
+Many Worlds: the split is animated, as in N-Slits (Pablo).
+- Each new picture grows out of the picture it belongs to: first it peels a little away from its sibling (0.33 s), then spreads into its place with an eased motion (0.77 s); the camera of each picture moves smoothly between the fits of its start and end shapes; the labels fade in at the end. When the next pair starts, the counted picture grows back to the whole canvas (0.55 s). Real time, independent of the speed setting.
+- Checked headless with a controlled clock (frames at 100–1150 ms for both splits and 100–600 ms for the merge) and the 16-check Many Worlds suite.
+
 ## 2.13.0 · 2026-12-16
 Many Worlds shows every branch (Pablo's request), instead of following one.
 - When the first screen fires, the picture divides into two live pictures (weight 50 % each); when the second fires, each divides again: four pictures with weights P(a,b), or two when the axes are the same or opposite. Rows: result of the first screen; columns: result of the second. Each picture is that branch's relative state (the Orthodox drawing with that branch's results) with its own mark on the screen; all are drawn in the one WebGL canvas with separate viewports, the camera refitted to each picture's shape.
