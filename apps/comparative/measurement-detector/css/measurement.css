@@ -23,7 +23,7 @@ body.wpm-app.qontic-light { background: #eef3f6; color: #183747; }
 .wpm-app .control-row output { text-align: right; color: #66dce8; font-variant-numeric: tabular-nums; }
 .wpm-app .choice-row { display: grid; gap: 5px; color: #afc4d3; font-size: 13px; }
 .wpm-app .choice-row .qontic-app-toggle { padding: 5px 6px; font-size: 12.5px; }
-.wpm-app .qontic-app-toggle:disabled { opacity: .45; cursor: not-allowed; }
+.wpm-app .choice-row .qontic-app-toggle:disabled { opacity: .45; cursor: not-allowed; }
 .wpm-app .regime { margin: -5px 0 0; color: #8fd8b4; font-size: 12px; font-variant-numeric: tabular-nums; }
 .wpm-app .core-hint { margin: 0; color: #8299aa; font-size: 12px; line-height: 1.45; }
 .wpm-app .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; color: #afc4d3; font-size: 13px; }

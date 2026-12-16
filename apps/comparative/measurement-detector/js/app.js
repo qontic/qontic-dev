@@ -5,11 +5,11 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.2';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.3';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.4.2';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.2';
-import { createStage, regionCss } from './view.js?v=2.4.2';
+import { APP_RELEASE } from './release.js?v=2.4.3';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.3';
+import { createStage, regionCss } from './view.js?v=2.4.3';
 
 mountQonticShell({
   title: 'Weak Position Measurement',

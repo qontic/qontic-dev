@@ -1,5 +1,9 @@
 # Weak Position Measurement: changelog
 
+## 2.4.3 (2026-12-15): quiz readable in the light theme
+
+- Quiz title, introduction, caption and explanation were pale grey on white in the light theme (1.95:1); they are now 5.9:1. After an answer the other options are dimmed, not faded out. The first part is a fix in the shared quiz stylesheet and applies to every app with a quiz.
+
 ## 2.4.2 (2026-12-15): clarity, pictures and wording from the student review
 
 Clarity
