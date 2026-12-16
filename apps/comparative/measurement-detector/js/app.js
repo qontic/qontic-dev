@@ -5,11 +5,11 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.4';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.5';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.4.4';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.4';
-import { createStage, regionCss } from './view.js?v=2.4.4';
+import { APP_RELEASE } from './release.js?v=2.4.5';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.5';
+import { createStage, regionCss } from './view.js?v=2.4.5';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -195,7 +195,8 @@ sliders.forEach(([id, , write]) => $(`#${id}`).addEventListener('input', (e) => 
 $('#particleCount').addEventListener('input', (e) => {
   state.particleCount = Math.round(Number(e.target.value));
   state.projectionMode = state.particleCount === 1 && state.interp === 'pilot-wave' ? 'conditional' : 'marginal';
-  syncControls(); rewind();
+  // the rewound run would otherwise be counted a second time
+  syncControls(); rewind(); emptyRecord();
 });
 $('#labelScale').addEventListener('input', (e) => { state.labelScale = Number(e.target.value); syncControls(); draw(); });
 $('#brightness').addEventListener('input', (e) => { state.brightness = Number(e.target.value); stage.setBrightness(state.brightness); syncControls(); });

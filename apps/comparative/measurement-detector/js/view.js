@@ -1,8 +1,8 @@
 // Weak Position Measurement: the picture. Builds the drawing data from the model and the
 // current run and hands it to the plane and perspective renderers. Ported from release 1.74.
-import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.4';
-import { ProjectionPanels } from './projection-panels.js?v=2.4.4';
-import { XYZWebGL } from './xyz-webgl.js?v=2.4.4';
+import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.5';
+import { ProjectionPanels } from './projection-panels.js?v=2.4.5';
+import { XYZWebGL } from './xyz-webgl.js?v=2.4.5';
 
 const COLOR_STOPS = [[255, 111, 145], [255, 209, 102], [77, 217, 192], [105, 167, 255]];
 const NEUTRAL_WAVE = [77, 217, 192];
@@ -28,7 +28,7 @@ export function createStage({ host, model, state }) {
   const narrow = () => host.clientWidth < 600;
   /** Label size actually used: smaller on a phone so the plot keeps most of the picture. */
   const labelScale = () => state.labelScale * (narrow() ? 0.62 : 1);
-  const projectionWidth = (w) => (state.viewMode === 'all' ? Math.min(135, Math.max(110, w * 0.13)) : narrow() ? Math.round(w * 0.34) : w < 900 ? 176 : Math.min(270, Math.max(220, w * 0.26)));
+  const projectionWidth = (w) => (state.viewMode === 'all' ? Math.min(135, Math.max(110, w * 0.13)) : narrow() ? Math.round(w * (state.viewMode === '3d' ? 0.22 : 0.34)) : w < 900 ? 176 : Math.min(270, Math.max(220, w * 0.26)));
   const collapsed = () => state.interp === 'orthodox' && state.time >= model.readoutEnd() && state.collapseRegion !== null;
 
   function sceneData() {

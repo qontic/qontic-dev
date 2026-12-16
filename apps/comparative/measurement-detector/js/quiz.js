@@ -1,8 +1,8 @@
 // Weak Position Measurement: questions for the Quiz tab (shared/qontic-quiz.js) and their still
 // pictures. A picture shows where the pointer ends for each region in that setting, never a
 // record. The numbers in the answers are computed from the model when the page loads.
-import { createModel, waveSeeds, channelLetter, Y0 } from './engine.js?v=2.4.4';
-import { regionColors } from './view.js?v=2.4.4';
+import { createModel, waveSeeds, channelLetter, Y0 } from './engine.js?v=2.4.5';
+import { regionColors } from './view.js?v=2.4.5';
 
 export const QUIZ_INTRO = 'A system moves through four position regions, which hold equal shares of its wave packet. A first interaction shifts a pointer by an amount set by the region. A second interaction copies the pointer into a record, one channel for each region. "The region" below is the one a sharp position measurement would find at the middle of the first interaction.';
 

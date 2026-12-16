@@ -1,5 +1,10 @@
 # Weak Position Measurement: changelog
 
+## 2.4.5 (2026-12-15)
+
+- Changing "Independent runs" empties the record, as the hint says. It rewound the same run and kept the record, so that run was counted twice.
+- Phone, 3D: the side curves take less width, so the 3D picture is wider and the "X (system)" label is no longer cut off.
+
 ## 2.4.4 (2026-12-15): pointer axis and control fixes from the last three reviewers
 
 - The pointer axis has a fixed scale. A stronger interaction now moves the pointer positions apart on the screen; before, the axis was rescaled with the strength, so the positions stayed on the same lines and the packets only became thinner, and at strength 0.25 they left the plot.
