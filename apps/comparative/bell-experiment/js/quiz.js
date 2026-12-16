@@ -1,8 +1,8 @@
 // Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
 // A picture shows the settings only, never a result.
-import { singletProbs, SIG } from './bell-engine.js?v=2.2.1';
+import { singletProbs, SIG } from './bell-engine.js?v=2.3.0';
 
-export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle meets a magnet set at an angle and gives + or −.';
+export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle passes a magnet set at an angle and gives one of two results, + or −.';
 
 const pct = (x) => Math.round(x * 100);
 const opposite = (a, b) => { const p = singletProbs(a, b); return pct(p.pm + p.mp); };
@@ -45,12 +45,12 @@ export function bellQuestions() {
       explain: 'P(A = +) = P(+,+) + P(+,−) = ½ for every Δφ. The setting of one magnet cannot be read from the results on the other side, so the pair cannot carry a signal. The correlation shows only when the two records are compared.',
     },
     {
-      question: 'Pilot Wave view. Magnet A at 0° is met first and particle A goes up (+). Magnet B is at 60°. Particle B is just above the axis of its magnet when it arrives. Which way does B go?',
+      question: 'Pilot Wave view. Particle A reaches its magnet, at 0°, first and goes up (+). Magnet B is at 60°. Particle B is just above the axis of its magnet when it arrives. Which way does B go?',
       answer: 'down', caption: 'Particle B at its magnet, just above the axis. A has already gone up.',
       answers: [{ id: 'up', label: 'Up: it is above the axis' }, { id: 'down', label: 'Down' }, { id: 'half', label: 'Up or down at random, half the time each' }, { id: 'three', label: 'Up or down at random, down three times out of four' }],
       settings: setup({ phiA: 0, phiB: 60, view: 'pilot-wave' }), draw: (c) => drawPacket(c),
       plain: 'Down. After A has gone up, the wave that guides B has a small up branch and a large down branch, and only the particles in the top quarter of the packet go up.',
-      explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. Paths cannot cross, so B goes up only if it lies in the upper ¼ of its packet, which starts 0.67 widths above the axis. Nothing is random at the magnet: the result follows from where B is and from what happened on side A. Had B met its magnet first, the same particle would have gone up.',
+      explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. Paths cannot cross, so B goes up only if it lies in the upper ¼ of its packet, which starts 0.67 widths above the axis. Nothing is random at the magnet: the result follows from where B is and from what happened on side A. Had B reached its magnet first, the same particle would have gone up.',
     },
     {
       question: 'Suppose each particle left the source already carrying a fixed answer, + or −, for every angle, opposite to its partner\'s. With magnets 60° apart the results are the same in 25 of 100 pairs (previous question: 75 opposite). Then with magnet A at 0° and magnet B at 120° the results could be the same in at most 25 + 25 = 50 of 100 pairs. In the real experiment, in about how many of 100 pairs are they the same?',

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bell Experiment — Q-Ontic Lab</title>
-<meta name="description" content="Two entangled spin-½ particles fly apart to two Stern–Gerlach magnets set at adjustable angles. Count the coincidences, compare with the quantum correlation, and see how the Orthodox and Pilot Wave views describe a run.">
+<meta name="description" content="Two entangled spin-½ particles fly apart to two Stern–Gerlach magnets set at adjustable angles. Count the joint results, compare them with the quantum prediction, and see how the Orthodox and Pilot Wave views describe a run.">
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.2.1">
+<link rel="stylesheet" href="css/bell.css?v=2.3.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -25,7 +25,7 @@
 <section class="lab qontic-workspace" data-panel="sim">
   <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
     <section class="always-controls" aria-label="Simulation controls">
-      <qontic-controls interpretations="cpn,pw" interpretation="cpn" running="true" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core"></qontic-controls>
+      <qontic-controls interpretations="cpn,pw" interpretation="cpn" running="false" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core"></qontic-controls>
     </section>
     <div class="control-tab-body qontic-control-body">
       <div class="control-pane" data-control-pane="core">
@@ -34,10 +34,10 @@
         </label>
         <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet A angle presets" data-presets="A"></div>
         <label class="control-row side-b" title="Axis of the magnet on side B (right). 0° measures along +y, 90° along +x.">
-          <span>Magnet B angle</span><input id="phiB" type="range" min="0" max="180" step="1" value="90" aria-label="Angle of magnet B in degrees"><output id="phiBOut">90°</output>
+          <span>Magnet B angle</span><input id="phiB" type="range" min="0" max="180" step="1" value="60" aria-label="Angle of magnet B in degrees"><output id="phiBOut">60°</output>
         </label>
         <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet B angle presets" data-presets="B"></div>
-        <p class="core-hint">Changing an angle or a distance empties the record.</p>
+        <p class="core-hint">Changing an angle or a distance clears the counts.</p>
       </div>
 
       <div class="control-pane hidden" data-control-pane="advanced">
@@ -70,11 +70,11 @@
         <div class="stage-hint">Drag a screen to move it · drag elsewhere to turn · scroll to zoom</div>
       </div>
       <section class="results" data-results-panel aria-label="Results">
-        <div class="results-head"><strong>Coincidences</strong><button type="button" data-results-collapse aria-label="Minimise results" title="Minimise">−</button></div>
+        <div class="results-head"><strong>Joint results</strong><button type="button" data-results-collapse aria-label="Minimise results" title="Minimise">−</button></div>
         <div class="results-body">
           <div class="results-grid">
             <span>Pairs counted</span><output data-result="n">0</output>
-            <span>Angle between magnets</span><output data-result="delta">90°</output>
+            <span>Angle between magnets</span><output data-result="delta">60°</output>
           </div>
           <div class="bars" id="bars"></div>
           <div class="results-key"><i></i><span>quantum prediction</span></div>
@@ -83,6 +83,7 @@
             <span>Correlation, predicted</span><output data-result="cQM">0.000</output>
           </div>
           <p class="results-note" data-result="note"></p>
+          <p class="results-note" data-result="scatter"></p>
         </div>
       </section>
     </div>
@@ -99,7 +100,7 @@
   <h2>The experiment</h2>
   <p>A source at the centre sends out pairs of spin-½ particles in the singlet state,</p>
   <p class="formula">|Ψ⟩ = ( |↑⟩<sub>A</sub>|↓⟩<sub>B</sub> − |↓⟩<sub>A</sub>|↑⟩<sub>B</sub> ) / √2.</p>
-  <p>Particle A flies to the left and particle B to the right. Each passes a Stern–Gerlach magnet and lands on a screen. The magnet sends the particle up or down along its own axis, so each side gives one of two results, written + and −. The axes lie in the plane across the beam, at angles φ<sub>A</sub> and φ<sub>B</sub>. The screen that is closer to the source fires first.</p>
+  <p>Particle A flies to the left and particle B to the right. Each passes a Stern–Gerlach magnet and reaches a screen, which fires. The magnet sends the particle up or down along its own axis, so each side gives one of two results, written + and −. The axes lie in the plane across the beam, at angles φ<sub>A</sub> and φ<sub>B</sub>. The screen that is closer to the source fires first.</p>
 
   <h2>What quantum mechanics predicts</h2>
   <p>With Δφ = φ<sub>A</sub> − φ<sub>B</sub>, the probabilities of the four joint results are</p>
@@ -116,7 +117,7 @@
   <p>This app runs one pair of settings at a time. To obtain S, run the four combinations and combine the four counted correlations by hand.</p>
 
   <h2>The wave of the pair</h2>
-  <p>Call u<sub>A</sub> and u<sub>B</sub> the positions of the two particles along their own magnet axes. Before its magnet each particle has one Gaussian packet. The magnet gives the two spin components opposite momenta along the axis, so on each side the packet divides into an up branch and a down branch that move apart. The wave function of the pair is</p>
+  <p>Call u<sub>A</sub> and u<sub>B</sub> the positions of the two particles along their own magnet axes. Before its magnet each particle has one Gaussian packet. In this app a <em>packet</em> is the wave of one particle before its magnet, and a <em>branch</em> is one of the two parts into which the magnet divides it. The magnet gives the two spin components opposite momenta along the axis, so on each side the packet divides into an up branch and a down branch that move apart. The wave function of the pair is</p>
   <p class="formula">Ψ = Σ<sub>a,b = ±</sub> c<sub>ab</sub> φ<sub>a</sub>(u<sub>A</sub>) φ<sub>b</sub>(u<sub>B</sub>) |a⟩<sub>A</sub>|b⟩<sub>B</sub>, &nbsp; |c<sub>ab</sub>|² = P(a,b),</p>
   <p>with the probabilities P(a,b) given above. It is a function of both positions and cannot be drawn in space. The picture shows, on each side, the two branches of that side.</p>
 
@@ -125,7 +126,7 @@
   <p><b>Pilot Wave.</b> Each particle has a definite position at all times, and Ψ guides both.<sup><a href="#ref-5">5</a></sup> The spin states of different branches are orthogonal, so the density of positions and the velocity of particle A are</p>
   <p class="formula">ρ = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>), &nbsp; v<sub>A</sub> = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>) w<sub>a</sub>(u<sub>A</sub>) / ρ,</p>
   <p>where ρ<sub>a</sub> = |φ<sub>a</sub>|² and w<sub>a</sub> is the velocity field of branch a alone; the same holds for B. The velocity of A depends on u<sub>B</sub>, the position of the distant particle. The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random.</p>
-  <p>Take the case in which one magnet is met well before the other, as with the default distances. The particle that meets its magnet first goes up if it starts above the axis and down if it starts below. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). Paths cannot cross, so that particle goes up if it starts in the upper fraction of its packet given by the weight of the up branch. Its result follows from its own starting position and from the result on the other side. When the two screens are less than about 3 units apart in distance, the two packets divide at the same time and these simple rules no longer hold pair by pair; the paths are still fixed by the two starting positions and the statistics are unchanged. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
+  <p>Take the case in which one particle reaches its magnet well before the other, as with the default distances. The particle that reaches its magnet first goes up if it starts above the axis and down if it starts below. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). Paths cannot cross, so that particle goes up if it starts in the upper fraction of its packet given by the weight of the up branch. Its result follows from its own starting position and from the result on the other side. When the two screens are less than about 3 units apart in distance, the two packets divide at the same time and these simple rules no longer hold pair by pair; the paths are still fixed by the two starting positions and the statistics are unchanged. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
   <p>The same two starting positions can give different results if the order of the magnets is reversed. With magnets at 0° and 60° and both particles starting slightly above their axes, the pair gives (+,−) when A is first and (−,+) when B is first. The statistics are the same in both orders, so no experiment shows which magnet acted first.</p>
   <p>Both views give the same counts. One sampled pair serves both: the results are those of the paths, and the Orthodox picture shows the reduction that goes with them. Many Worlds is not shown in this app yet.</p>
 
@@ -136,9 +137,9 @@
     <li>The magnet acts as an instantaneous kick: it gives the up and down components opposite momenta at one plane. The field inside the magnet is not modelled. With this idealisation the wave and the paths are exact.</li>
     <li>The packets spread as free Gaussian packets, by about 10 % over the default flight.</li>
     <li>The guidance law is the usual one without the additional spin term that some formulations include; the statistics are the same.</li>
-    <li>A screen absorbs its particle: the particle stops and that side of the wave is frozen. The detector itself is not modelled. A result is + when the particle lands on the up side of the axis. The branches are more than six widths apart there, so a particle lands on the wrong side in fewer than 1 pair in 1000. With both magnets at the same angle, a very long run can therefore show a pair with equal results.</li>
+    <li>A screen absorbs its particle: the particle stops and that side of the wave is frozen. The detector itself is not modelled. A result is + when the particle reaches its screen on the up side of the axis. The branches are more than six widths apart there, so a particle reaches the wrong side in fewer than 1 pair in 1000. With both magnets at the same angle, a very long run can therefore show a pair with equal results.</li>
     <li>The picture of the wave on each side is the pair's wave seen from that side. In Pilot Wave it is the conditional wave: the branches of that side weighted by where the other particle is.</li>
-    <li>Changing the view changes the picture, not the pair in flight or the record.</li>
+    <li>Changing the view changes the picture, not the pair in flight or the counts.</li>
   </ul>
 </section>
 
@@ -151,7 +152,7 @@
   <div class="trade">
     <div>
       <h3>Orthodox</h3>
-      <p>The wave function of the pair gives the probabilities of the results. The first detection reduces it for both particles at once. The formalism does not say what the particles do before they are detected.</p>
+      <p>The wave function of the pair gives the probabilities of the results. When the first screen fires, it is reduced for both particles at once. The formalism does not say what the particles do before a screen fires.</p>
     </div>
     <div>
       <h3>Pilot Wave</h3>
@@ -170,6 +171,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.2.1"></script>
+<script type="module" src="js/app.js?v=2.3.0"></script>
 </body>
 </html>

@@ -1,5 +1,12 @@
 # Bell Experiment — changelog
 
+## 2.3.0 · 2026-12-15
+First minute. Step 1 of 7 from the ten-student review (items 1, 2, 9, 12); Pablo's decisions of 15 Dec.
+- Opens stopped, with the pair at the source and the magnets at 0° and 60° (was running, at 0° and 90°, where there is no correlation to see).
+- Until the first pair is counted, the strip below the picture says in two plain lines what the experiment is and what to press.
+- One word for each thing: a screen "fires"; a "result" is + or −; a "packet" is the wave before the magnet and a "branch" one of its two parts after it; the column is "Joint results" (was "Coincidences"); "counts" (was "record").
+- Results column: the line under the bars says which results are more likely, and a second line gives the chance scatter for the number of pairs counted.
+
 ## 2.2.1 · 2026-12-15
 Bugs and wrong text from the ten-student review of 2.2.0. No design changes.
 - Reading a quiz question no longer changes the simulation. The question's settings are applied only by "Watch it in the simulation".

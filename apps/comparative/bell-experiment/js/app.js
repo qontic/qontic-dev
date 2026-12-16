@@ -4,17 +4,17 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.2.1';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.2.1';
-import { createBellScene, axisColors } from './scene.js?v=2.2.1';
+import { APP_RELEASE } from './release.js?v=2.3.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.3.0';
+import { createBellScene, axisColors } from './scene.js?v=2.3.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.2.1';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.3.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
   eyebrow: 'Q-Ontic · Entanglement',
   navigation: 'breadcrumbs',
-  purpose: 'Two entangled spin-½ particles fly apart to two Stern–Gerlach magnets set at adjustable angles. Count the coincidences, compare with the quantum correlation, and see how the Orthodox and Pilot Wave views describe a run.',
+  purpose: 'Two entangled spin-½ particles fly apart to two Stern–Gerlach magnets set at adjustable angles. Count the joint results, compare them with the quantum prediction, and see how the Orthodox and Pilot Wave views describe a run.',
   badge: 'Entanglement',
   version: `Bell Experiment · Version ${APP_RELEASE.version} · ${APP_RELEASE.date}`,
   homeHref: '../../../index.html',
@@ -27,10 +27,10 @@ const ID_OF = { orthodox: 'cpn', 'pilot-wave': 'pw' };
 const PRESETS = [0, 30, 60, 90, 120, 150];
 
 const state = {
-  phiA: 0, phiB: 90,
+  phiA: 0, phiB: 60,
   detDistA: Z_DET, detDistB: Z_DET_FAR,
   interp: 'orthodox',
-  speed: 1, running: true, autoRun: true, finished: false,
+  speed: 1, running: false, autoRun: true, finished: false,
   showWave: true, showParticles: true, showNLCue: false, waveBright: 1,
   tick: 0,
   counts: { pp: 0, pm: 0, mp: 0, mm: 0 },
@@ -42,6 +42,7 @@ const isLight = () => document.body.classList.contains('qontic-light');
 const tagA = $('#tagA'), tagB = $('#tagB'), cue = $('#cue');
 const host = $('#stageHost');
 let lastOutcome = null;
+let introDone = false; // the plain introduction shows until the first pair is counted
 
 const scene = createBellScene({
   host, state, theme: isLight() ? 'light' : 'dark',
@@ -105,14 +106,18 @@ function renderResults() {
   result('cObs').textContent = cObs === null ? '—' : fmtC(cObs);
   result('cQM').textContent = fmtC(correlationQM(state.phiA, state.phiB));
   result('note').textContent = delta === 0 ? 'Same axis: the results are always opposite.'
-    : delta === 90 ? 'Axes at right angles: no correlation.'
-    : delta === 180 ? 'Opposite axes: the results are always the same.'
-    : 'Partial correlation.';
+    : delta === 90 ? 'Axes at right angles: opposite and equal results are equally likely.'
+    : delta === 180 ? 'Axes 180° apart: the results are always the same.'
+    : delta < 90 ? 'Opposite results are more likely than equal ones.'
+    : 'Equal results are more likely than opposite ones.';
+  // chance scatter of one bar: at most 50 / sqrt(n) percentage points (one standard deviation)
+  result('scatter').textContent = n ? `With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : '';
 }
 function noteOutcome(counts) {
   const n = counts.pp + counts.pm + counts.mp + counts.mm;
   if (!n) { lastOutcome = null; renderStory(); return; }
   const pair = scene.currentPair();
+  introDone = true;
   lastOutcome = { first: pair.first, tie: pair.detDistA === pair.detDistB, a: pair.A.isUp ? '+' : '−', b: pair.B.isUp ? '+' : '−' };
   renderStory();
 }
@@ -128,13 +133,18 @@ function noteOutcome(counts) {
 
 // ---------------------------------------------------------------- caption below the picture
 const CAPTIONS = {
-  orthodox: '<b>Orthodox.</b> The coloured clouds are the wave function, drawn on each side. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
+  orthodox: '<b>Orthodox.</b> The coloured shapes are the wave function: one packet on each side, which the magnet divides into two branches. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
   'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is.',
 };
+const INTRO = [
+  'A source in the middle sends out two particles at a time, one to each side. Each passes a magnet and reaches a screen with one of two results: up (+) or down (−).',
+  'Press <b>Start</b> to send pairs. The bars on the right count the two results together and compare them with the prediction.',
+];
 function renderStory() {
+  if (!introDone) { $('#viewCaption').innerHTML = INTRO[0]; $('#liveLine').innerHTML = INTRO[1]; return; }
   $('#viewCaption').innerHTML = CAPTIONS[state.interp];
   $('#liveLine').textContent = lastOutcome
-    ? `Last pair: ${lastOutcome.tie ? 'both screens fired together' : `${lastOutcome.first} fired first`}. A gave ${lastOutcome.a}, B gave ${lastOutcome.b}.`
+    ? `Last pair: ${lastOutcome.tie ? 'both screens fired together' : `screen ${lastOutcome.first} fired first`}. Results: A ${lastOutcome.a}, B ${lastOutcome.b}.`
     : 'No pair counted yet.';
 }
 
@@ -221,6 +231,7 @@ controlsEl.addEventListener('qontic:speed', (e) => { state.speed = e.detail.spee
 controlsEl.addEventListener('qontic:interpretation', (e) => {
   // a view changes the picture and the wording, never the pair in flight or the record
   state.interp = VIEW_OF[e.detail.interpretation] || 'orthodox';
+  introDone = true; // someone who changes the view wants the view's caption
   syncControls();
 });
 controlsEl.addEventListener('qontic:tab', (e) => {
@@ -295,7 +306,7 @@ mountQonticShortcuts({
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
 // Restore default settings: the app keeps nothing between visits, so the plain address is the
-// first-visit state (Orthodox, 0° and 90°, distances 7 and 14, running).
+// first-visit state (Orthodox, 0° and 60°, distances 7 and 14, stopped at the source).
 mountQonticDefaults({ host: document.querySelector('.controls') });
 
 syncControls();
