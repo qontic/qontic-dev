@@ -1,10 +1,11 @@
 // Bell Experiment: the 3D scene. Port of the three.js part of the published React app
 // (bell.jsx) to a plain module. The model itself is in bell-engine.js.
 import * as THREE from 'three';
+import { KICK as KICK_DRAW } from './bell-engine.js?v=2.10.0';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
-} from './bell-engine.js?v=2.9.0';
+} from './bell-engine.js?v=2.10.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 52;
@@ -355,6 +356,12 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   function newPair() {
     run = sampleRun({ phiA: state.phiA, phiB: state.phiB, detDistA: state.detDistA, detDistB: state.detDistB });
+    // The result on each side. In Pilot Wave and Orthodox it is where the path ends; in Many
+    // Worlds it is the branch followed, which the app may set (setResult).
+    run.result = { A: run.A.isUp ? 1 : -1, B: run.B.isUp ? 1 : -1 };
+    cycle.splitAsked = [false, false];
+    cycle.splitDone = [false, false];
+    if (state.hold) { state.hold = false; hooks.onSplitCancel?.(); }
     cycle.hit[0] = cycle.hit[1] = false;
     cycle.counted = cycle.cueDetected = cycle.cueBranch = false;
     cycle.flash = 0;
@@ -374,13 +381,16 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const cA = axisColors(run.phiA), cB = axisColors(run.phiB);
     [[run.A, hitsA, run.detDistA, cA, 0], [run.B, hitsB, run.detDistB, cB, 1]].forEach(([traj, pool, dist, colors, k]) => {
       if (cycle.hit[k] || travel < dist * (1 - 0.5 / STEPS)) return;
+      if (cycle.splitAsked[k] && !cycle.splitDone[k]) return; // the branch is being chosen
       cycle.hit[k] = true;
-      const end = traj.pts[STEPS];
-      pool.add(end.x, end.y, (traj.isUp ? colors.up : colors.dn).getHex());
+      const end = traj.pts[STEPS], r = run.result[k ? 'B' : 'A'];
+      // a followed branch other than the path's end: the mark goes on the other side
+      const flip = (end.u > 0 ? 1 : -1) === r ? 1 : -1;
+      pool.add(flip * end.x, flip * end.y, (r === 1 ? colors.up : colors.dn).getHex());
     });
     if (cycle.hit[0] && cycle.hit[1] && !cycle.counted) {
       cycle.counted = true;
-      state.counts[run.key]++;
+      state.counts[(run.result.A === 1 ? 'p' : 'm') + (run.result.B === 1 ? 'p' : 'm')]++;
       hooks.onCounts?.(state.counts);
     }
   }
@@ -409,6 +419,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     return hits[0].object.parent === detA ? 'A' : 'B';
   }
   function onDown(e) {
+    if (e.target !== renderer.domElement) return; // overlays on the picture (world split) handle their own pointer
     if ((e.button ?? 0) === 0) {
       const which = hitTest(e);
       if (which) {
@@ -508,12 +519,29 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     raf = requestAnimationFrame(frame);
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
     lastTime = now;
-    if (state.running) advance(state.speed * dt * 60);
+    if (state.running && !state.hold) advance(state.speed * dt * 60);
     if (host.clientWidth > 0) draw();
   }
   // Advance the clock by `ticks` (one tick is 1/60 s at speed 1).
   function advance(ticks) {
     const before = Math.floor(state.tick / PERIOD);
+    // Many Worlds: stop the clock at the moment a screen fires, so that the split can be shown
+    if (hooks.wantSplit?.()) {
+      const maxD = Math.max(run.detDistA, run.detDistB);
+      const sides = [['A', run.detDistA, 0], ['B', run.detDistB, 1]].sort((p, q) => p[1] - q[1]);
+      for (const [side, dist, k] of sides) {
+        if (cycle.splitAsked[k]) continue;
+        const landTick = before * PERIOD + dist * (1 - 0.5 / STEPS) / maxD * PERIOD + 1e-6;
+        if (state.tick + ticks >= landTick) {
+          state.tick = landTick;
+          cycle.splitAsked[k] = true;
+          state.hold = true;
+          draw();
+          hooks.onSplit?.({ side, first: !cycle.splitAsked[1 - k] });
+          return;
+        }
+      }
+    }
     state.tick += ticks;
     if (Math.floor(state.tick / PERIOD) !== before) {
       registerEvents(Infinity); // the pair that just ended is always marked and counted
@@ -534,10 +562,13 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const tIdxA = clamp(Math.round(Math.min(travel, detDistA) / detDistA * STEPS), 0, STEPS);
     const tIdxB = clamp(Math.round(Math.min(travel, detDistB) / detDistB * STEPS), 0, STEPS);
     const firstIsA = run.first === 'A';
-    const landedA = travel >= detDistA * (1 - 0.5 / STEPS), landedB = travel >= detDistB * (1 - 0.5 / STEPS);
+    // a screen whose world split is still being shown counts as not yet fired
+    const pending = (k) => cycle.splitAsked[k] && !cycle.splitDone[k];
+    const landedA = travel >= detDistA * (1 - 0.5 / STEPS) && !pending(0), landedB = travel >= detDistB * (1 - 0.5 / STEPS) && !pending(1);
     const firstLanded = firstIsA ? landedA : landedB;
-    const outcomeA = run.A.isUp ? 1 : -1, outcomeB = run.B.isUp ? 1 : -1;
-    const orthodox = state.interp === 'orthodox';
+    const outcomeA = run.result.A, outcomeB = run.result.B;
+    // Many Worlds is drawn as the branch followed: within it, the picture is that of the Orthodox view
+    const orthodox = state.interp !== 'pilot-wave';
     registerEvents(travel);
 
     detA.position.z = -detDistA;
@@ -593,7 +624,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       // each moment is marked once per pair, and only if the mark is on when it happens
       const firstIn = firstIsA ? cs.A.inBranch : cs.B.inBranch;
       const flashNow = (kind) => { if (state.showNLCue && cycle.flash === 0) { cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = kind; } };
-      if (firstLanded && !cycle.cueDetected) { cycle.cueDetected = true; if (orthodox) flashNow('detected'); }
+      if (firstLanded && !cycle.cueDetected) { cycle.cueDetected = true; if (orthodox) flashNow(state.interp === 'many-worlds' ? 'split' : 'detected'); }
       if (Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; if (!orthodox) flashNow('branch'); }
     }
     {
@@ -673,7 +704,16 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     },
     resetCamera() { userMoved = false; fitCamera(); },
     // for tests: advance by a number of ticks and draw once, without the clock
-    step(ticks) { advance(ticks); draw(); },
+    step(ticks) { if (!state.hold) advance(ticks); draw(); },
+    setResult(side, r) { run.result[side] = r; cycle.splitDone[side === 'A' ? 0 : 1] = true; },
+    pairResult: () => ({ ...run.result }),
+    resume() { state.hold = false; },
+    // where a particle with result r lands on screen `side`, in host pixels
+    projectOutcome(side, r) {
+      const isA = side === 'A', nn = nHat(isA ? run.phiA : run.phiB), d = isA ? run.detDistA : run.detDistB;
+      const v = new THREE.Vector3(nn.x * KICK_DRAW * r, nn.y * KICK_DRAW * r, isA ? -d : d).project(camera);
+      return { x: (v.x * 0.5 + 0.5) * (host.clientWidth || 1), y: (-v.y * 0.5 + 0.5) * (host.clientHeight || 1) };
+    },
     currentPair: () => run,
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();

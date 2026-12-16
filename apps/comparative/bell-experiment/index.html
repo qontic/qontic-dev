@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.9.0">
+<link rel="stylesheet" href="css/bell.css?v=2.10.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -25,7 +25,7 @@
 <section class="lab qontic-workspace" data-panel="sim">
   <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
     <section class="always-controls" aria-label="Simulation controls">
-      <qontic-controls interpretations="cpn,pw" interpretation="cpn" running="false" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core"></qontic-controls>
+      <qontic-controls interpretations="cpn,pw,mw" interpretation="cpn" running="false" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core"></qontic-controls>
     </section>
     <div class="control-tab-body qontic-control-body">
       <div class="control-pane" data-control-pane="core">
@@ -37,6 +37,8 @@
           <span>Magnet B angle</span><input id="phiB" type="range" min="0" max="180" step="1" value="60" aria-label="Angle of magnet B in degrees"><output id="phiBOut">60°</output>
         </label>
         <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet B angle presets" data-presets="B"></div>
+        <div class="toggle-row" data-only="many-worlds" title="When a screen fires, the picture divides into one picture for each result, with its weight, and one branch is followed."><span>Show the world splitting</span><button class="toggle" type="button" data-toggle="showSplit" aria-pressed="true" aria-label="Show the world splitting"></button></div>
+        <label class="control-row mw-follow" data-only="many-worlds" title="Random: the app follows a branch chosen with its weight. Manual: you click the picture of the branch to follow; the counts are then no longer a fair sample."><span>Branch to follow</span><select id="mwFollow" aria-label="Branch to follow"><option value="random">Random, by weight</option><option value="manual">Manual</option></select><span></span></label>
         <p class="core-hint">Each pair of angles keeps its own counts. Reset clears them all.</p>
       </div>
 
@@ -85,6 +87,10 @@
           <div class="results-grid" title="Average of the product of the two results: −1 when they are always opposite, 0 when unrelated, +1 when always equal. The ± is the chance scatter for the pairs counted.">
             <span>Correlation, counted</span><output data-result="cObs">—</output>
             <span>Correlation, predicted</span><output data-result="cQM">−0.500</output>
+          </div>
+          <div class="results-grid" data-only="many-worlds" title="Branches with a weight above zero. Each pair splits the world twice, once at each screen: four branches per pair, or two when the axes are the same or opposite, because two of the four weights are then zero.">
+            <span>Branches per pair</span><output data-result="branchesPair">4</output>
+            <span>Branches so far</span><output data-result="branches">1</output>
           </div>
           <p class="results-note" data-result="note"></p>
           <div class="bell-test" id="bellTest"></div>
@@ -139,7 +145,8 @@
   <p>The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random. That the starting positions follow |Ψ|² is a postulate of the theory (quantum equilibrium), as the Born rule is a postulate of the orthodox account. With it, the positions stay distributed as |Ψ|² at all later times, and the statistics are those of quantum mechanics.<sup><a href="#ref-8">8</a></sup></p>
   <p>Take the case in which one particle reaches its magnet well before the other, as with the default distances. The particle that reaches its magnet first goes up if it starts above the axis and down if it starts below. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). Paths cannot cross, so that particle goes up if it starts in the upper fraction of its packet given by the weight of the up branch. Its result follows from its own starting position and from the result on the other side. When the two screens are less than about 3 units apart in distance, the two packets divide at the same time and these simple rules no longer hold pair by pair; the paths are still fixed by the two starting positions and the statistics are unchanged. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
   <p>The same two starting positions can give different results if the order of the magnets is reversed. With magnets at 0° and 60° and both particles starting slightly above their axes, the pair gives (+,−) when A is first and (−,+) when B is first. The statistics are the same in both orders, so no experiment shows which magnet acted first. When the magnets are far apart, which one acts first depends on the frame of reference, and pilot-wave theory needs a definite order, that is a preferred frame of simultaneity, which no experiment can detect. The violation of Bell's inequalities seems to indicate that nature is not local for any realistic theory.</p>
-  <p>Both views give the same counts. One sampled pair serves both: the results are those of the paths, and the Orthodox picture shows the reduction that goes with them. In the Orthodox view the results are therefore not drawn afresh; the statistics are identical.</p>
+  <p><b>Many Worlds.</b> The wave function of the pair never collapses. When a screen fires, the screen becomes entangled with its particle and the state divides into two branches, one for each result, with weights given by the wave. Both branches continue. When the other screen fires, each branch divides again: four branches in all, with weights P(a,b), or two when the axes are the same or opposite, because two of the weights are then zero. After n pairs there are up to 4<sup>n</sup> branches. The picture follows one branch, chosen with its weight, as an observer in that branch would see it. In that branch the packet still in flight is the part of the wave that goes with the result already seen, so the picture looks as in the Orthodox view; the other branch still exists. With “Manual” the user chooses the branch, and the counts are then no longer a fair sample.</p>
+  <p>The three views give the same counts. One sampled pair serves all three: the results are those of the paths, the Orthodox picture shows the reduction that goes with them, and Many Worlds follows the branch with the same results. In the Orthodox and Many Worlds views the results are therefore not drawn afresh; the statistics are identical.</p>
 
   <h2>What the model assumes</h2>
   <ul>
@@ -169,8 +176,12 @@
       <h3>Pilot Wave</h3>
       <p>The particles have positions and the wave guides them. No branch disappears. The guidance of one particle depends on the position of the other, at any distance, and for given starting positions the results depend on which magnet acts first, which needs a preferred frame. Bell's theorem shows that a dependence of this kind cannot be removed from any account that has definite results and agrees with the experiments.</p>
     </div>
+    <div>
+      <h3>Many Worlds</h3>
+      <p>The wave function never collapses. At each screen the world divides into branches, one for each result, with weights given by the wave; every result occurs, each in its own branch. The correlation appears when the results of the two sides are compared within one branch. The weights are read as probabilities for an observer in a branch.</p>
+    </div>
   </div>
-  <p>Neither view allows a signal to be sent with the magnets: on each side alone the results are half + and half −.</p>
+  <p>No view allows a signal to be sent with the magnets: on each side alone the results are half + and half −.</p>
 
   <h2>References</h2>
   <ol class="references">
@@ -185,6 +196,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.9.0"></script>
+<script type="module" src="js/app.js?v=2.10.0"></script>
 </body>
 </html>

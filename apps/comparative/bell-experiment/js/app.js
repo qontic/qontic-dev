@@ -4,11 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.9.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.9.0';
-import { createBellScene, axisColors } from './scene.js?v=2.9.0';
+import { APP_RELEASE } from './release.js?v=2.10.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide, conditionalWeights } from './bell-engine.js?v=2.10.0';
+import { createBellScene, axisColors } from './scene.js?v=2.10.0';
+import { mountWorldSplit } from './mw-split.js?v=2.10.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.9.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.10.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -22,8 +23,9 @@ mountQonticShell({
 
 const $ = (sel) => document.querySelector(sel);
 const controlsEl = $('qontic-controls');
-const VIEW_OF = { cpn: 'orthodox', pw: 'pilot-wave' };
-const ID_OF = { orthodox: 'cpn', 'pilot-wave': 'pw' };
+const VIEW_OF = { cpn: 'orthodox', pw: 'pilot-wave', mw: 'many-worlds' };
+const ID_OF = { orthodox: 'cpn', 'pilot-wave': 'pw', 'many-worlds': 'mw' };
+const VIEW_NAME = { orthodox: 'Orthodox', 'pilot-wave': 'Pilot Wave', 'many-worlds': 'Many Worlds' };
 const PRESETS = [0, 45, 90, 135];
 
 const state = {
@@ -31,7 +33,7 @@ const state = {
   detDistA: Z_DET, detDistB: Z_DET_FAR,
   interp: 'orthodox',
   speed: 1, running: false, autoRun: true, finished: false,
-  showWave: true, showParticles: true, showNLCue: false, waveBright: 1,
+  showWave: true, showParticles: true, showNLCue: false, waveBright: 1, showSplit: true, hold: false,
   tick: 0,
   counts: null, // the counts of the current pair of angles (see useRecord)
 };
@@ -63,10 +65,52 @@ const scene = createBellScene({
     onDistances: () => { syncControls(); renderResults(); },
     onFinished: () => { controlsEl.setAttribute('running', 'false'); },
     onFrame: placeLabels,
+    wantSplit: () => state.interp === 'many-worlds' && state.showSplit && host.clientWidth > 0,
+    onSplit: (e) => showSplit(e),
+    onSplitCancel: () => { split.cancel(); pendingSplit = null; },
   },
 });
 // the canvas goes under the labels
 host.prepend(scene.canvas);
+
+// ---------------------------------------------------------------- Many Worlds: the world split
+const split = mountWorldSplit({ host, getCanvas: () => scene.canvas, isRunning: () => state.running, light: isLight });
+let pendingSplit = null, firstFollowed = null;
+function showSplit({ side, first }) {
+  const path = scene.currentPair();
+  const pathResult = (side === 'A' ? path.A : path.B).isUp ? 1 : -1;
+  let weights, follow;
+  if (first) {
+    weights = [0.5, 0.5];
+    follow = pathResult;
+  } else {
+    const w = conditionalWeights(state.phiA, state.phiB, firstFollowed ? firstFollowed.r : 1);
+    weights = [w.up, w.down];
+    // the path's result has the right conditional weight only if the first branch followed was the path's
+    follow = firstFollowed && firstFollowed.consistent ? pathResult : (Math.random() < w.up ? 1 : -1);
+  }
+  pendingSplit = { side, pathResult };
+  split.begin({
+    side, weights, follow, manual: $('#mwFollow').value === 'manual',
+    project: (r) => scene.projectOutcome(side, r),
+    onSelect: (r) => {
+      scene.setResult(side, r);
+      if (first) firstFollowed = { side, r, consistent: r === pathResult };
+      else firstFollowed = null;
+      pendingSplit = null;
+      scene.resume();
+    },
+  });
+}
+// leaving Many Worlds or turning the split off while it is shown: keep the path's result
+function finishPendingSplit() {
+  if (!pendingSplit) return;
+  split.cancel();
+  scene.setResult(pendingSplit.side, pendingSplit.pathResult);
+  if (!firstFollowed) firstFollowed = { side: pendingSplit.side, r: pendingSplit.pathResult, consistent: true }; else firstFollowed = null;
+  pendingSplit = null;
+  scene.resume();
+}
 
 function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
   // each tag sits above its screen; the two never overlap
@@ -81,7 +125,9 @@ function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
   tags.forEach((t) => { t.el.style.left = `${Math.max(pad, t.left)}px`; });
   if (flash > 0.02) {
     const other = flashFrom === 'A' ? 'B' : 'A';
-    cue.textContent = flashKind === 'detected'
+    cue.textContent = flashKind === 'split'
+      ? `Screen ${flashFrom} fires: the world splits into a branch with ${flashFrom} + and one with ${flashFrom} −`
+      : flashKind === 'detected'
       ? `Screen ${flashFrom} fires: the wave function is reduced on side ${other} at once`
       : `Particle ${flashFrom} has taken a branch at its magnet: the wave that guides ${other} changes at once`;
     cue.style.opacity = String(Math.min(0.96, flash));
@@ -125,6 +171,11 @@ function renderResults() {
     : 'Equal results are more likely than opposite ones.';
   // chance scatter of one bar: at most 50 / sqrt(n) percentage points (one standard deviation)
   result('note').textContent = n ? `${likely} With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : likely;
+  const zeroPairs = delta === 0 || delta === 180;
+  const perPair = zeroPairs ? 2 : 4;
+  result('branchesPair').textContent = String(perPair);
+  const logB = n * Math.log10(perPair);
+  result('branches').textContent = n === 0 ? '1' : logB < 6 ? String(Math.round(perPair ** n)) : `${perPair}^${n} ≈ 10^${Math.floor(logB)}`;
   renderBellTest();
 }
 // The counted correlation of every pair of angles tried, and S when four of them combine.
@@ -144,9 +195,9 @@ function renderBellTest() {
 function noteOutcome(counts) {
   const n = total(counts);
   if (!n) { lastOutcome = null; renderStory(); return; }
-  const pair = scene.currentPair();
+  const pair = scene.currentPair(), res = scene.pairResult();
   introDone = true;
-  lastOutcome = { first: pair.first, tie: pair.detDistA === pair.detDistB, a: pair.A.isUp ? '+' : '−', b: pair.B.isUp ? '+' : '−' };
+  lastOutcome = { first: pair.first, tie: pair.detDistA === pair.detDistB, a: res.A === 1 ? '+' : '−', b: res.B === 1 ? '+' : '−' };
   renderStory(); describePicture();
 }
 (() => {
@@ -167,6 +218,7 @@ function noteOutcome(counts) {
 // ---------------------------------------------------------------- caption below the picture
 const CAPTIONS = {
   orthodox: '<b>Orthodox.</b> The coloured shapes are the wave function: one packet on each side, which the magnet divides into two branches. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
+  'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights; both continue. The picture follows one branch. In it, the far packet is the part of the wave that goes with the result seen here.',
   'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is.',
 };
 const INTRO = [
@@ -225,6 +277,7 @@ $('#distB').addEventListener('input', (e) => scene.setDistance('B', Number(e.tar
 $('#waveBright').addEventListener('input', (e) => { state.waveBright = Number(e.target.value); syncControls(); });
 document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
   state[b.dataset.toggle] = !state[b.dataset.toggle];
+  if (b.dataset.toggle === 'showSplit' && !state.showSplit) finishPendingSplit();
   syncControls();
 }));
 
@@ -232,7 +285,7 @@ function describePicture() {
   const tie = state.detDistA === state.detDistB;
   const first = tie ? 'Both screens are at the same distance.' : `Screen ${firstSide(state.detDistA, state.detDistB)} is closer and fires first.`;
   const last = lastOutcome ? ` Last pair: A gave ${lastOutcome.a}, B gave ${lastOutcome.b}.` : '';
-  $('#stageHost').setAttribute('aria-label', `${state.interp === 'orthodox' ? 'Orthodox' : 'Pilot Wave'} view. Magnet A at ${state.phiA}°, magnet B at ${state.phiB}°. Screen A at distance ${state.detDistA.toFixed(1)}, screen B at ${state.detDistB.toFixed(1)}. ${first}${last}`);
+  $('#stageHost').setAttribute('aria-label', `${VIEW_NAME[state.interp]} view. Magnet A at ${state.phiA}°, magnet B at ${state.phiB}°. Screen A at distance ${state.detDistA.toFixed(1)}, screen B at ${state.detDistB.toFixed(1)}. ${first}${last}`);
 }
 function syncControls() {
   $('#phiA').value = state.phiA; $('#phiAOut').textContent = `${state.phiA}°`;
@@ -248,7 +301,7 @@ function syncControls() {
   document.querySelectorAll('[data-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(!!state[b.dataset.toggle])));
   document.querySelectorAll('[data-only]').forEach((el) => el.classList.toggle('hidden', el.dataset.only !== state.interp));
   controlsEl.setAttribute('interpretation', ID_OF[state.interp]);
-  controlsEl.setAttribute('accent', state.interp === 'orthodox' ? '#ff9966' : '#44ddff');
+  controlsEl.setAttribute('accent', { orthodox: '#ff9966', 'pilot-wave': '#44ddff', 'many-worlds': '#c39bff' }[state.interp]);
   renderTags(); renderStory(); describePicture();
 }
 
@@ -281,6 +334,7 @@ controlsEl.addEventListener('qontic:speed', (e) => { state.speed = e.detail.spee
 controlsEl.addEventListener('qontic:interpretation', (e) => {
   // a view changes the picture and the wording, never the pair in flight or the record
   state.interp = VIEW_OF[e.detail.interpretation] || 'orthodox';
+  if (state.interp !== 'many-worlds') finishPendingSplit();
   introDone = true; // someone who changes the view wants the view's caption
   syncControls();
 });
@@ -315,7 +369,7 @@ function readUrl() {
   const b = num('b'); if (Number.isFinite(b)) state.phiB = clamp(Math.round(b), 0, 180);
   const da = num('da'); if (Number.isFinite(da)) state.detDistA = clamp(Math.round(da * 10) / 10, DIST_MIN, DIST_MAX);
   const db = num('db'); if (Number.isFinite(db)) state.detDistB = clamp(Math.round(db * 10) / 10, DIST_MIN, DIST_MAX);
-  const v = q.get('view'); if (v === 'orthodox' || v === 'pilot-wave') state.interp = v;
+  const v = q.get('view'); if (v === 'orthodox' || v === 'pilot-wave' || v === 'many-worlds') state.interp = v;
 }
 function shareUrl() {
   const u = new URL(location.href);

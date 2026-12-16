@@ -1,5 +1,14 @@
 # Bell Experiment — changelog
 
+## 2.10.0 · 2026-12-16
+Many Worlds view, with the world splitting as in N-Slits (Pablo's request).
+- Third view on the switch. When a screen fires, the clock stops and the picture divides into two pictures, one for each result, with its weight and the result marked on the screen; one branch is followed (chosen with its weight, or clicked with "Manual") and the view zooms into it. Each pair splits twice; the second split has the conditional weights sin²(Δφ/2) and cos²(Δφ/2).
+- Within the branch followed, the far packet is the part of the wave that goes with the result seen, so the picture looks as in the Orthodox view.
+- Core, Many Worlds only: "Show the world splitting" (on) and "Branch to follow: Random, by weight / Manual".
+- Results, Many Worlds only: branches per pair (4, or 2 at 0° and 180°) and branches so far.
+- Physics tab: Many Worlds paragraph; the three views give the same counts. Rationale: a Many Worlds box.
+- The counts use the results of the branch followed. In Random mode they are the path results, so the statistics are unchanged.
+
 ## 2.9.0 · 2026-12-16
 Physics and Rationale text, step 7 of 7 from the ten-student review (items 8, 13), as read and decided by Pablo.
 - Where the half angle comes from, with bras and kets.

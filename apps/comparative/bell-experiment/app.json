@@ -11,10 +11,11 @@
   ],
   "interpretations": [
     "orthodox",
-    "pilot-wave"
+    "pilot-wave",
+    "many-worlds"
   ],
   "level": "intermediate",
-  "description": "A singlet pair measured by two Stern–Gerlach magnets at adjustable angles: coincidence counts against the quantum correlation −cos Δφ, in the Orthodox and Pilot Wave views.",
+  "description": "A singlet pair measured by two Stern–Gerlach magnets at adjustable angles: coincidence counts against the quantum correlation −cos Δφ and the Bell quantity S, in the Orthodox, Pilot Wave and Many Worlds views.",
   "tags": [
     "Multiview",
     "Entanglement",
