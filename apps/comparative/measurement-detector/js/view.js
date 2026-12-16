@@ -1,8 +1,8 @@
 // Weak Position Measurement: the picture. Builds the drawing data from the model and the
 // current run and hands it to the plane and perspective renderers. Ported from release 1.74.
-import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.1';
-import { ProjectionPanels } from './projection-panels.js?v=2.4.1';
-import { XYZWebGL } from './xyz-webgl.js?v=2.4.1';
+import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.2';
+import { ProjectionPanels } from './projection-panels.js?v=2.4.2';
+import { XYZWebGL } from './xyz-webgl.js?v=2.4.2';
 
 const COLOR_STOPS = [[255, 111, 145], [255, 209, 102], [77, 217, 192], [105, 167, 255]];
 const NEUTRAL_WAVE = [77, 217, 192];
@@ -28,7 +28,7 @@ export function createStage({ host, model, state }) {
   const narrow = () => host.clientWidth < 600;
   /** Label size actually used: smaller on a phone so the plot keeps most of the picture. */
   const labelScale = () => state.labelScale * (narrow() ? 0.62 : 1);
-  const projectionWidth = (w) => (state.viewMode === 'all' ? Math.min(135, Math.max(110, w * 0.13)) : narrow() ? Math.round(w * 0.34) : Math.min(270, Math.max(220, w * 0.26)));
+  const projectionWidth = (w) => (state.viewMode === 'all' ? Math.min(135, Math.max(110, w * 0.13)) : narrow() ? Math.round(w * 0.34) : w < 900 ? 176 : Math.min(270, Math.max(220, w * 0.26)));
   const collapsed = () => state.interp === 'orthodox' && state.time >= model.readoutEnd() && state.collapseRegion !== null;
 
   function sceneData() {
@@ -64,17 +64,19 @@ export function createStage({ host, model, state }) {
       particlePositions: new Float32Array(particlePositions), particleColors: new Float32Array(particleColors), particleSizes: new Float32Array(particleSizes),
       axisPositions, axisColors, planePositions: new Float32Array(planePositions), planeColors: new Float32Array(planeColors),
       detectorLabelPositions: new Float32Array([weakX, -3.5, 3.5, weakEndX, -3.5, 3.5, strongX, -3.5, 3.5, strongEndX, -3.5, 3.5]),
-      detectorLabels: ['X–Y start', 'X–Y end', 'Y–Z start', 'Y–Z end'], detectorLabelColors: ['#65e3ec', '#35b9ff', '#ffc35d', '#ff7a35'], detectorLabelColorsLight: ['#0b7f8c', '#0a6fa8', '#9a6500', '#b8440a'], detectorLabelRows: [-3, -2, -1, 0], labelScale: ls,
+      detectorLabels: [] /* the four planes are named in the legend line above the picture, not in the scene */, detectorLabelColors: ['#65e3ec', '#35b9ff', '#ffc35d', '#ff7a35'], detectorLabelColorsLight: ['#0b7f8c', '#0a6fa8', '#9a6500', '#b8440a'], detectorLabelRows: [-3, -2, -1, 0], labelScale: ls,
       panels: {
         samples, particles: projectedParticles, mode: state.projectionMode, results: aq, palette: wavePalette.map((c) => c.map((v) => v / 255)), labels, labelScale: ls,
-        detectors: [{ x: X0 + VX * p.tm, label: 'X–Y start', color: '#55d8e6', lightColor: '#0b7f8c', labelRow: 0 }, { x: X0 + VX * (p.tm + p.dur), label: 'X–Y end', color: '#35b9ff', lightColor: '#0a6fa8', labelRow: 1 }, { x: X0 + VX * readStart, label: 'Y–Z start', color: '#ffba47', lightColor: '#9a6500', labelRow: 2 }, { x: X0 + VX * model.readoutEnd(), label: 'Y–Z end', color: '#ffba47', lightColor: '#9a6500', labelRow: 3 }],
+        detectors: [{ x: X0 + VX * p.tm, label: 'shift starts', color: '#55d8e6', lightColor: '#0b7f8c', labelRow: 0 }, { x: X0 + VX * (p.tm + p.dur), label: 'shift ends', color: '#35b9ff', lightColor: '#0a6fa8', labelRow: 1 }, { x: X0 + VX * readStart, label: 'readout starts', color: '#ffba47', lightColor: '#9a6500', labelRow: 2 }, { x: X0 + VX * model.readoutEnd(), label: 'readout ends', color: '#ffba47', lightColor: '#9a6500', labelRow: 3 }],
         ranges: { x: [r.xmin, r.xmax], y: [-CAL_RANGE, CAL_RANGE], z: [-CAL_RANGE, CAL_RANGE] },
       },
     };
   }
 
   function drawManyWorlds(data) {
-    const n = model.params.regionCount, weights = model.readoutWeights(), plane = (state.viewMode === '3d' || state.viewMode === 'all') ? '3d' : state.viewMode, css = regionCss(n);
+    // All 4 has no room in a branch panel: the branches are then shown in the Y–Z plane, where they are apart
+    const n = model.params.regionCount, weights = model.readoutWeights(), plane = state.viewMode === 'all' ? 'yz' : state.viewMode, css = regionCss(n);
+    const small = n > 4, planeName = { xy: 'X–Y', xz: 'X–Z', yz: 'Y–Z', '3d': '3D' }[plane];
     const columns = n === 2 ? 2 : Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / columns);
     el.worlds.style.setProperty('--world-cols', columns); el.worlds.style.setProperty('--world-rows', rows);
     if (el.worlds.dataset.worldCount !== String(n)) {
@@ -87,13 +89,14 @@ export function createStage({ host, model, state }) {
     }
     [...el.worlds.children].forEach((card, q) => {
       const body = card.querySelector('.world-body');
-      card.querySelector('.world-name').textContent = `Branch ${channelLetter(q)} · record in channel ${channelLetter(q)}`;
+      card.querySelector('.world-name').textContent = small ? `Branch ${channelLetter(q)} · ${planeName}` : `Branch ${channelLetter(q)} · record in channel ${channelLetter(q)} · ${planeName}`;
+      body.classList.toggle('world-compact', small);
       card.querySelector('.world-weight').textContent = `weight ${(100 * weights[q]).toFixed(1)}%`;
       if (plane === '3d') {
         // each branch keeps the wave samples whose record is in its channel
         const keep = []; data.panels.samples.forEach((s, i) => { if (s.zBranch === q) keep.push(i); });
         XYZWebGL.update(body, { ...data, positions: pick(data.positions, keep, 3, data), colors: pick(data.colors, keep, 4, data), sizes: pick(data.sizes, keep, 1, data), particlePositions: new Float32Array(), particleColors: new Float32Array(), particleSizes: new Float32Array() }, { compact: true });
-      } else ProjectionPanels.update(body, plane, { ...data.panels, mode: 'marginal', activeResult: q, particles: [], samples: data.panels.samples.filter((s) => s.zBranch === q) });
+      } else ProjectionPanels.update(body, plane, { ...data.panels, labelScale: data.panels.labelScale * (small ? 0.72 : 1), mode: 'marginal', activeResult: q, particles: [], samples: data.panels.samples.filter((s) => s.zBranch === q) });
     });
   }
   // In Many Worlds the display is marginal, so the point arrays and the samples have the same order.
@@ -143,7 +146,9 @@ export function createStage({ host, model, state }) {
     if (is3d) {
       el.three.style.right = `${projectionWidth(over.width)}px`;
       drawSceneMarginals(over.width, over.height, data); XYZWebGL.update(el.three, data, { compact: narrow() });
-      el.help.textContent = narrow() ? 'Drag to turn' : `${state.projectionMode === 'conditional' ? 'Planes through the actual configuration' : 'Joint density |Ψ(x,y,z)|²'} · drag to turn · scroll to zoom`;
+      el.help.style.right = `${projectionWidth(over.width) + 8}px`;
+      const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+      el.help.innerHTML = narrow() ? 'Drag to turn' : `${sw('#65e3ec', 'shift starts')}${sw('#35b9ff', 'shift ends')}${sw('#ffc35d', 'readout starts')}${sw('#ff7a35', 'readout ends')}<span>${state.projectionMode === 'conditional' ? 'cloud: slices of the wave through the actual configuration' : 'cloud: |Ψ(x,y,z)|²'} · drag or arrow keys to turn · scroll to zoom</span>`;
     } else if (isAll) {
       ProjectionPanels.update($('.all-xy'), 'xy', data.panels); ProjectionPanels.update($('.all-xz'), 'xz', data.panels); ProjectionPanels.update($('.all-yz'), 'yz', data.panels); XYZWebGL.update($('.all-3d'), data, { compact: true });
     } else ProjectionPanels.update(el.projection, state.viewMode, data.panels);

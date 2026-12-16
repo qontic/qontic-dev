@@ -5,11 +5,11 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.1';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.2';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.4.1';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.1';
-import { createStage, regionCss } from './view.js?v=2.4.1';
+import { APP_RELEASE } from './release.js?v=2.4.2';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.2';
+import { createStage, regionCss } from './view.js?v=2.4.2';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -118,15 +118,16 @@ function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; 
 
 // ---------------------------------------------------------------- picture and caption
 const CAPTIONS = {
-  orthodox: '<b>Orthodox.</b> The shading is the probability density of system, pointer and record together. It gives the probabilities of the records. When the Y–Z interaction ends, one record is drawn with those probabilities and the wave function is reduced to it. The formalism gives no picture of what happens before.',
+  orthodox: '<b>Orthodox.</b> The shading is the probability density of system, pointer and record together. It gives the probabilities of the records. When the readout ends, one record occurs, with those probabilities, and the wave function is reduced to the part that goes with it. The formalism gives no picture of what happens before.',
   'pilot-wave': '<b>Pilot Wave.</b> The dot is the actual configuration of system, pointer and record, guided by the wave (the shading). The whole wave remains after the readout; the record is the channel the configuration ends in.',
-  'many-worlds': '<b>Many Worlds.</b> Only the wave exists (the shading) and it is never reduced. When the Y–Z interaction ends, each record channel is a branch, shown in its own panel with its weight.',
+  'pilot-wave-slice': '<b>Pilot Wave.</b> The dot is the actual configuration of system, pointer and record. The shading is a slice of the wave through that configuration. The whole wave remains after the readout (choose Marginal, or Y–Z, to see it); the record is the channel the configuration ends in.',
+  'many-worlds': '<b>Many Worlds.</b> Only the wave exists (the shading) and it is never reduced. Once the record channels no longer overlap, each is a branch. The app splits the picture into one panel for each branch when the readout ends.',
 };
 const PHASES = [
   'Before the interactions: system, pointer and record are uncorrelated',
-  'X–Y interaction: the pointer packets move apart',
+  'Pointer shift (X–Y interaction): the pointer positions for the regions move apart',
   'Between the interactions: the pointer is correlated with the system',
-  'Y–Z interaction: the record channels move apart',
+  'Readout (Y–Z interaction): the record channels move apart',
 ];
 // why this run's record differs from the region (engine.mismatchCause)
 const MISMATCH = {
@@ -150,21 +151,21 @@ function draw() {
 }
 function renderStory() {
   const p = model.params, phase = model.phase(state.time);
-  $('#viewCaption').innerHTML = CAPTIONS[state.interp];
+  $('#viewCaption').innerHTML = CAPTIONS[state.interp === 'pilot-wave' && state.projectionMode === 'conditional' ? 'pilot-wave-slice' : state.interp];
   $('#liveLine').textContent = `${phase < 4 ? PHASES[phase] : afterText()} · t = ${state.time.toFixed(2)}`;
   let outcome = '';
   if (phase === 4) {
     const c = model.config(state.time, state.starts[0]), k = c.readoutRegion, j = c.systemRegion;
     if (state.interp === 'many-worlds') {
       const w = model.readoutWeights();
-      outcome = `Weights of the branches: ${w.map((v, q) => `${channelLetter(q)} ${(100 * v).toFixed(1)}%`).join(', ')}.`;
+      outcome = `Weights of the branches (the integral of |Ψ|² over each): ${w.map((v, q) => `${channelLetter(q)} ${(100 * v).toFixed(1)}%`).join(', ')}.`;
     } else if (state.interp === 'orthodox') {
-      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}.`;
+      outcome = `Record: channel ${channelLetter(k)}.`;
     } else if (state.particleCount === 1) {
-      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} at the middle of the X–Y interaction${j === k ? '.' : `: the record does not match it, because ${MISMATCH[model.mismatchCause(state.starts[0])]}.`}`;
+      outcome = `Record: channel ${channelLetter(k)}. The system was in region ${channelLetter(j)} at the middle of the pointer shift${j === k ? '.' : `: the record does not match it, because ${MISMATCH[model.mismatchCause(state.starts[0])]}.`}`;
     } else {
       const match = state.starts.filter((s) => { const e = model.config(state.time, s); return e.readoutRegion === e.systemRegion; }).length;
-      outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in at the middle of the X–Y interaction.`;
+      outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in at the middle of the pointer shift.`;
     }
   }
   $('#outcomeLine').textContent = outcome;
@@ -210,7 +211,7 @@ function syncControls() {
   $('#labelScale').value = state.labelScale; $('#labelScaleOut').textContent = `${Math.round(state.labelScale * 100)}%`;
   $('#brightness').value = state.brightness; $('#brightnessOut').textContent = `${Math.round(state.brightness * 100)}%`;
   const ratio = model.separationRatio();
-  $('#regime').textContent = `Packet separation / σy = ${ratio.toFixed(2)}: ${regimeLabel(ratio)}`;
+  $('#regime').textContent = `Separation / pointer width = ${ratio.toFixed(2)}: ${regimeLabel(ratio)}`;
   pressed('[data-axis]', 'axis', state.projectionMode);
   const conditional = $('[data-axis="conditional"]');
   conditional.disabled = state.particleCount > 1;
@@ -309,8 +310,9 @@ mountQonticMedia({
   endRecording: (was) => { if (!was) stop(); },
 });
 mountQonticShortcuts({
-  togglePlayback: () => (state.running ? stop() : start()),
-  reset: () => { rewind(); emptyRecord(); },
+  // on the reading and quiz tabs the keys must not drive the hidden simulation
+  togglePlayback: () => { if (simVisible) (state.running ? stop() : start()); },
+  reset: () => { if (simVisible) { rewind(); emptyRecord(); } },
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
 // The picture can be resized with the grip at its lower right corner; the size is remembered.

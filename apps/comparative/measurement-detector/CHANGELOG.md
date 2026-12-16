@@ -1,5 +1,31 @@
 # Weak Position Measurement: changelog
 
+## 2.4.2 (2026-12-15): clarity, pictures and wording from the student review
+
+Clarity
+- One line under the picture says what the app is, in every view.
+- The two interactions have names on the screen: "pointer shift" and "readout". The lines in the picture read "shift starts", "shift ends", "readout starts", "readout ends" (they were "X–Y start" and so on, the same letters as the X–Y button). The Physics tab says what the lines mark.
+- The line under the strength slider says when the setting is a weak or a sharp measurement.
+- The record line no longer quotes "the value a", which the screen never defined. The Records column carries the letters A to D with their colours.
+- Pilot Wave with the conditional density: the caption says the shading is a slice of the wave, and where to see the whole wave.
+
+Pictures
+- Many Worlds with more than four regions: the branch panels use the small-panel layout and smaller labels (they were strips about 20 px high). Each panel names the coordinates drawn.
+- Many Worlds with All 4 selected shows the branches in the Y–Z plane (it showed the 3D panels).
+- 3D: the four planes are named in a colour legend above the picture; the labels inside the scene, which the X curve ran through, are gone. The hint no longer describes the cloud as "planes".
+- All 4: the name of the horizontal axis is inside each small plot (it sat on the curve below).
+- The boxes behind the boundary labels are more transparent.
+
+Keyboard
+- The 3D picture can be turned with the arrow keys and zoomed with + and −.
+- Space and R on the Physics, Rationale and Quiz tabs no longer start or reset the hidden simulation.
+
+Wording (views)
+- Orthodox: "one record occurs" (was "is drawn"); the formalism "predicts the probabilities of the records"; "nothing fixes the record before the reduction".
+- Many Worlds: the moment the picture splits is stated as the app's choice; the weights line says what a weight is.
+- Rationale: the views differ "in what they say happens, and in whether they say it at all"; "a sharp measurement".
+- Physics: in this model the wave fixes only the distribution of the starting configurations.
+
 ## 2.4.1 (2026-12-15): quiz rewritten after the student review
 
 - Question 1 now uses the settings the app opens with (the record names the region in about 58 runs out of 100; the old question used an instant interaction, 64, which a class at the starting settings could not reproduce). Question 2 makes the interaction three times stronger (84). Question 3 makes it instant (97) and asks what changes.
