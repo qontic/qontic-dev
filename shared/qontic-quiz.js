@@ -116,11 +116,12 @@ export function mountQonticQuiz({ panel, tab, simulationTab, title = 'Quiz · pr
     }
     if (!results.has(index)) results.set(index, id === q.answer);
     if (score) $('.qontic-quiz-step').textContent = stepText();
-    const verdict = id === q.answer ? 'Yes.' : 'Not quite.';
+    // 'Correct.' and not 'Yes.': after a yes-or-no question whose right answer is No, 'Yes.' read as the answer.
+    const verdict = id === q.answer ? 'Correct.' : 'Not quite.';
     const lines = q.plain ? [`${verdict} ${q.plain}`, q.explain] : [`${verdict} ${q.explain}`];
     if (score && results.size === questions.length && index === questions.length - 1) {
       const right = [...results.values()].filter(Boolean).length;
-      lines.push(`You got ${right} of ${questions.length} right on the first try.`);
+      lines.push(`You got ${right} of ${questions.length} right.`);
     }
     feedback.replaceChildren(...lines.map((text, k) => {
       const p = document.createElement('p');
