@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.7.0">
+<link rel="stylesheet" href="css/bell.css?v=2.8.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -51,12 +51,12 @@
       </div>
 
       <div class="control-pane hidden" data-control-pane="display">
-        <div class="toggle-row"><span>Wave</span><button class="toggle" type="button" data-toggle="showWave" aria-pressed="true" aria-label="Show the wave"></button></div>
+        <div class="toggle-row"><span>Wave</span><button class="toggle" type="button" data-toggle="showWave" aria-pressed="true" aria-label="Wave"></button></div>
         <label class="control-row" title="Brightness of the wave">
           <span>Wave brightness</span><input id="waveBright" type="range" min="0.2" max="4" step="0.05" value="1" aria-label="Wave brightness"><output id="waveBrightOut">1.00</output>
         </label>
-        <div class="toggle-row" data-only="pilot-wave"><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Show the particles and their paths"></button></div>
-        <div class="toggle-row" title="Draws a line and a label at the moment the far side changes: when the first screen fires (Orthodox) or when the first particle takes a branch at its magnet (Pilot Wave)."><span>Mark the non-local change</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the moment the far side changes"></button></div>
+        <div class="toggle-row" data-only="pilot-wave"><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Particles and paths"></button></div>
+        <div class="toggle-row" title="Draws a line and a label at the moment the far side changes: when the first screen fires (Orthodox) or when the first particle takes a branch at its magnet (Pilot Wave)."><span>Mark the non-local change</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the non-local change"></button></div>
       </div>
     </div>
     <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="addPairs" title="Adds 100 pairs to the counts at once, without showing their flight. Start sends pairs one at a time so that they can be watched.">Add 100 pairs to the counts</button>
@@ -64,14 +64,14 @@
 
   <div class="visualization qontic-stage qontic-panel">
     <div class="stage-row">
-      <div class="canvas-host" id="stageHost">
+      <div class="canvas-host" id="stageHost" tabindex="0" role="img" aria-roledescription="3D picture" aria-label="Bell experiment">
         <div class="tag tag-a" id="tagA"><div><span id="tagAText"></span><span class="order" id="tagAOrder"></span></div><div class="legend" id="legendA"></div></div>
         <div class="tag tag-b" id="tagB"><div><span id="tagBText"></span><span class="order" id="tagBOrder"></span></div><div class="legend" id="legendB"></div></div>
         <div class="cue" id="cue" aria-hidden="true"></div>
-        <div class="stage-hint">Drag a screen to move it · drag elsewhere to turn · scroll to zoom</div>
+        <div class="stage-hint">Drag a screen to move it · drag elsewhere, or arrow keys, to turn · scroll or + − to zoom · double-click or Home for the first view</div>
       </div>
       <section class="results" data-results-panel aria-label="Results">
-        <div class="results-head"><strong>Joint results</strong><button type="button" data-results-collapse aria-label="Minimise results" title="Minimise">−</button></div>
+        <div class="results-head"><strong>Joint results</strong><button type="button" data-results-collapse aria-label="Minimise results" aria-expanded="true" title="Minimise">−</button></div>
         <div class="results-body">
           <div class="results-grid">
             <span>Pairs counted at these angles</span><output data-result="n">0</output>
@@ -176,6 +176,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.7.0"></script>
+<script type="module" src="js/app.js?v=2.8.0"></script>
 </body>
 </html>

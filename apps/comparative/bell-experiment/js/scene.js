@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
-} from './bell-engine.js?v=2.7.0';
+} from './bell-engine.js?v=2.8.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 52;
@@ -12,12 +12,13 @@ const SLAB_H = 2.8;
 const K_WAVE = 3.2;
 const N_HITS = 60;
 
-// Colours of the two outcomes follow the magnet's own angle: cyan / violet at 0 degrees,
-// lime / red-orange at 90 degrees, back to the first pair at 180 degrees.
+// Colours of the two results follow the magnet's own angle: cyan / violet at 0 degrees,
+// amber / blue at 90 degrees, back to the first pair at 180 degrees.
 const COLOR_0_UP = new THREE.Color(0x00ccff);
 const COLOR_0_DN = new THREE.Color(0xcc44ff);
-const COLOR_90_UP = new THREE.Color(0x88ff44);
-const COLOR_90_DN = new THREE.Color(0xff4422);
+// 90°: amber and blue (was lime and red, which readers with red-green colour vision confuse).
+const COLOR_90_UP = new THREE.Color(0xffb000);
+const COLOR_90_DN = new THREE.Color(0x3d7bff);
 export function axisColors(phiDeg) {
   const mix = Math.sin((phiDeg % 180) * Math.PI / 180);
   return { up: COLOR_0_UP.clone().lerp(COLOR_90_UP, mix), dn: COLOR_0_DN.clone().lerp(COLOR_90_DN, mix) };
@@ -100,7 +101,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setClearColor(palette.clear, 1);
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;';
-  renderer.domElement.setAttribute('aria-label', 'Bell experiment: source, two Stern–Gerlach magnets and two screens');
+  renderer.domElement.setAttribute('aria-hidden', 'true'); // the host carries a text description
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -238,6 +239,14 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
         new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: 0.5 }),
       ));
     }
+    // + on the up pole, − on the down pole, readable without colour
+    const mark = (text, y) => {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d'); g.font = 'bold 56px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.strokeStyle = '#07101e'; g.strokeText(text, 32, 34); g.fillStyle = '#ffffff'; g.fillText(text, 32, 34);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+      sp.scale.set(0.6, 0.6, 1); sp.position.set(W / 2 + 0.55, y, 0); grp.add(sp);
+    };
+    mark('+', yOff); mark('−', -yOff);
     grp.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, yOff + H * 0.85, 0), 1.3, yokeColor, 0.32, 0.18));
 
     grp.userData.setPoleColors = (up, dn) => {
@@ -450,6 +459,15 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     updateCam();
   }
   const onContext = (e) => e.preventDefault();
+  function onKey(e) {
+    const step = e.shiftKey ? 0.2 : 0.07;
+    const keys = { ArrowLeft: () => { cam.theta += step; }, ArrowRight: () => { cam.theta -= step; }, ArrowUp: () => { cam.phi = clamp(cam.phi + step, -1.2, 1.2); }, ArrowDown: () => { cam.phi = clamp(cam.phi - step, -1.2, 1.2); }, '+': () => { cam.r = clamp(cam.r * 0.91, 3, 80); }, '=': () => { cam.r = clamp(cam.r * 0.91, 3, 80); }, '-': () => { cam.r = clamp(cam.r * 1.1, 3, 80); } };
+    if (e.key === 'Home') { e.preventDefault(); userMoved = false; fitCamera(); return; }
+    if (!keys[e.key]) return;
+    e.preventDefault(); userMoved = true; keys[e.key](); updateCam();
+  }
+  host.addEventListener('keydown', onKey);
+  host.addEventListener('dblclick', () => { userMoved = false; fitCamera(); });
   host.addEventListener('pointerdown', onDown);
   host.addEventListener('pointermove', onMove);
   host.addEventListener('pointerup', onUp);
@@ -475,7 +493,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       u.uWz.value = wZ;
       u.uIsPost.value = look.isPost;
       u.uBright.value = 0.55 * state.waveBright;
-      u.uAlphaMax.value = Math.min(0.32 * state.waveBright * (light ? 1.6 : 1), 0.95);
+      u.uAlphaMax.value = Math.min(0.32 * state.waveBright * (light ? 2.2 : 1), 0.95);
       u.uGain.value = palette.colorGain;
       u.uAmpUp.value = look.ampUp; u.uAmpDown.value = look.ampDown;
       mesh.visible = true;

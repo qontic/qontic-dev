@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.7.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.7.0';
-import { createBellScene, axisColors } from './scene.js?v=2.7.0';
+import { APP_RELEASE } from './release.js?v=2.8.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.8.0';
+import { createBellScene, axisColors } from './scene.js?v=2.8.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.7.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.8.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -147,15 +147,20 @@ function noteOutcome(counts) {
   const pair = scene.currentPair();
   introDone = true;
   lastOutcome = { first: pair.first, tie: pair.detDistA === pair.detDistB, a: pair.A.isUp ? '+' : '−', b: pair.B.isUp ? '+' : '−' };
-  renderStory();
+  renderStory(); describePicture();
 }
 (() => {
   const vis = $('.visualization');
+  if (window.matchMedia('(max-width: 760px)').matches) {
+    vis.classList.add('results-min');
+    const b = $('[data-results-collapse]'); b.textContent = '+'; b.setAttribute('aria-label', 'Show results'); b.setAttribute('aria-expanded', 'false'); b.title = 'Show results';
+  }
   $('[data-results-collapse]').addEventListener('click', (e) => {
     const min = vis.classList.toggle('results-min');
     e.currentTarget.textContent = min ? '+' : '−';
     e.currentTarget.setAttribute('aria-label', min ? 'Show results' : 'Minimise results');
     e.currentTarget.title = min ? 'Show results' : 'Minimise';
+    e.currentTarget.setAttribute('aria-expanded', String(!min));
   });
 })();
 
@@ -179,7 +184,7 @@ function renderStory() {
 // ---------------------------------------------------------------- labels on the picture
 function legend(el, colors) {
   const hex = (c) => `#${c.getHexString()}`;
-  el.innerHTML = `<span><i style="background:${hex(colors.up)}"></i>+ branch</span><span><i style="background:${hex(colors.dn)}"></i>− branch</span>`;
+  el.innerHTML = `<span><i style="background:${hex(colors.up)}">+</i>branch</span><span><i style="background:${hex(colors.dn)}">−</i>branch</span>`;
 }
 function renderTags() {
   const tie = state.detDistA === state.detDistB;
@@ -223,8 +228,15 @@ document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('cl
   syncControls();
 }));
 
+function describePicture() {
+  const tie = state.detDistA === state.detDistB;
+  const first = tie ? 'Both screens are at the same distance.' : `Screen ${firstSide(state.detDistA, state.detDistB)} is closer and fires first.`;
+  const last = lastOutcome ? ` Last pair: A gave ${lastOutcome.a}, B gave ${lastOutcome.b}.` : '';
+  $('#stageHost').setAttribute('aria-label', `${state.interp === 'orthodox' ? 'Orthodox' : 'Pilot Wave'} view. Magnet A at ${state.phiA}°, magnet B at ${state.phiB}°. Screen A at distance ${state.detDistA.toFixed(1)}, screen B at ${state.detDistB.toFixed(1)}. ${first}${last}`);
+}
 function syncControls() {
   $('#phiA').value = state.phiA; $('#phiAOut').textContent = `${state.phiA}°`;
+  $('#phiA').setAttribute('aria-valuetext', `${state.phiA} degrees`); $('#phiB').setAttribute('aria-valuetext', `${state.phiB} degrees`);
   $('#phiB').value = state.phiB; $('#phiBOut').textContent = `${state.phiB}°`;
   $('#distA').value = state.detDistA; $('#distAOut').textContent = state.detDistA.toFixed(1);
   $('#distB').value = state.detDistB; $('#distBOut').textContent = state.detDistB.toFixed(1);
@@ -237,7 +249,7 @@ function syncControls() {
   document.querySelectorAll('[data-only]').forEach((el) => el.classList.toggle('hidden', el.dataset.only !== state.interp));
   controlsEl.setAttribute('interpretation', ID_OF[state.interp]);
   controlsEl.setAttribute('accent', state.interp === 'orthodox' ? '#ff9966' : '#44ddff');
-  renderTags(); renderStory();
+  renderTags(); renderStory(); describePicture();
 }
 
 function start() {

@@ -1,5 +1,15 @@
 # Bell Experiment — changelog
 
+## 2.8.0 · 2026-12-15
+Accessibility and phone, step 6 of 7 from the ten-student review (items 10, 11, 14). The text step (two views, what Bell excludes) follows as 2.9.0, after Pablo has read it.
+- The colours at 90° are amber (+) and blue (−); they were lime and red, which readers with red-green colour vision confuse. Pablo's decision.
+- The magnet poles carry + and − marks, and the legend swatches carry the signs, so no meaning rests on colour alone.
+- The picture has a text description for screen readers (view, angles, distances, which screen fires first, last pair).
+- The picture can be turned with the arrow keys (Shift for larger steps), zoomed with + and −, and returned to the first view with Home or a double-click.
+- Text on the picture is larger (labels 13 px, hint 12 px) and lighter. The wave is stronger in the light theme.
+- Sliders announce degrees; the results button says whether the column is open; toggle names match their visible labels.
+- Phones: the results column starts minimised, so the controls follow the picture and the caption; the picture is shorter.
+
 ## 2.7.0 · 2026-12-15
 Quiz, step 5 of 7 from the ten-student review (item 7).
 - Seven questions in a new order: same axis; 90°; 60°; Bell's inequality (now straight after the 60° question it builds on); no signalling; Orthodox; Pilot Wave last.
