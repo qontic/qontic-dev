@@ -1,5 +1,10 @@
 # Weak Position Measurement: changelog
 
+## 2.4.6 (2026-12-16)
+
+- The curves beside the picture are split by colour in every picture: one curve for each region of the system along X and Y, one for each record channel along Z, under the white sum. In 3D all three curves were white, and in the flat pictures the X curve was. (Pablo's request.)
+- Phone: the expanded view scrolls (it locked the page and hid everything below the picture). Fix in the shared media stylesheet, so it applies to every app.
+
 ## 2.4.5 (2026-12-15)
 
 - Changing "Independent runs" empties the record, as the hint says. It rewound the same run and kept the record, so that run was counted twice.

@@ -1,8 +1,8 @@
 // Weak Position Measurement: the picture. Builds the drawing data from the model and the
 // current run and hands it to the plane and perspective renderers. Ported from release 1.74.
-import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.5';
-import { ProjectionPanels } from './projection-panels.js?v=2.4.5';
-import { XYZWebGL } from './xyz-webgl.js?v=2.4.5';
+import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.6';
+import { ProjectionPanels } from './projection-panels.js?v=2.4.6';
+import { XYZWebGL } from './xyz-webgl.js?v=2.4.6';
 
 const COLOR_STOPS = [[255, 111, 145], [255, 209, 102], [77, 217, 192], [105, 167, 255]];
 const NEUTRAL_WAVE = [77, 217, 192];
@@ -126,6 +126,17 @@ export function createStage({ host, model, state }) {
     oc.strokeStyle = color; oc.lineWidth = 2.2; oc.beginPath(); for (let i = 0; i < hx.length; i++) { const x = i / (hx.length - 1) * PW, y = xBase - hx[i] / xMax * xAmp; i ? oc.lineTo(x, y) : oc.moveTo(x, y); } oc.stroke();
     const vertical = (a, base, amp, m) => { oc.beginPath(); for (let i = 0; i < a.length; i++) { const x = base - a[i] / m * amp, y = PH - i / (a.length - 1) * PH; i ? oc.lineTo(x, y) : oc.moveTo(x, y); } oc.stroke(); };
     vertical(hy, yBase, yAmp, yMax); vertical(hz, zBase, zAmp, zMax);
+    // one coloured curve for each region (X and Y) or record channel (Z), scaled like the sum
+    const pal = data.panels.palette.map((c) => `rgba(${c.map((u) => Math.round(u * 255)).join(',')},.9)`);
+    const part = (dim, n, key, q) => { const keep = (s) => s[key] === q && (!conditionFor(dim) || conditionFor(dim)(s)); const range = ranges3[dim], raw = new Float64Array(n); for (const s of samples) { if (!keep(s)) continue; const u = (s[dim] - range[0]) / (range[1] - range[0]) * (n - 1), i = Math.floor(u), f = u - i; if (i >= 0 && i < n) raw[i] += 1 - f; if (i + 1 >= 0 && i + 1 < n) raw[i + 1] += f; } return dim === 'z' ? smooth(raw, 2, 1) : smooth(raw); };
+    oc.lineWidth = 1.6;
+    pal.forEach((c, q) => {
+      oc.strokeStyle = c;
+      const px = part('x', hx.length, 'yBranch', q); if (px.some((u) => u > 0)) { oc.beginPath(); for (let i = 0; i < px.length; i++) { const x = i / (px.length - 1) * PW, y = xBase - px[i] / xMax * xAmp; i ? oc.lineTo(x, y) : oc.moveTo(x, y); } oc.stroke(); }
+      const py = part('y', hy.length, 'yBranch', q); if (py.some((u) => u > 0)) vertical(py, yBase, yAmp, yMax);
+      const pz = part('z', hz.length, 'zBranch', q); if (pz.some((u) => u > 0)) vertical(pz, zBase, zAmp, zMax);
+    });
+    oc.lineWidth = 2.2; oc.strokeStyle = color;
     const kind = conditional ? 'conditional slice' : 'marginal';
     oc.fillStyle = text; oc.font = `${10 * ls}px Arial`; oc.textAlign = 'center';
     oc.fillText(`X (system) ${kind}`, PW * 0.5, H - 6);
