@@ -130,15 +130,42 @@ export function createModel(overrides = {}) {
     return { x: start.x + VX * t, y, z: zCenter(qz, t) + (start.z - Z0), xi: start.x, systemRegion: regionAt(start.x + VX * tCentre()), readoutRegion: qz };
   }
 
-  /** Born weight of each record channel (quadrature over the system packet). */
+  /**
+   * Born weight of each record channel. The pointer shift is a smooth function of the starting
+   * position xi except where a characteristic meets a region boundary as the interaction starts
+   * or ends, so the integral over the system packet is split there (Simpson's rule on each piece).
+   */
   function readoutWeights() {
-    const n = p.regionCount, cuts = [-Infinity, ...readoutYCuts(), Infinity], weights = new Float64Array(n), m = 180, lo = X0 - 6 * p.sx, hi = X0 + 6 * p.sx, dx = (hi - lo) / (m - 1), t = readoutStart();
-    for (let i = 0; i < m; i++) {
-      const xi = lo + i * dx, w = gauss(xi, X0, p.sx) * dx, cy = Y0 + history(xi, t).dy;
-      for (let q = 0; q < n; q++) weights[q] += w * (normalCdf(cuts[q + 1], cy, p.sy) - normalCdf(cuts[q], cy, p.sy));
+    const n = p.regionCount, cuts = [-Infinity, ...readoutYCuts(), Infinity], weights = new Float64Array(n), t = readoutStart();
+    const lo = X0 - 7 * p.sx, hi = X0 + 7 * p.sx, half = VX * p.dur / 2, breaks = [lo, hi];
+    for (const z of cutsZ) for (const b of (half > 0 ? [X0 + p.sx * z - half, X0 + p.sx * z + half] : [X0 + p.sx * z])) if (b > lo && b < hi) breaks.push(b);
+    breaks.sort((a, b) => a - b);
+    const eps = 1e-9, steps = 48;
+    for (let k = 0; k < breaks.length - 1; k++) {
+      const a = breaks[k] + eps, b = breaks[k + 1] - eps, h = (b - a) / steps;
+      if (h <= 0) continue;
+      for (let i = 0; i <= steps; i++) {
+        const xi = a + i * h, w = gauss(xi, X0, p.sx) * h / 3 * (i === 0 || i === steps ? 1 : i % 2 ? 4 : 2), cy = Y0 + history(xi, t).dy;
+        for (let q = 0; q < n; q++) weights[q] += w * (normalCdf(cuts[q + 1], cy, p.sy) - normalCdf(cuts[q], cy, p.sy));
+      }
     }
     const sum = weights.reduce((a, b) => a + b, 0) || 1;
     return Array.from(weights, (v) => v / sum);
+  }
+
+  /**
+   * Why a run's record differs from the region the system was in: 'tail' (the pointer started far
+   * enough from the centre of its packet to end in a neighbour's interval), 'crossing' (the system
+   * crossed a region boundary while the interaction was on, so the pointer was shifted by an
+   * in-between amount that alone lands in the neighbour's interval), or 'both' (neither alone
+   * would have done it). null when record and region agree.
+   */
+  function mismatchCause(start) {
+    const c = config(readoutEnd(), start), j = c.systemRegion;
+    if (c.readoutRegion === j) return null;
+    const dy = history(start.x, readoutStart()).dy, ideal = shiftScale() * aq[j], offset = start.y - Y0;
+    const byCrossing = readoutBin(Y0 + dy) !== j, byTail = readoutBin(Y0 + ideal + offset) !== j;
+    return byCrossing ? 'crossing' : byTail ? 'tail' : 'both';
   }
 
   /**
@@ -179,7 +206,7 @@ export function createModel(overrides = {}) {
     set(name, value) { p[name] = value; if (name === 'regionCount' || name === 'partitionMode') rebuild(); },
     get cutsZ() { return cutsZ; }, get aq() { return aq; },
     tCentre, zoneCountScale, shiftScale, strongReadoutScale, separationRatio, couplingProgress, detectorCuts, regionAt, history, nominalY,
-    readoutStart, readoutEnd, tmax, readoutProgress, readoutYCuts, readoutBin, zCenter, initial, pointerY, config, readoutWeights, agreementProbability, ranges, phase, ensemble,
+    readoutStart, readoutEnd, tmax, readoutProgress, readoutYCuts, readoutBin, zCenter, initial, pointerY, config, readoutWeights, mismatchCause, agreementProbability, ranges, phase, ensemble,
   };
 }
 

@@ -4,6 +4,7 @@ import { createModel, DEFAULTS, X0, Y0, Z0, VX, READOUT_DURATION, erf, invNorm, 
 
 let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => { if (ok) { pass++; console.log(`ok   ${name}`); } else { fail++; console.log(`FAIL ${name} ${detail}`); } };
+const cdf = (x, mu, s) => (x === Infinity ? 1 : x === -Infinity ? 0 : 0.5 * (1 + erf((x - mu) / (Math.SQRT2 * s))));
 const close = (a, b, tol = 1e-12) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 // seeded generator so the statistical checks are repeatable
 function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return (((t ^ (t >>> 14)) >>> 0) + 0.5) / 4294967296; }; }
@@ -12,7 +13,7 @@ const ref = JSON.parse(readFileSync(new URL('./published-reference.json', import
 
 // 1. the port reproduces release 1.74 (numbers recorded from its own functions)
 {
-  let worst = 0, n = 0, regionsOk = true;
+  let worst = 0, n = 0, regionsOk = true, weightGap = 0;
   const cmp = (a, b) => { worst = Math.max(worst, Math.abs(a - b) / Math.max(1, Math.abs(b))); n++; };
   for (const c of ref.cases) {
     const m = createModel({ ...c.params, centreAt: 'start' });
@@ -20,7 +21,8 @@ const ref = JSON.parse(readFileSync(new URL('./published-reference.json', import
     c.detectorCuts.forEach((v, i) => cmp(m.detectorCuts()[i], v));
     cmp(m.readoutStart(), c.readoutStart); cmp(m.readoutEnd(), c.readoutEnd); cmp(m.tmax(), c.tmax);
     c.readoutYCuts.forEach((v, i) => cmp(m.readoutYCuts()[i], v));
-    c.readoutWeights.forEach((v, i) => cmp(m.readoutWeights()[i], v));
+    // 1.74 integrated the weights with a coarse rule (off by up to 0.01 at an instant interaction)
+    c.readoutWeights.forEach((v, i) => { weightGap = Math.max(weightGap, Math.abs(m.readoutWeights()[i] - v)); });
     cmp(m.shiftScale(), c.shiftScale); cmp(m.strongReadoutScale(), c.strongReadoutScale);
     const r = m.ranges(); for (const k of ['xmin', 'xmax', 'ymin', 'ymax']) cmp(r[k], c.ranges[k]);
     ref.seeds.forEach((seed, s) => c.times.forEach((t, k) => {
@@ -35,6 +37,7 @@ const ref = JSON.parse(readFileSync(new URL('./published-reference.json', import
   [0.01, 0.2, 0.5, 0.77, 0.99].forEach((x, k) => cmp(invNorm(x), ref.invNorm[k]));
   check(`equals release 1.74 on ${n} numbers in ${ref.cases.length} settings`, worst < 1e-12, `worst ${worst}`);
   check('same system region and record channel as release 1.74', regionsOk);
+  check('channel weights within 0.012 of release 1.74 (its integration was coarse)', weightGap < 0.012, String(weightGap));
   check('constants unchanged', ref.constants.x0 === X0 && ref.constants.y0 === Y0 && ref.constants.z0 === Z0 && ref.constants.vx === VX && ref.constants.readoutDuration === READOUT_DURATION);
 }
 
@@ -100,6 +103,27 @@ const ref = JSON.parse(readFileSync(new URL('./published-reference.json', import
   const m = createModel(), e = m.ensemble({ nx: 0.1, ny: 0.2, nz: 0.3 }, 500, 1);
   const meanX = e.reduce((a, p) => a + p.x, 0) / e.length;
   check('ensemble of 500 runs: first is the sampled run, mean x near the packet centre', e.length === 500 && close(e[0].x, X0 + 0.092) && Math.abs(meanX - X0) < 0.1, String(meanX));
+}
+
+// 5b. weights at an instant interaction, and the cause of a mismatch
+{
+  let worst = 0;
+  for (const n of [2, 3, 4, 5, 8]) for (const v of createModel({ dur: 0, coupling: 3, sy: 0.35, regionCount: n }).readoutWeights()) worst = Math.max(worst, Math.abs(v - 1 / n));
+  check('sharp instant measurement: every channel has weight 1/n for n = 2, 3, 4, 5, 8 (to 0.002)', worst < 0.002, String(worst));
+  // against a brute-force sum on a fine grid, three settings with a finite duration
+  let w2 = 0;
+  for (const over of [{}, { dur: 0.1, regionCount: 5 }, { dur: 2.5, partitionMode: 'width', regionCount: 6 }]) {
+    const m = createModel(over), p = m.params, n = p.regionCount, cuts = [-Infinity, ...m.readoutYCuts(), Infinity], ref = new Array(n).fill(0), M = 40000, lo = X0 - 7 * p.sx, dx = 14 * p.sx / M;
+    for (let i = 0; i < M; i++) { const xi = lo + (i + 0.5) * dx, g = Math.exp(-0.5 * ((xi - X0) / p.sx) ** 2), cy = Y0 + m.history(xi, m.readoutStart()).dy; for (let q = 0; q < n; q++) ref[q] += g * (cdf(cuts[q + 1], cy, p.sy) - cdf(cuts[q], cy, p.sy)); }
+    const sum = ref.reduce((a, b) => a + b, 0); m.readoutWeights().forEach((v, q) => { w2 = Math.max(w2, Math.abs(v - ref[q] / sum)); });
+  }
+  check('channel weights agree with a 40,000-point sum (three settings, to 0.0005)', w2 < 5e-4, String(w2));
+  const rng = mulberry(5), instant = createModel({ dur: 0, coupling: 3 }); let crossing = 0, miss = 0;
+  for (let i = 0; i < 20000; i++) { const c = instant.mismatchCause(instant.initial(sampleBornSeed(rng))); if (c) { miss++; if (c !== 'tail') crossing++; } }
+  check('instant interaction: every mismatch is a pointer tail, never a boundary crossing', miss > 100 && crossing === 0, `${miss} ${crossing}`);
+  const slow = createModel({ dur: 1.5, coupling: 3 }); const kinds = { tail: 0, crossing: 0, both: 0 };
+  for (let i = 0; i < 20000; i++) { const c = slow.mismatchCause(slow.initial(sampleBornSeed(rng))); if (c) kinds[c]++; }
+  check('long sharp interaction: mismatches involve a crossing far more often than a tail alone', kinds.crossing + kinds.both > 5 * kinds.tail, JSON.stringify(kinds));
 }
 
 // 6. the numbers quoted in the quiz

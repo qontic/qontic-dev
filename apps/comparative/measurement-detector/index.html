@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/measurement.css?v=2.3.0">
+<link rel="stylesheet" href="css/measurement.css?v=2.3.1">
 </head>
 <body class="wpm-app">
 <main class="shell">
@@ -154,7 +154,8 @@
 
   <h2>The readout</h2>
   <p>The second interaction acts on the pointer, not on the system:</p>
-  <p class="formula">Ψ(t<sub>r</sub> + T<sub>r</sub>; x, y, z) = Ψ(t<sub>r</sub>; x, y, z − G<sub>z</sub>B(y))</p>
+  <p class="formula">Ψ(t<sub>r</sub> + T<sub>r</sub>; x, y, z) = Ψ(t<sub>r</sub>; x − v<sub>x</sub>T<sub>r</sub>, y, z − G<sub>z</sub>B(y))</p>
+  <p>Here t<sub>r</sub> is the time the readout starts and T<sub>r</sub> = 1.5 its length; the system moves on by v<sub>x</sub>T<sub>r</sub> meanwhile.</p>
   <p>B(y) divides the Y axis into intervals, with boundaries half-way between the centres of the pointer packets. Each interval is moved to its own channel in Z. The record width σ<sub>z</sub> is kept small enough for the channels to stay apart. The two interactions together are one measurement of the region of X.</p>
 
   <h2>Finite duration</h2>
@@ -214,6 +215,6 @@
   <p>Theories in which the wave function collapses by itself are different: they change the predictions, and experiments can test them. They are not shown in this app.</p>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.3.0"></script>
+<script type="module" src="js/app.js?v=2.3.1"></script>
 </body>
 </html>

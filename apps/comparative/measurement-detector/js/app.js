@@ -4,12 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.3.0';
+import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.3.1';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.3.0';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.3.0';
-import { createStage } from './view.js?v=2.3.0';
+import { APP_RELEASE } from './release.js?v=2.3.1';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.3.1';
+import { createStage } from './view.js?v=2.3.1';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -85,6 +85,12 @@ const PHASES = [
   'Between the interactions: the pointer is correlated with the system',
   'Y–Z interaction: the record channels move apart',
 ];
+// why this run's record differs from the region (engine.mismatchCause)
+const MISMATCH = {
+  tail: 'the pointer packets overlap and the pointer was in the part of its packet that reaches the next interval',
+  crossing: 'the system crossed a region boundary while the interaction was on',
+  both: 'the system crossed a region boundary while the interaction was on, which left the pointer between two packets',
+};
 function afterText() {
   const n = model.params.regionCount;
   if (state.interp === 'orthodox') return 'Readout finished: the wave function is reduced to one record channel';
@@ -112,7 +118,7 @@ function renderStory() {
     } else if (state.interp === 'orthodox') {
       outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}.`;
     } else if (state.particleCount === 1) {
-      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} at the middle of the X–Y interaction${j === k ? '.' : `: the record does not match it, because ${model.separationRatio() >= 3 ? 'the system crossed a region boundary while the interaction was on' : 'the pointer packets overlap'}.`}`;
+      outcome = `Record: channel ${channelLetter(k)}, the value a = ${model.aq[k].toFixed(2)}. The system was in region ${channelLetter(j)} at the middle of the X–Y interaction${j === k ? '.' : `: the record does not match it, because ${MISMATCH[model.mismatchCause(state.starts[0])]}.`}`;
     } else {
       const match = state.starts.filter((s) => { const e = model.config(state.time, s); return e.readoutRegion === e.systemRegion; }).length;
       outcome = `${state.particleCount} runs: in ${match} the record matches the region the system was in at the middle of the X–Y interaction.`;

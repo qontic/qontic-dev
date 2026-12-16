@@ -1,5 +1,12 @@
 # Weak Position Measurement: changelog
 
+## 2.3.1 (2026-12-15): bugs from the student review
+
+- The weights of the record channels were inaccurate for an instant interaction (3 regions, sharp: 34.4 / 31.3 / 34.4 %; exact 33.3 each). The integral over the system packet is now split at the region boundaries. Values at the starting settings are unchanged.
+- The line below the picture gave a wrong reason when record and region differed at τ = 0 ("the system crossed a region boundary while the interaction was on"; nothing crosses in an instant interaction). The reason is now worked out for the run: the pointer in the tail of its packet, a boundary crossing, or both.
+- Physics tab: the readout formula now includes the motion of the system during the readout, and says what t_r and T_r are.
+- Quiz feedback opens with "Correct." where it said "Yes." (shared quiz module): after a yes-or-no question whose right answer is No, "Yes." read as the answer. The closing line no longer says "on the first try" (there is one try).
+
 ## 2.3.0 (2026-12-15): Quiz tab
 
 - New Quiz tab on the shared quiz module: seven questions to answer before watching (weak against sharp, the weights of the records, a long interaction, and what each view says after the readout). The numbers in the answers are computed from the model. `?quiz=1` opens on the quiz.

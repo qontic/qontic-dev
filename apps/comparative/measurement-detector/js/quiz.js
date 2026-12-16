@@ -1,8 +1,8 @@
 // Weak Position Measurement: questions for the Quiz tab (shared/qontic-quiz.js) and their still
 // pictures. A picture shows the pointer packets of the setting, never a record. The numbers in
 // the answers are computed from the model when the page loads.
-import { createModel, gauss, channelLetter } from './engine.js?v=2.3.0';
-import { regionCss } from './view.js?v=2.3.0';
+import { createModel, gauss, channelLetter } from './engine.js?v=2.3.1';
+import { regionCss } from './view.js?v=2.3.1';
 
 export const QUIZ_INTRO = 'A system moves through four position regions. A first interaction shifts a pointer by an amount set by the region. A second interaction copies the pointer into a record, one channel for each region.';
 
