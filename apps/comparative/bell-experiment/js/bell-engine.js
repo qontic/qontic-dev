@@ -67,6 +67,40 @@ export function correlationObserved(counts) {
   return n ? (counts.pp + counts.mm - counts.pm - counts.mp) / n : null;
 }
 
+// Statistical error (one standard deviation) of a counted correlation c from n pairs.
+export function correlationError(c, n) {
+  return n > 0 ? Math.sqrt(Math.max(0, 1 - c * c) / n) : null;
+}
+
+// CHSH quantity from counted settings. `list` holds { phiA, phiB, n, c } for each pair of
+// angles with counts. Looks for two angles of A (a, a2) and two of B (b, b2) for which all
+// four combinations have at least `minPairs` pairs, and returns
+//   S = | c(a,b) + c(a,b2) + c(a2,b) + c(a2,b2) - 2 c(one of the four) |
+// with the minus sign on the combination that makes S largest (each choice obeys S <= 2 for
+// local accounts), its statistical error, and the quantum value for the same angles and sign.
+// When several sets qualify, the one with the most pairs in its poorest setting is used.
+export function chshFromRecords(list, minPairs = 10) {
+  const ok = list.filter((r) => r.n >= minPairs);
+  const find = (a, b) => ok.find((r) => r.phiA === a && r.phiB === b);
+  const as = [...new Set(ok.map((r) => r.phiA))], bs = [...new Set(ok.map((r) => r.phiB))];
+  let best = null;
+  for (let i = 0; i < as.length; i++) for (let j = i + 1; j < as.length; j++) {
+    for (let k = 0; k < bs.length; k++) for (let l = k + 1; l < bs.length; l++) {
+      const four = [find(as[i], bs[k]), find(as[i], bs[l]), find(as[j], bs[k]), find(as[j], bs[l])];
+      if (four.some((r) => !r)) continue;
+      const sum = four.reduce((t, r) => t + r.c, 0);
+      let S = -1, minus = 0;
+      four.forEach((r, m) => { const v = Math.abs(sum - 2 * r.c); if (v > S) { S = v; minus = m; } });
+      const qm = four.map((r) => correlationQM(r.phiA, r.phiB));
+      const err = Math.sqrt(four.reduce((t, r) => t + Math.max(0, 1 - r.c * r.c) / r.n, 0));
+      const poorest = Math.min(...four.map((r) => r.n));
+      const cand = { a: as[i], a2: as[j], b: bs[k], b2: bs[l], S, err, minus, poorest, quantum: Math.abs(qm.reduce((t, v) => t + v, 0) - 2 * qm[minus]) };
+      if (!best || cand.poorest > best.poorest) best = cand;
+    }
+  }
+  return best;
+}
+
 // Which screen fires first: the closer one (A on a tie). The magnets are met in the same order.
 export function firstSide(detDistA, detDistB) {
   return detDistA <= detDistB ? 'A' : 'B';

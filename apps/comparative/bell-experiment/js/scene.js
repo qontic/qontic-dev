@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
-} from './bell-engine.js?v=2.3.0';
+} from './bell-engine.js?v=2.6.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 52;
@@ -625,8 +625,9 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   const api = {
     canvas: renderer.domElement,
     start() { if (!raf) raf = requestAnimationFrame(frame); },
-    // the setting changed: empty the record and start a new pair from the source
-    settingsChanged() { api.clearRecord(); restartPair(); },
+    // the setting changed: clear the marks on the screens and start a new pair from the
+    // source. The counts belong to the app (one set per pair of angles).
+    settingsChanged() { hitsA.clear(); hitsB.clear(); restartPair(); },
     clearRecord() {
       state.counts.pp = state.counts.pm = state.counts.mp = state.counts.mm = 0;
       hitsA.clear(); hitsB.clear();

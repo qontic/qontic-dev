@@ -1,5 +1,15 @@
 # Bell Experiment — changelog
 
+## 2.6.0 · 2026-12-15
+Steps 2–4 of 7 from the ten-student review (items 3–6). Built in one release; Pablo checks at this point.
+- Results column: how often each side alone gave + ("A alone gave +", "B alone gave +"), in place of "Angle between magnets". It stays near one half at every setting, which is the fact behind quiz question 4.
+- Each bar shows its predicted percentage in text (it was only in a hover title). The counted correlation has its ± chance scatter.
+- One permanent sentence under the caption: neither side alone shows what was done on the other.
+- "Add 100 pairs to the counts": pairs from the same model, added at once without being drawn. Start still sends pairs one at a time to watch. New button, below Start; it does not replace a control.
+- Each pair of angles keeps its own counts; changing an angle no longer clears them (Reset clears all). A table lists the angles tried with pairs and counted correlation, and S with its error appears when two angles of A have been combined with two of B (10 pairs or more each).
+- Angle buttons are 0°, 45°, 90°, 135° (were 0°–150° in steps of 30°), so the standard Bell settings can be set with one click.
+- Physics tab: how to measure S in the app, the four predicted correlations, the expected error.
+
 ## 2.3.0 · 2026-12-15
 First minute. Step 1 of 7 from the ten-student review (items 1, 2, 9, 12); Pablo's decisions of 15 Dec.
 - Opens stopped, with the pair at the source and the magnets at 0° and 60° (was running, at 0° and 90°, where there is no correlation to see).

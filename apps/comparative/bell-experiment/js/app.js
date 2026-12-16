@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.3.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.3.0';
-import { createBellScene, axisColors } from './scene.js?v=2.3.0';
+import { APP_RELEASE } from './release.js?v=2.6.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.6.0';
+import { createBellScene, axisColors } from './scene.js?v=2.6.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.3.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.6.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -24,7 +24,7 @@ const $ = (sel) => document.querySelector(sel);
 const controlsEl = $('qontic-controls');
 const VIEW_OF = { cpn: 'orthodox', pw: 'pilot-wave' };
 const ID_OF = { orthodox: 'cpn', 'pilot-wave': 'pw' };
-const PRESETS = [0, 30, 60, 90, 120, 150];
+const PRESETS = [0, 45, 90, 135];
 
 const state = {
   phiA: 0, phiB: 60,
@@ -33,9 +33,21 @@ const state = {
   speed: 1, running: false, autoRun: true, finished: false,
   showWave: true, showParticles: true, showNLCue: false, waveBright: 1,
   tick: 0,
-  counts: { pp: 0, pm: 0, mp: 0, mm: 0 },
+  counts: null, // the counts of the current pair of angles (see useRecord)
 };
 readUrl();
+
+// One set of counts per pair of angles, so that settings can be compared (Bell test).
+const records = new Map();
+let recordSeq = 0;
+function useRecord() {
+  const key = `${state.phiA}|${state.phiB}`;
+  if (!records.has(key)) records.set(key, { pp: 0, pm: 0, mp: 0, mm: 0, phiA: state.phiA, phiB: state.phiB, used: 0 });
+  state.counts = records.get(key);
+  state.counts.used = ++recordSeq;
+}
+const total = (c) => c.pp + c.pm + c.mp + c.mm;
+useRecord();
 
 // ---------------------------------------------------------------- scene
 const isLight = () => document.body.classList.contains('qontic-light');
@@ -87,34 +99,50 @@ $('#bars').innerHTML = BARS.map((b) => `<div class="bar" data-bar="${b.key}"><di
 const result = (name) => document.querySelector(`[data-result="${name}"]`);
 const fmtC = (c) => (Math.abs(c) < 0.0005 ? 0 : c).toFixed(3);
 
+const pctText = (x) => `${Math.round(x * 100)}%`;
+const minus = (t) => t.replace('-', '−');
 function renderResults() {
   const c = state.counts;
-  const n = c.pp + c.pm + c.mp + c.mm;
+  const n = total(c);
   const p = singletProbs(state.phiA, state.phiB);
   const delta = Math.abs(state.phiA - state.phiB);
   result('n').textContent = String(n);
-  result('delta').textContent = `${delta}°`;
   BARS.forEach((b) => {
     const el = document.querySelector(`[data-bar="${b.key}"]`);
-    const pct = n ? Math.round(c[b.key] / n * 100) : 0;
-    el.querySelector('[data-count]').textContent = `${c[b.key]} · ${pct}%`;
+    el.querySelector('[data-count]').textContent = `${c[b.key]} · ${n ? pctText(c[b.key] / n) : '0%'} (predicted ${pctText(p[b.key])})`;
     el.querySelector('.bar-fill').style.width = `${n ? c[b.key] / n * 100 : 0}%`;
     el.querySelector('.bar-mark').style.left = `calc(${p[b.key] * 100}% - 1px)`;
-    el.querySelector('.bar-track').title = `Predicted: ${(p[b.key] * 100).toFixed(1)}%`;
   });
+  result('margA').textContent = n ? `${pctText((c.pp + c.pm) / n)} of ${n}` : '—';
+  result('margB').textContent = n ? `${pctText((c.pp + c.mp) / n)} of ${n}` : '—';
   const cObs = correlationObserved(c);
-  result('cObs').textContent = cObs === null ? '—' : fmtC(cObs);
-  result('cQM').textContent = fmtC(correlationQM(state.phiA, state.phiB));
-  result('note').textContent = delta === 0 ? 'Same axis: the results are always opposite.'
+  result('cObs').textContent = cObs === null ? '—' : `${minus(fmtC(cObs))} ± ${correlationError(cObs, n).toFixed(2)}`;
+  result('cQM').textContent = minus(fmtC(correlationQM(state.phiA, state.phiB)));
+  const likely = delta === 0 ? 'Same axis: the results are always opposite.'
     : delta === 90 ? 'Axes at right angles: opposite and equal results are equally likely.'
     : delta === 180 ? 'Axes 180° apart: the results are always the same.'
     : delta < 90 ? 'Opposite results are more likely than equal ones.'
     : 'Equal results are more likely than opposite ones.';
   // chance scatter of one bar: at most 50 / sqrt(n) percentage points (one standard deviation)
-  result('scatter').textContent = n ? `With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : '';
+  result('note').textContent = n ? `${likely} With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : likely;
+  renderBellTest();
+}
+// The counted correlation of every pair of angles tried, and S when four of them combine.
+function renderBellTest() {
+  const tried = [...records.values()].filter((r) => total(r) > 0).sort((x, y) => y.used - x.used);
+  const list = tried.map((r) => ({ phiA: r.phiA, phiB: r.phiB, n: total(r), c: correlationObserved(r) }));
+  const box = $('#bellTest');
+  if (list.length < 2) { box.innerHTML = ''; return; }
+  const chsh = chshFromRecords(list);
+  const rows = list.slice(0, 5).map((r) => `<tr><td>${r.phiA}°, ${r.phiB}°</td><td>${r.n}</td><td>${minus(fmtC(r.c))}</td></tr>`).join('');
+  const more = list.length > 5 ? `<p class="results-note">and ${list.length - 5} more</p>` : '';
+  const sLine = chsh
+    ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p>`
+    : '<p class="results-note">S appears when two angles of A have been combined with two angles of B, with 10 pairs or more each.</p>';
+  box.innerHTML = `<p class="bell-title">Angles tried (A, B)</p><table><thead><tr><th>angles</th><th>pairs</th><th>correlation</th></tr></thead><tbody>${rows}</tbody></table>${more}${sLine}`;
 }
 function noteOutcome(counts) {
-  const n = counts.pp + counts.pm + counts.mp + counts.mm;
+  const n = total(counts);
   if (!n) { lastOutcome = null; renderStory(); return; }
   const pair = scene.currentPair();
   introDone = true;
@@ -145,7 +173,7 @@ function renderStory() {
   $('#viewCaption').innerHTML = CAPTIONS[state.interp];
   $('#liveLine').textContent = lastOutcome
     ? `Last pair: ${lastOutcome.tie ? 'both screens fired together' : `screen ${lastOutcome.first} fired first`}. Results: A ${lastOutcome.a}, B ${lastOutcome.b}.`
-    : 'No pair counted yet.';
+    : total(state.counts) ? 'Pairs added to the counts without being shown.' : 'No pair counted at these angles yet.';
 }
 
 // ---------------------------------------------------------------- labels on the picture
@@ -181,6 +209,7 @@ function setAngle(side, value) {
   const key = side === 'A' ? 'phiA' : 'phiB';
   if (state[key] === v) return;
   state[key] = v;
+  useRecord();
   scene.settingsChanged();
   syncControls(); renderResults();
 }
@@ -219,10 +248,19 @@ function start() {
 function stop() { state.running = false; controlsEl.setAttribute('running', 'false'); }
 function reset() {
   stop();
+  records.clear(); useRecord();
   scene.reset();
   lastOutcome = null;
   renderResults(); renderStory();
 }
+// Statistics only: pairs sampled by the same model, added to the counts without being drawn.
+$('#addPairs').addEventListener('click', () => {
+  for (let i = 0; i < 100; i++) {
+    state.counts[sampleRun({ phiA: state.phiA, phiB: state.phiB, detDistA: state.detDistA, detDistB: state.detDistB, dz: 0.04 }).key]++;
+  }
+  introDone = true;
+  renderResults(); renderStory();
+});
 controlsEl.addEventListener('qontic:start', start);
 controlsEl.addEventListener('qontic:stop', stop);
 controlsEl.addEventListener('qontic:reset', reset);
@@ -279,6 +317,7 @@ function shareUrl() {
 function applySettings({ phiA, phiB, detDistA, detDistB, view }) {
   stop();
   state.phiA = phiA; state.phiB = phiB; state.detDistA = detDistA; state.detDistB = detDistB; state.interp = view;
+  useRecord(); // the question starts from empty counts at its own angles; other angles keep theirs
   scene.resetCamera();
   scene.reset();
   lastOutcome = null;

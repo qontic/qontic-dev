@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   SIG, KICK, MAG_OFFSET, Z_R, KAPPA, STEPS, singletProbs, correlationQM, correlationObserved, firstSide,
   sigmaAt, sideState, velocities, jointDensity, conditionalState, integratePair, positionAt,
-  sampleRun, conditionalAt, conditionalWeights, seededRandom, gaussian,
+  sampleRun, conditionalAt, conditionalWeights, seededRandom, gaussian, chshFromRecords, correlationError,
 } from '../js/bell-engine.js';
 
 let passed = 0, failed = 0;
@@ -153,6 +153,27 @@ function erf(x) { // Abramowitz-Stegun 7.1.26, |error| < 1.5e-7
   let s = 0, s2 = 0; const g = seededRandom(9); for (let i = 0; i < 40000; i++) { const x = gaussian(g); s += x; s2 += x * x; }
   check('Gaussian sampler: mean 0, variance 1', Math.abs(s / 40000) < 0.02 && Math.abs(s2 / 40000 - 1) < 0.03);
   check('empty record has no correlation', correlationObserved({ pp: 0, pm: 0, mp: 0, mm: 0 }) === null);
+}
+
+// 8. Bell test bookkeeping.
+{
+  const exact = (a, b, n = 100) => ({ phiA: a, phiB: b, n, c: correlationQM(a, b) });
+  const r = chshFromRecords([exact(0, 45), exact(0, 135), exact(90, 45), exact(90, 135)]);
+  check('S from the four standard settings is 2*sqrt(2), error 0.14 at 100 pairs each', r && close(r.S, 2 * Math.SQRT2, 1e-12) && close(r.quantum, 2 * Math.SQRT2, 1e-12) && close(r.err, Math.sqrt(4 * 0.5 / 100), 1e-12), JSON.stringify(r));
+  const local = chshFromRecords([{ phiA: 0, phiB: 45, n: 50, c: -0.5 }, { phiA: 0, phiB: 135, n: 50, c: 0.5 }, { phiA: 90, phiB: 45, n: 50, c: -0.5 }, { phiA: 90, phiB: 135, n: 50, c: -0.5 }]);
+  check('S picks the sign that makes it largest', local && close(local.S, 2, 1e-12));
+  check('no S with three settings or too few pairs', chshFromRecords([exact(0, 45), exact(0, 135), exact(90, 45)]) === null && chshFromRecords([exact(0, 45), exact(0, 135), exact(90, 45), exact(90, 135, 5)]) === null);
+  const presets = chshFromRecords([exact(0, 30), exact(0, 90), exact(60, 30), exact(60, 90)]);
+  check('S with 0/60 and 30/90 is 3cos30 = 2.60', presets && close(presets.S, 3 * Math.cos(Math.PI / 6), 1e-12), JSON.stringify(presets));
+  // sampled pairs at the four settings
+  const rnd = seededRandom(2024); const list = [];
+  for (const [a, b] of [[0, 45], [0, 135], [90, 45], [90, 135]]) {
+    const c = { pp: 0, pm: 0, mp: 0, mm: 0 }; for (let i = 0; i < 1500; i++) c[sampleRun({ phiA: a, phiB: b, random: rnd, dz: 0.02 }).key]++;
+    list.push({ phiA: a, phiB: b, n: 1500, c: correlationObserved(c) });
+  }
+  const sm = chshFromRecords(list);
+  check('S from 4 x 1500 sampled pairs within 4 errors of 2.83', sm && Math.abs(sm.S - 2 * Math.SQRT2) < 4 * sm.err, `${sm && sm.S.toFixed(3)} ± ${sm && sm.err.toFixed(3)}`);
+  check('error of a counted correlation', close(correlationError(-0.5, 100), Math.sqrt(0.75 / 100), 1e-12) && correlationError(0, 0) === null);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

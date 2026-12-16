@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.3.0">
+<link rel="stylesheet" href="css/bell.css?v=2.6.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -37,7 +37,7 @@
           <span>Magnet B angle</span><input id="phiB" type="range" min="0" max="180" step="1" value="60" aria-label="Angle of magnet B in degrees"><output id="phiBOut">60°</output>
         </label>
         <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet B angle presets" data-presets="B"></div>
-        <p class="core-hint">Changing an angle or a distance clears the counts.</p>
+        <p class="core-hint">Each pair of angles keeps its own counts. Reset clears them all.</p>
       </div>
 
       <div class="control-pane hidden" data-control-pane="advanced">
@@ -59,6 +59,7 @@
         <div class="toggle-row" title="Draws a line and a label at the moment the far side changes: when the first screen fires (Orthodox) or when the first particle takes a branch at its magnet (Pilot Wave)."><span>Mark the non-local change</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the moment the far side changes"></button></div>
       </div>
     </div>
+    <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="addPairs" title="Adds 100 pairs to the counts at once, without showing their flight. Start sends pairs one at a time so that they can be watched.">Add 100 pairs to the counts</button>
   </aside>
 
   <div class="visualization qontic-stage qontic-panel">
@@ -73,23 +74,27 @@
         <div class="results-head"><strong>Joint results</strong><button type="button" data-results-collapse aria-label="Minimise results" title="Minimise">−</button></div>
         <div class="results-body">
           <div class="results-grid">
-            <span>Pairs counted</span><output data-result="n">0</output>
-            <span>Angle between magnets</span><output data-result="delta">60°</output>
+            <span>Pairs counted at these angles</span><output data-result="n">0</output>
           </div>
           <div class="bars" id="bars"></div>
           <div class="results-key"><i></i><span>quantum prediction</span></div>
-          <div class="results-grid">
+          <div class="results-grid" title="Each side on its own: the fraction of + results, whatever the other side gave. Quantum mechanics predicts one half at every setting.">
+            <span>A alone gave +</span><output data-result="margA">—</output>
+            <span>B alone gave +</span><output data-result="margB">—</output>
+          </div>
+          <div class="results-grid" title="Average of the product of the two results: −1 when they are always opposite, 0 when unrelated, +1 when always equal. The ± is the chance scatter for the pairs counted.">
             <span>Correlation, counted</span><output data-result="cObs">—</output>
-            <span>Correlation, predicted</span><output data-result="cQM">0.000</output>
+            <span>Correlation, predicted</span><output data-result="cQM">−0.500</output>
           </div>
           <p class="results-note" data-result="note"></p>
-          <p class="results-note" data-result="scatter"></p>
+          <div class="bell-test" id="bellTest"></div>
         </div>
       </section>
     </div>
     <div class="story" id="story">
       <p id="viewCaption"></p>
       <p class="story-live" id="liveLine"></p>
+      <p class="story-note" id="noSignal">Neither side alone shows what was done on the other: A gives + half the time whatever B's magnet is set to, and the same holds for B. The link shows only when the two lists of results are compared.</p>
     </div>
   </div>
 </section>
@@ -108,13 +113,13 @@
   <p>and the correlation, the average of the product of the two results, is</p>
   <p class="formula">C(φ<sub>A</sub>, φ<sub>B</sub>) = −cos Δφ.</p>
   <p>With the same axis on both sides the results are always opposite. At 90° they are uncorrelated. On each side alone, + and − come up half the time each, whatever the other magnet is set to: the settings cannot be used to send a signal. The correlations appear only when the two records are compared.</p>
-  <p>The column on the right of the simulation counts the four joint results and marks the predicted fraction of each.</p>
+  <p>The column on the right of the simulation counts the four joint results and marks the predicted fraction of each. It also shows how often each side alone gave +, which stays near one half at every setting.</p>
 
   <h2>Bell's inequality</h2>
   <p>Suppose that the result on each side depends only on that side's own setting and on whatever the pair carries from the source. Bell showed in 1964 that no such account can give the correlation above for every pair of angles.<sup><a href="#ref-1">1</a></sup> In the form of Clauser, Horne, Shimony and Holt, with two settings a, a′ on side A and two settings b, b′ on side B, any such account obeys<sup><a href="#ref-2">2</a></sup></p>
   <p class="formula">S = | C(a,b) − C(a,b′) + C(a′,b) + C(a′,b′) | ≤ 2.</p>
   <p>For spin ½, quantum mechanics gives S = 2√2 ≈ 2.83 at a = 0°, a′ = 90°, b = 45°, b′ = 135°. Experiments agree with quantum mechanics. In 1982 the settings were changed while the photons were in flight,<sup><a href="#ref-3">3</a></sup> and in 2015 the detection and locality loopholes were closed in one experiment.<sup><a href="#ref-4">4</a></sup> The argument also assumes that the settings are chosen freely, independently of what the pair carries.</p>
-  <p>This app runs one pair of settings at a time. To obtain S, run the four combinations and combine the four counted correlations by hand.</p>
+  <p>In the app, each pair of angles keeps its own counts. Count pairs at the four combinations of a = 0°, a′ = 90° on side A with b = 45°, b′ = 135° on side B (the angle buttons give these values, and “Add 100 pairs” collects them quickly). The predicted correlations are −0.707, +0.707, −0.707 and −0.707. When four such combinations have counts, the results column shows S with its statistical error. With 100 pairs at each setting the error of S is about 0.14.</p>
 
   <h2>The wave of the pair</h2>
   <p>Call u<sub>A</sub> and u<sub>B</sub> the positions of the two particles along their own magnet axes. Before its magnet each particle has one Gaussian packet. In this app a <em>packet</em> is the wave of one particle before its magnet, and a <em>branch</em> is one of the two parts into which the magnet divides it. The magnet gives the two spin components opposite momenta along the axis, so on each side the packet divides into an up branch and a down branch that move apart. The wave function of the pair is</p>
@@ -171,6 +176,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.3.0"></script>
+<script type="module" src="js/app.js?v=2.6.0"></script>
 </body>
 </html>
