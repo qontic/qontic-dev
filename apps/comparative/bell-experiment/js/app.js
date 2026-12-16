@@ -4,12 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.12.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide, conditionalWeights } from './bell-engine.js?v=2.12.0';
-import { createBellScene, axisColors } from './scene.js?v=2.12.0';
-import { mountWorldSplit } from './mw-split.js?v=2.12.0';
+import { APP_RELEASE } from './release.js?v=2.13.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.13.0';
+import { createBellScene, axisColors } from './scene.js?v=2.13.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.12.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.13.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -65,51 +64,35 @@ const scene = createBellScene({
     onDistances: () => { syncControls(); renderResults(); },
     onFinished: () => { controlsEl.setAttribute('running', 'false'); },
     onFrame: placeLabels,
-    wantSplit: () => state.interp === 'many-worlds' && state.showSplit && host.clientWidth > 0,
-    onSplit: (e) => showSplit(e),
-    onSplitCancel: () => { split.cancel(); pendingSplit = null; },
+    onTiles: renderTiles,
   },
 });
 // the canvas goes under the labels
 host.prepend(scene.canvas);
 
-// ---------------------------------------------------------------- Many Worlds: the world split
-const split = mountWorldSplit({ host, getCanvas: () => scene.canvas, isRunning: () => state.running, light: isLight });
-let pendingSplit = null, firstFollowed = null;
-function showSplit({ side, first }) {
-  const path = scene.currentPair();
-  const pathResult = (side === 'A' ? path.A : path.B).isUp ? 1 : -1;
-  let weights, follow;
-  if (first) {
-    weights = [0.5, 0.5];
-    follow = pathResult;
-  } else {
-    const w = conditionalWeights(state.phiA, state.phiB, firstFollowed ? firstFollowed.r : 1);
-    weights = [w.up, w.down];
-    // the path's result has the right conditional weight only if the first branch followed was the path's
-    follow = firstFollowed && firstFollowed.consistent ? pathResult : (Math.random() < w.up ? 1 : -1);
+// ---------------------------------------------------------------- Many Worlds: one picture per branch
+// The scene draws each branch in its own part of the canvas; these are their labels.
+const tilesEl = document.createElement('div');
+tilesEl.className = 'mw-tiles';
+tilesEl.setAttribute('aria-hidden', 'true');
+host.append(tilesEl);
+const sign = (r) => (r === 1 ? '+' : '−');
+const pct = (w) => `${(Math.round(w * 1000) / 10).toString()}%`;
+function renderTiles(tiles) {
+  tilesEl.replaceChildren();
+  tilesEl.hidden = !tiles.length;
+  host.classList.toggle('mw-tiles-on', tiles.length > 0); // the stage hint makes room
+  for (const t of tiles) {
+    const el = document.createElement('div');
+    el.className = 'mw-tile' + (t.counted ? ' counted' : '');
+    Object.assign(el.style, { left: `${t.rect.x}px`, top: `${t.rect.y}px`, width: `${t.rect.w}px`, height: `${t.rect.h}px` });
+    const parts = ['A', 'B'].filter((k) => t[k] !== null).sort((p, q) => (p === t.first ? -1 : q === t.first ? 1 : 0)).map((k) => `${k} ${sign(t[k])}`);
+    // narrow pictures (phone, four at a time) get the short form
+    el.innerHTML = t.rect.w < 280
+      ? `<span class="mw-tile-label">${parts.join(' ')} · ${pct(t.w)}${t.counted ? ' <b>★</b>' : ''}</span>`
+      : `<span class="mw-tile-label">${parts.join(', ')} · weight ${pct(t.w)}${t.counted ? ' · <b>counted</b>' : ''}</span>`;
+    tilesEl.append(el);
   }
-  pendingSplit = { side, pathResult };
-  split.begin({
-    side, weights, follow, manual: $('#mwFollow').value === 'manual',
-    project: (r) => scene.projectOutcome(side, r),
-    onSelect: (r) => {
-      scene.setResult(side, r);
-      if (first) firstFollowed = { side, r, consistent: r === pathResult };
-      else firstFollowed = null;
-      pendingSplit = null;
-      scene.resume();
-    },
-  });
-}
-// leaving Many Worlds or turning the split off while it is shown: keep the path's result
-function finishPendingSplit() {
-  if (!pendingSplit) return;
-  split.cancel();
-  scene.setResult(pendingSplit.side, pendingSplit.pathResult);
-  if (!firstFollowed) firstFollowed = { side: pendingSplit.side, r: pendingSplit.pathResult, consistent: true }; else firstFollowed = null;
-  pendingSplit = null;
-  scene.resume();
 }
 
 function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
@@ -218,7 +201,7 @@ function noteOutcome(counts) {
 // ---------------------------------------------------------------- caption below the picture
 const CAPTIONS = {
   orthodox: '<b>Orthodox.</b> The coloured shapes are the wave function: one packet on each side, which the magnet divides into two branches. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
-  'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights; both continue. The picture follows one branch. In it, the far packet is the part of the wave that goes with the result seen here.',
+  'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. The counts follow the branch marked “counted”.',
   'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is.',
 };
 const INTRO = [
@@ -277,7 +260,6 @@ $('#distB').addEventListener('input', (e) => scene.setDistance('B', Number(e.tar
 $('#waveBright').addEventListener('input', (e) => { state.waveBright = Number(e.target.value); syncControls(); });
 document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
   state[b.dataset.toggle] = !state[b.dataset.toggle];
-  if (b.dataset.toggle === 'showSplit' && !state.showSplit) finishPendingSplit();
   syncControls();
 }));
 
@@ -334,7 +316,6 @@ controlsEl.addEventListener('qontic:speed', (e) => { state.speed = e.detail.spee
 controlsEl.addEventListener('qontic:interpretation', (e) => {
   // a view changes the picture and the wording, never the pair in flight or the record
   state.interp = VIEW_OF[e.detail.interpretation] || 'orthodox';
-  if (state.interp !== 'many-worlds') finishPendingSplit();
   introDone = true; // someone who changes the view wants the view's caption
   syncControls();
 });

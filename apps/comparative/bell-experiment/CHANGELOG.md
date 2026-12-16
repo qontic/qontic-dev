@@ -1,5 +1,14 @@
 # Bell Experiment — changelog
 
+## 2.13.0 · 2026-12-16
+Many Worlds shows every branch (Pablo's request), instead of following one.
+- When the first screen fires, the picture divides into two live pictures (weight 50 % each); when the second fires, each divides again: four pictures with weights P(a,b), or two when the axes are the same or opposite. Rows: result of the first screen; columns: result of the second. Each picture is that branch's relative state (the Orthodox drawing with that branch's results) with its own mark on the screen; all are drawn in the one WebGL canvas with separate viewports, the camera refitted to each picture's shape.
+- The counts follow one branch, chosen with its weight (the sampled pair's results), framed and labelled "counted". The pictures stay about 1.7 s after the last screen, then merge into that branch for the next pair; its marks join the record then (the earlier marks are the shared past of all branches).
+- Removed: the clock stop at each screen, the fan-and-zoom overlay (js/mw-split.js) and the "Branch to follow" control (Random / Manual). Kept: "Show the world splitting" (off: one picture, the counted branch).
+- Labels: "A +, B − · weight 37.5 % · counted"; in narrow pictures the short form "A+ B− · 37.5 % ★". The stage hint is hidden while the pictures are shown.
+- Physics tab and caption updated.
+- Checked headless (16 checks): one picture before the first screen, two after it, four after both (37.5/12.5 at 0°/60°), counted picture = pair result, stay then merge, one count per pair, two pictures for equal axes, straight to four for equal distances, phone layout, view switch mid-split, no errors.
+
 ## 2.12.0 · 2026-12-16
 The two particles come from one decay point (Pablo's request).
 - Position state of the pair: across the beam the decay point (midpoint) is spread over 0.12 and the separation of the two particles starts at 0.02; they leave back to back, so each beam is a narrow cone from the decay point. Each particle now moves in both directions across the beam (was: along its magnet axis only). For each transverse component the wave of each branch is an exact Gaussian in (x_A, x_B); free flight, the magnet kicks and a stopped particle change only its complex 2×2 matrix and centres.

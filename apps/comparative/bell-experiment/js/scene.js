@@ -1,11 +1,10 @@
 // Bell Experiment: the 3D scene. Port of the three.js part of the published React app
 // (bell.jsx) to a plain module. The model itself is in bell-engine.js.
 import * as THREE from 'three';
-import { KICK as KICK_DRAW } from './bell-engine.js?v=2.12.0';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.12.0';
+} from './bell-engine.js?v=2.13.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -127,20 +126,35 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   const cam = { r: 29, theta: -0.3, phi: 0.18, target: new THREE.Vector3(0, 0, 0) };
   let userMoved = false;
   const corner = new THREE.Vector3();
+  // both screens inside the view (with room for the labels at the top)
+  function insideView() {
+    camera.updateMatrixWorld();
+    for (const z of [-state.detDistA, state.detDistB]) for (const x of [-2, 2]) for (const y of [-2, 2.6]) {
+      corner.set(x, y, z).project(camera);
+      if (Math.abs(corner.x) > 0.93 || corner.y > 0.74 || corner.y < -0.9 || corner.z > 1) return false;
+    }
+    return true;
+  }
   function fitCamera() {
     const aspect = camera.aspect || 1;
     cam.theta = -(0.3 + 0.8 * clamp((aspect - 1) / 1.0, 0, 1));
     cam.phi = 0.18;
     cam.target.set(0, 0, (state.detDistB - state.detDistA) / 2);
-    const inside = () => {
-      camera.updateMatrixWorld();
-      for (const z of [-state.detDistA, state.detDistB]) for (const x of [-2, 2]) for (const y of [-2, 2.6]) {
-        corner.set(x, y, z).project(camera);
-        if (Math.abs(corner.x) > 0.93 || corner.y > 0.74 || corner.y < -0.9 || corner.z > 1) return false;
-      }
-      return true;
-    };
-    for (cam.r = 8; cam.r < 70; cam.r += 0.5) { updateCam(); if (inside()) break; }
+    for (cam.r = 8; cam.r < 70; cam.r += 0.5) { updateCam(); if (insideView()) break; }
+  }
+  // Closest distance at which both screens fit a view of this aspect, with the present angles.
+  const fitCache = new Map();
+  function fitR(aspect) {
+    const key = `${aspect.toFixed(3)}|${cam.theta.toFixed(4)}|${cam.phi.toFixed(4)}|${cam.target.z.toFixed(3)}|${state.detDistA}|${state.detDistB}`;
+    if (fitCache.has(key)) return fitCache.get(key);
+    const saveR = cam.r, saveA = camera.aspect;
+    camera.aspect = aspect; camera.updateProjectionMatrix();
+    let r = 6;
+    for (; r < 90; r += 0.25) { cam.r = r; updateCam(); if (insideView()) break; }
+    cam.r = saveR; camera.aspect = saveA; camera.updateProjectionMatrix(); updateCam();
+    if (fitCache.size > 40) fitCache.clear();
+    fitCache.set(key, r);
+    return r;
   }
   function resize() {
     const w = host.clientWidth || 700, h = host.clientHeight || 440;
@@ -292,6 +306,20 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   const hitsA = makeHitPool(detA);
   const hitsB = makeHitPool(detB);
+  // Many Worlds pictures: the mark of the pair in flight, which differs from branch to branch
+  function makeCurrentMark(detGrp) {
+    const s = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.20, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+    const d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
+    s.position.z = 0.01; d.position.z = 0.02; s.visible = d.visible = false;
+    detGrp.add(s); detGrp.add(d);
+    return {
+      show(x, y, color) { s.position.x = d.position.x = x; s.position.y = d.position.y = y; s.material.color.set(color); d.material.color.set(color); s.visible = d.visible = true; },
+      hide() { s.visible = d.visible = false; },
+    };
+  }
+  const curA = makeCurrentMark(detA), curB = makeCurrentMark(detB);
 
   // ---- wave packets: stacks of transparent slabs, shaded with the two branches
   const baseUniforms = {
@@ -342,7 +370,11 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
 
   // ---- the pair in flight
   let run = null;
-  const cycle = { hit: [false, false], counted: false, cueDetected: false, cueBranch: false, flash: 0, flashFrom: 'A', flashKind: 'detected' };
+  const cycle = { hit: [false, false], counted: false, cueDetected: false, cueBranch: false, flash: 0, flashFrom: 'A', flashKind: 'detected', deferred: [], linger: 0 };
+  // Many Worlds with the splitting shown: one picture per branch
+  const branchPictures = () => state.interp === 'many-worlds' && state.showSplit;
+  function flushMarks() { cycle.deferred.forEach(([pool, x, y, c]) => pool.add(x, y, c)); cycle.deferred = []; }
+  const LINGER = 100; // ticks the branch pictures stay after the last screen has fired
   const magnetStep = (dist) => Math.round((dist - MAG_OFFSET) / dist * STEPS);
 
   function uploadPaths() {
@@ -365,12 +397,11 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   function newPair() {
     run = sampleRun({ phiA: state.phiA, phiB: state.phiB, detDistA: state.detDistA, detDistB: state.detDistB });
-    // The result on each side. In Pilot Wave and Orthodox it is where the path ends; in Many
-    // Worlds it is the branch followed, which the app may set (setResult).
+    // The result on each side: where the path ends. In Many Worlds it is the branch whose
+    // results are counted.
     run.result = { A: run.A.isUp ? 1 : -1, B: run.B.isUp ? 1 : -1 };
-    cycle.splitAsked = [false, false];
-    cycle.splitDone = [false, false];
-    if (state.hold) { state.hold = false; hooks.onSplitCancel?.(); }
+    flushMarks();
+    cycle.linger = 0;
     cycle.hit[0] = cycle.hit[1] = false;
     cycle.counted = cycle.cueDetected = cycle.cueBranch = false;
     cycle.flash = 0;
@@ -390,12 +421,13 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const cA = axisColors(run.phiA), cB = axisColors(run.phiB);
     [[run.A, hitsA, run.detDistA, cA, 0], [run.B, hitsB, run.detDistB, cB, 1]].forEach(([traj, pool, dist, colors, k]) => {
       if (cycle.hit[k] || travel < dist * (1 - 0.5 / STEPS)) return;
-      if (cycle.splitAsked[k] && !cycle.splitDone[k]) return; // the branch is being chosen
       cycle.hit[k] = true;
       const end = traj.pts[STEPS], r = run.result[k ? 'B' : 'A'];
       // a followed branch other than the path's end: the mark goes on the other side
       const n = nHat(k ? run.phiB : run.phiA), same = (end.u > 0 ? 1 : -1) === r;
-      pool.add(same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex());
+      const mark = [pool, same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex()];
+      // Many Worlds pictures: the record gets this pair's marks when the pictures merge
+      if (branchPictures()) cycle.deferred.push(mark); else mark[0].add(mark[1], mark[2], mark[3]);
     });
     if (cycle.hit[0] && cycle.hit[1] && !cycle.counted) {
       cycle.counted = true;
@@ -528,31 +560,20 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     raf = requestAnimationFrame(frame);
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
     lastTime = now;
-    if (state.running && !state.hold) advance(state.speed * dt * 60);
+    if (state.running) advance(state.speed * dt * 60);
     if (host.clientWidth > 0) draw();
   }
   // Advance the clock by `ticks` (one tick is 1/60 s at speed 1).
   function advance(ticks) {
     const before = Math.floor(state.tick / PERIOD);
-    // Many Worlds: stop the clock at the moment a screen fires, so that the split can be shown
-    if (hooks.wantSplit?.()) {
-      const maxD = Math.max(run.detDistA, run.detDistB);
-      const sides = [['A', run.detDistA, 0], ['B', run.detDistB, 1]].sort((p, q) => p[1] - q[1]);
-      for (const [side, dist, k] of sides) {
-        if (cycle.splitAsked[k]) continue;
-        const landTick = before * PERIOD + dist * (1 - 0.5 / STEPS) / maxD * PERIOD + 1e-6;
-        if (state.tick + ticks >= landTick) {
-          state.tick = landTick;
-          cycle.splitAsked[k] = true;
-          state.hold = true;
-          draw();
-          hooks.onSplit?.({ side, first: !cycle.splitAsked[1 - k] });
-          return;
-        }
-      }
-    }
     state.tick += ticks;
     if (Math.floor(state.tick / PERIOD) !== before) {
+      // Many Worlds: the branch pictures stay a moment after the last screen has fired
+      if (branchPictures() && state.autoRun && cycle.linger + ticks < LINGER) {
+        cycle.linger += ticks;
+        state.tick = (before + 1) * PERIOD - 1e-6;
+        return;
+      }
       registerEvents(Infinity); // the pair that just ended is always marked and counted
       if (state.autoRun) newPair();
       else {
@@ -564,6 +585,59 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       }
     }
   }
+  // Many Worlds: the branches to show. Two after the first screen has fired (weights 1/2), four
+  // (or two, when two weights are zero) after both. Rows: result of the first screen; columns:
+  // result of the second. `counted` marks the branch whose results go into the counts.
+  function branchTiles(firstIsA, landedA, landedB, firstLanded) {
+    if (!branchPictures() || !firstLanded || host.clientWidth === 0) return [];
+    const f = firstIsA ? 'A' : 'B', g = firstIsA ? 'B' : 'A';
+    const both = landedA && landedB, W = run.grid.W, out = [];
+    for (const r1 of [1, -1]) {
+      if (!both) { out.push({ [f]: r1, [g]: null, w: 0.5, row: r1 > 0 ? 0 : 1, col: 0 }); continue; }
+      for (const r2 of [1, -1]) {
+        const a = f === 'A' ? r1 : r2, b = f === 'A' ? r2 : r1;
+        const w = W[(a > 0 ? 'p' : 'm') + (b > 0 ? 'p' : 'm')];
+        if (w > 1e-9) out.push({ A: a, B: b, w, row: r1 > 0 ? 0 : 1, col: r2 > 0 ? 0 : 1 });
+      }
+    }
+    const cols = Math.max(...[0, 1].map((r) => out.filter((t) => t.row === r).length));
+    const W0 = host.clientWidth, H0 = host.clientHeight, gap = 3;
+    out.forEach((t) => {
+      const c = cols === 1 ? 0 : t.col;
+      t.counted = t.A !== null ? t.A === run.result.A : true;
+      t.counted &&= t.B !== null ? t.B === run.result.B : true;
+      t.first = f;
+      t.rect = { x: c * W0 / cols + (c ? gap / 2 : 0), y: t.row * H0 / 2 + (t.row ? gap / 2 : 0), w: W0 / cols - (cols > 1 ? gap / 2 : 0), h: H0 / 2 - gap / 2 };
+    });
+    return out;
+  }
+  let lastTilesKey = '';
+  const tilesKey = (tiles) => tiles.map((t) => `${t.A}${t.B}${t.counted ? '*' : ''}${Math.round(t.rect.w)}x${Math.round(t.rect.h)}`).join('|');
+  // Draw each branch into its own part of the canvas, with the camera fitted to that part.
+  function renderTiles(tiles, paintWave, colorsA, colorsB) {
+    const H0 = host.clientHeight, fullAspect = camera.aspect, rFull = fitR(fullAspect), saveR = cam.r;
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, host.clientWidth, H0); renderer.setScissor(0, 0, host.clientWidth, H0);
+    renderer.clear();
+    for (const t of tiles) {
+      paintWave(t.A ?? 0, t.B ?? 0);
+      [[curA, run.A, run.phiA, t.A, colorsA], [curB, run.B, run.phiB, t.B, colorsB]].forEach(([cur, traj, phi, r, colors]) => {
+        if (r === null) { cur.hide(); return; }
+        const end = traj.pts[STEPS], n = nHat(phi), same = (end.u > 0 ? 1 : -1) === r;
+        cur.show(same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex());
+      });
+      const { x, y, w, h } = t.rect, aspect = w / h;
+      camera.aspect = aspect; camera.updateProjectionMatrix();
+      cam.r = saveR * fitR(aspect) / rFull; updateCam();
+      renderer.setViewport(x, H0 - y - h, w, h); renderer.setScissor(x, H0 - y - h, w, h);
+      renderer.render(scene, camera);
+    }
+    cam.r = saveR; camera.aspect = fullAspect; camera.updateProjectionMatrix(); updateCam();
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, host.clientWidth, H0);
+    curA.hide(); curB.hide();
+    paintWave(run.result.A, run.result.B);
+  }
   function draw() {
     const frac = (state.tick % PERIOD) / PERIOD;
     const { detDistA, detDistB } = run; // the pair in flight keeps the settings it was sent with
@@ -571,12 +645,9 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const tIdxA = clamp(Math.round(Math.min(travel, detDistA) / detDistA * STEPS), 0, STEPS);
     const tIdxB = clamp(Math.round(Math.min(travel, detDistB) / detDistB * STEPS), 0, STEPS);
     const firstIsA = run.first === 'A';
-    // a screen whose world split is still being shown counts as not yet fired
-    const pending = (k) => cycle.splitAsked[k] && !cycle.splitDone[k];
-    const landedA = travel >= detDistA * (1 - 0.5 / STEPS) && !pending(0), landedB = travel >= detDistB * (1 - 0.5 / STEPS) && !pending(1);
+    const landedA = travel >= detDistA * (1 - 0.5 / STEPS), landedB = travel >= detDistB * (1 - 0.5 / STEPS);
     const firstLanded = firstIsA ? landedA : landedB;
-    const outcomeA = run.result.A, outcomeB = run.result.B;
-    // Many Worlds is drawn as the branch followed: within it, the picture is that of the Orthodox view
+    // Many Worlds: within each branch, the picture is that of the Orthodox view
     const orthodox = state.interp !== 'pilot-wave';
     registerEvents(travel);
 
@@ -599,7 +670,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const { A: stA, B: stB } = pairState(travel, detDistA, detDistB);
     const pastMagA = travel >= detDistA - MAG_OFFSET, pastMagB = travel >= detDistB - MAG_OFFSET;
     const opposite = (inBranchOrOutcome, colors) => (inBranchOrOutcome > 0 ? colors.dn : colors.up);
-    function look(side) {
+    function look(side, outcomeA, outcomeB) {
       const isA = side === 'A';
       const pastMag = isA ? pastMagA : pastMagB, landed = isA ? landedA : landedB;
       const outcome = isA ? outcomeA : outcomeB, partnerOutcome = isA ? outcomeB : outcomeA;
@@ -623,9 +694,14 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       }
       return out;
     }
-    const lookA = look('A'), lookB = look('B');
-    updateSlabs(slabsA, -Math.min(travel, detDistA), run.phiA, stA, colorsA, lookA);
-    updateSlabs(slabsB, Math.min(travel, detDistB), run.phiB, stB, colorsB, lookB);
+    // the picture of one branch (or of the whole run): the wave as it looks with these results
+    function paintWave(outA, outB) {
+      const lA = look('A', outA, outB), lB = look('B', outA, outB);
+      updateSlabs(slabsA, -Math.min(travel, detDistA), run.phiA, stA, colorsA, lA);
+      updateSlabs(slabsB, Math.min(travel, detDistB), run.phiB, stB, colorsB, lB);
+      return [lA, lB];
+    }
+    const [lookA, lookB] = paintWave(run.result.A, run.result.B);
 
     // optional cue. Orthodox: the first screen fires. Pilot Wave: the first particle has taken
     // a branch at its magnet (the wave that guides the other one has changed).
@@ -665,7 +741,10 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       part.geo.setDrawRange(0, tIdx + 1);
     });
 
-    renderer.render(scene, camera);
+    const tiles = branchTiles(firstIsA, landedA, landedB, firstLanded);
+    if (!tiles.length) { curA.hide(); curB.hide(); renderer.render(scene, camera); }
+    else renderTiles(tiles, paintWave, colorsA, colorsB);
+    if (tilesKey(tiles) !== lastTilesKey) { lastTilesKey = tilesKey(tiles); hooks.onTiles?.(tiles); }
 
     // where the two screens are on the page, for the labels
     const w = host.clientWidth || 1;
@@ -713,16 +792,8 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     },
     resetCamera() { userMoved = false; fitCamera(); },
     // for tests: advance by a number of ticks and draw once, without the clock
-    step(ticks) { if (!state.hold) advance(ticks); draw(); },
-    setResult(side, r) { run.result[side] = r; cycle.splitDone[side === 'A' ? 0 : 1] = true; },
+    step(ticks) { advance(ticks); draw(); },
     pairResult: () => ({ ...run.result }),
-    resume() { state.hold = false; },
-    // where a particle with result r lands on screen `side`, in host pixels
-    projectOutcome(side, r) {
-      const isA = side === 'A', nn = nHat(isA ? run.phiA : run.phiB), d = isA ? run.detDistA : run.detDistB;
-      const v = new THREE.Vector3(nn.x * KICK_DRAW * r, nn.y * KICK_DRAW * r, isA ? -d : d).project(camera);
-      return { x: (v.x * 0.5 + 0.5) * (host.clientWidth || 1), y: (-v.y * 0.5 + 0.5) * (host.clientHeight || 1) };
-    },
     currentPair: () => run,
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();

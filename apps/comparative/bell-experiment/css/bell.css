@@ -160,17 +160,15 @@ body.bell-app.qontic-light { background: #eef3f6; color: #183747; }
   .bell-app .canvas-host { height: 340px; }
 }
 
-/* Many Worlds: the world split (js/mw-split.js) */
-.bell-app .mw-split { position: absolute; inset: 0; z-index: 6; background: #07101e; }
-.qontic-light.bell-app .mw-split { background: #f6f9fb; }
-.bell-app .mw-split[hidden] { display: none; }
-.bell-app .mw-split-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bell-app .mw-split-status { position: absolute; top: 0; left: 0; right: 0; z-index: 2; margin: 0; padding: 9px 12px; font-size: 14px; color: #e9faff; background: rgba(16, 35, 51, .92); }
-.qontic-light.bell-app .mw-split-status { color: #183747; background: rgba(220, 235, 241, .95); }
-.bell-app .mw-split-tiles { position: absolute; inset: 0; z-index: 1; }
-.bell-app .mw-split-tile { position: absolute; padding: 0; border: 2px solid transparent; border-radius: 4px; background: transparent; cursor: pointer; }
-.bell-app .mw-split-tile:hover, .bell-app .mw-split-tile:focus-visible { border-color: #ffe476; outline: none; }
-.bell-app .mw-split-tile:disabled { cursor: default; border-color: transparent; }
-.bell-app .control-row.mw-follow { grid-template-columns: 104px 1fr 0; }
-.bell-app .control-row.mw-follow select { width: 100%; font: inherit; font-size: 13px; background: #07131e; color: inherit; border: 1px solid #31556c; border-radius: 5px; padding: 4px; }
-.qontic-light.bell-app .control-row.mw-follow select { background: #eef4f6; border-color: #aec2cb; }
+/* Many Worlds: one picture per branch (drawn by the scene; these are the frames and labels) */
+.bell-app .mw-tiles { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.bell-app .mw-tiles[hidden] { display: none; }
+.bell-app .mw-tiles-on .stage-hint { display: none; }
+.bell-app .mw-tile { position: absolute; box-sizing: border-box; border: 1px solid rgba(150, 190, 220, .35); }
+.bell-app .mw-tile.counted { border: 2px solid #ffe476; }
+.bell-app .mw-tile-label { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 4px; font-size: 12.5px; color: #e9faff; background: rgba(7, 16, 30, .8); white-space: nowrap; }
+.bell-app .mw-tile.counted .mw-tile-label b { color: #ffe476; font-weight: 600; }
+.qontic-light.bell-app .mw-tile { border-color: rgba(60, 90, 110, .35); }
+.qontic-light.bell-app .mw-tile.counted { border-color: #b07a00; }
+.qontic-light.bell-app .mw-tile-label { color: #183747; background: rgba(246, 249, 251, .9); }
+.qontic-light.bell-app .mw-tile.counted .mw-tile-label b { color: #8a5f00; }
