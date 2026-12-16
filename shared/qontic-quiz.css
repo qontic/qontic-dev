@@ -36,3 +36,12 @@ body[data-view="quiz"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) { d
   .qontic-quiz-answers .qontic-app-toggle:hover:not([aria-pressed="true"]):not(.qontic-quiz-correct) { border-color: #294b60; color: #b9cfdb; }
   .qontic-light .qontic-quiz-answers .qontic-app-toggle:hover:not([aria-pressed="true"]):not(.qontic-quiz-correct) { border-color: #aec2cb; color: #526a77; }
 }
+/* Light theme: apps that do not define --text-secondary got the pale dark-theme grey on white
+   (1.95:1). After an answer the other options are dimmed, not faded out (they were 1.9:1). */
+.qontic-light .qontic-quiz-figure figcaption,
+.qontic-light .qontic-quiz-title,
+.qontic-light .qontic-quiz-step,
+.qontic-light .qontic-quiz-intro,
+.qontic-light .qontic-quiz-feedback .qontic-quiz-detail { color: #4f6877; }
+.qontic-quiz-answers .qontic-app-toggle:disabled { opacity: .78; }
+.qontic-quiz-answers .qontic-app-toggle.qontic-quiz-correct:disabled { opacity: 1; }
