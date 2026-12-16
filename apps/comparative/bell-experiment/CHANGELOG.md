@@ -1,5 +1,11 @@
 # Bell Experiment — changelog
 
+## 2.15.0 · 2026-12-16
+Each screen shows only the hit of the last pair, by default (Pablo).
+- New Display option "Keep all hits on the screens" (off by default): on, the hits of earlier pairs stay too (up to 60 per screen, as before). The hits are kept while it is off, so turning it on brings them back. Counts are unaffected.
+- Many Worlds pictures: with the option off, a screen that has fired shows only that branch's new hit, not the previous pair's.
+- Checks: new 6-check script (last hit only by default, all four back when on, last only again, counts unchanged, no errors) and all suites pass.
+
 ## 2.14.0 · 2026-12-16
 Many Worlds: a pair is counted only when a branch is chosen, and the branch can be chosen by hand, as in N-Slits (Pablo).
 - After both screens have fired the clock waits with the four (or two) pictures. Random (default): after 0.9 s of running, the branch of the sampled results is followed (a choice with the weights). Manual: each picture says "click to follow" (keyboard: Tab, Enter); the clicked branch is followed. Only then are its results added to the counts and marked on the screens; the picture is framed "followed, counted" for 0.65 s and grows to the whole canvas before the next pair.

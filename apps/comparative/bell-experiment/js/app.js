@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.14.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.14.0';
-import { createBellScene, axisColors } from './scene.js?v=2.14.0';
+import { APP_RELEASE } from './release.js?v=2.15.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.15.0';
+import { createBellScene, axisColors } from './scene.js?v=2.15.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.14.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.15.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -32,7 +32,7 @@ const state = {
   detDistA: Z_DET, detDistB: Z_DET_FAR,
   interp: 'orthodox',
   speed: 1, running: false, autoRun: true, finished: false,
-  showWave: true, showParticles: true, showNLCue: false, waveBright: 1, showSplit: true, mwFollow: 'random', hold: false,
+  showWave: true, showParticles: true, showNLCue: false, waveBright: 1, showSplit: true, mwFollow: 'random', keepHits: false, hold: false,
   tick: 0,
   counts: null, // the counts of the current pair of angles (see useRecord)
 };

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.14.0';
+} from './bell-engine.js?v=2.15.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -293,15 +293,28 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
         new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide }));
       detGrp.add(s); detGrp.add(d); splashes.push(s); dots.push(d);
     }
-    let count = 0;
+    let count = 0, keepAll = false;
+    // With keepAll off only the last hit is shown; the others are kept and come back when it is on.
+    const refresh = () => {
+      const last = (count - 1 + N_HITS) % N_HITS;
+      for (let i = 0; i < N_HITS; i++) {
+        const on = i < Math.min(count, N_HITS) && (keepAll || i === last);
+        splashes[i].visible = dots[i].visible = on;
+      }
+    };
     return {
       add(x, y, color) {
         const i = count % N_HITS;
         splashes[i].position.set(x, y, 0.01); splashes[i].material.color.set(color); splashes[i].material.opacity = 0.7;
         dots[i].position.set(x, y, 0.02); dots[i].material.color.set(color); dots[i].material.opacity = 0.95;
         count++;
+        refresh();
       },
-      clear() { splashes.forEach((m) => { m.material.opacity = 0; }); dots.forEach((m) => { m.material.opacity = 0; }); count = 0; },
+      clear() { splashes.forEach((m) => { m.material.opacity = 0; }); dots.forEach((m) => { m.material.opacity = 0; }); count = 0; refresh(); },
+      setKeepAll(v) { if (v !== keepAll) { keepAll = v; refresh(); } },
+      // hide or show every mark (the Many Worlds pictures draw the pair in flight themselves)
+      setHidden(h) { if (h) { splashes.forEach((m) => { m.visible = false; }); dots.forEach((m) => { m.visible = false; }); } else refresh(); },
+      shown: () => (keepAll ? Math.min(count, N_HITS) : Math.min(count, 1)),
     };
   }
   const hitsA = makeHitPool(detA);
@@ -726,6 +739,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     renderer.clear();
     for (const t of tiles) {
       paintWave(t.A ?? 0, t.B ?? 0);
+      if (!state.keepHits) { hitsA.setHidden(t.A !== null); hitsB.setHidden(t.B !== null); }
       [[curA, run.A, run.phiA, t.A, colorsA], [curB, run.B, run.phiB, t.B, colorsB]].forEach(([cur, traj, phi, r, colors]) => {
         if (r === null) { cur.hide(); return; }
         const end = traj.pts[STEPS], n = nHat(phi), same = (end.u > 0 ? 1 : -1) === r;
@@ -742,9 +756,11 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, host.clientWidth, H0);
     curA.hide(); curB.hide();
+    hitsA.setHidden(false); hitsB.setHidden(false);
     paintWave(run.result.A, run.result.B);
   }
   function draw() {
+    hitsA.setKeepAll(!!state.keepHits); hitsB.setKeepAll(!!state.keepHits);
     settlePhases();
     progressPhases(performance.now());
     const frac = (state.tick % PERIOD) / PERIOD;
@@ -907,6 +923,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     // Many Worlds: follow this branch ({A, B}); only while a branch is being chosen
     chooseBranch: (br) => chooseBranch(br),
     phase: () => cycle.phase,
+    hitsShown: () => ({ A: hitsA.shown(), B: hitsB.shown() }),
     currentPair: () => run,
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();
