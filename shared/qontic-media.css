@@ -20,6 +20,12 @@
 .qontic-media-toolbar { position:relative; z-index:5; }
 
 .qontic-expanded-dialog > :not(qontic-controls) { flex:1 1 auto; }
+/* Phone: the stage is taller than the screen. Its contents keep their height and the dialog
+   scrolls; shrinking them to fit squashed the picture and hid everything below it. */
+@media (max-width: 760px) {
+  .qontic-expanded-dialog > :not(qontic-controls) { flex:0 0 auto; }
+  .qontic-expanded-dialog { -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+}
 
 /* Consistent compact actions, with labels on hover and keyboard focus. */
 .qontic-media-toolbar .qontic-media-action {position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:0 0 36px!important;padding:7px!important;box-sizing:border-box;}
