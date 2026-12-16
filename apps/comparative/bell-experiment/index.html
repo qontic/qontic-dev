@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.8.0">
+<link rel="stylesheet" href="css/bell.css?v=2.9.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -112,14 +112,18 @@
   <p class="formula">P(+,−) = P(−,+) = ½ cos²(Δφ/2), &nbsp; P(+,+) = P(−,−) = ½ sin²(Δφ/2),</p>
   <p>and the correlation, the average of the product of the two results, is</p>
   <p class="formula">C(φ<sub>A</sub>, φ<sub>B</sub>) = −cos Δφ.</p>
+  <p>Where the half angle comes from. Take spin up and down along magnet A's axis as the basis. Spin up along an axis turned by Δφ in the same plane is cos(Δφ/2)|↑⟩ + sin(Δφ/2)|↓⟩, up to phases. A gives + with probability ½, and B is then spin down along A's axis. The chance that B gives − along its own axis is |⟨↓<sub>B</sub>|↓<sub>A</sub>⟩|² = cos²(Δφ/2), so P(+,−) = ½ cos²(Δφ/2).</p>
   <p>With the same axis on both sides the results are always opposite. At 90° they are uncorrelated. On each side alone, + and − come up half the time each, whatever the other magnet is set to: the settings cannot be used to send a signal. The correlations appear only when the two records are compared.</p>
   <p>The column on the right of the simulation counts the four joint results and marks the predicted fraction of each. It also shows how often each side alone gave +, which stays near one half at every setting.</p>
 
   <h2>Bell's inequality</h2>
-  <p>Suppose that the result on each side depends only on that side's own setting and on whatever the pair carries from the source. Bell showed in 1964 that no such account can give the correlation above for every pair of angles.<sup><a href="#ref-1">1</a></sup> In the form of Clauser, Horne, Shimony and Holt, with two settings a, a′ on side A and two settings b, b′ on side B, any such account obeys<sup><a href="#ref-2">2</a></sup></p>
+  <p>Suppose that (1) the result on each side depends only on that side's setting and on what the pair carries from the source, (2) the settings are chosen freely, independently of what the pair carries, and (3) each measurement has one result. Bell showed in 1964 that no account with these properties gives the correlation −cos Δφ for every pair of angles.<sup><a href="#ref-1">1</a></sup> In the form of Clauser, Horne, Shimony and Holt, with two settings a, a′ on side A and two settings b, b′ on side B, any such account obeys<sup><a href="#ref-2">2</a></sup></p>
   <p class="formula">S = | C(a,b) − C(a,b′) + C(a′,b) + C(a′,b′) | ≤ 2.</p>
-  <p>For spin ½, quantum mechanics gives S = 2√2 ≈ 2.83 at a = 0°, a′ = 90°, b = 45°, b′ = 135°. Experiments agree with quantum mechanics. In 1982 the settings were changed while the photons were in flight,<sup><a href="#ref-3">3</a></sup> and in 2015 the detection and locality loopholes were closed in one experiment.<sup><a href="#ref-4">4</a></sup> The argument also assumes that the settings are chosen freely, independently of what the pair carries.</p>
+  <p>For spin ½, quantum mechanics gives S = 2√2 ≈ 2.83 at a = 0°, a′ = 90°, b = 45°, b′ = 135°. Experiments agree with quantum mechanics. The first test was made with photons in 1972.<sup><a href="#ref-6">6</a></sup> In 1982 the settings were switched while the photons were in flight; the switches ran at fixed frequencies, not at random.<sup><a href="#ref-3">3</a></sup> In 2015 the detection and locality loopholes were closed in one experiment with electron spins 1.3 km apart.<sup><a href="#ref-4">4</a></sup></p>
   <p>In the app, each pair of angles keeps its own counts. Count pairs at the four combinations of a = 0°, a′ = 90° on side A with b = 45°, b′ = 135° on side B (the angle buttons give these values, and “Add 100 pairs” collects them quickly). The predicted correlations are −0.707, +0.707, −0.707 and −0.707. When four such combinations have counts, the results column shows S with its statistical error. With 100 pairs at each setting the error of S is about 0.14.</p>
+
+  <h2>Is pilot-wave theory ruled out by Bell's theorem?</h2>
+  <p>No. The theorem rules out accounts with properties (1)–(3). Pilot-wave theory gives up (1): the motion of each particle depends on the other particle's position. Bell came to the theorem by asking whether this non-locality of pilot-wave theory could be avoided, and showed that it cannot in any account of this kind.<sup><a href="#ref-7">7</a></sup> Many Worlds gives up (3): every result occurs, each in its own branch. Accounts that give up (2) are called superdeterministic. The orthodox account does not say what happens between source and screens, but its reduction of the wave function acts on both sides at once.</p>
 
   <h2>The wave of the pair</h2>
   <p>Call u<sub>A</sub> and u<sub>B</sub> the positions of the two particles along their own magnet axes. Before its magnet each particle has one Gaussian packet. In this app a <em>packet</em> is the wave of one particle before its magnet, and a <em>branch</em> is one of the two parts into which the magnet divides it. The magnet gives the two spin components opposite momenta along the axis, so on each side the packet divides into an up branch and a down branch that move apart. The wave function of the pair is</p>
@@ -127,13 +131,15 @@
   <p>with the probabilities P(a,b) given above. It is a function of both positions and cannot be drawn in space. The picture shows, on each side, the two branches of that side.</p>
 
   <h2>How each view describes a run</h2>
-  <p><b>Orthodox.</b> The standard formalism predicts the results; it gives no picture of what happens between the source and the screens. When the first screen fires, one result occurs with the probabilities above and the wave function is reduced on both sides at once: on the far side only the part that goes with the first result remains. In the picture, the packet still in flight changes colour at that moment, and at its own magnet its two branches have the weights sin²(Δφ/2) and cos²(Δφ/2).</p>
+  <p><b>Orthodox.</b> The standard formalism predicts the results; it gives no picture of what happens between the source and the screens. When the first screen fires, one result occurs with the probabilities above and the wave function is reduced on both sides at once: on the far side only the part that goes with the first result remains. The reduction does not depend on the distance, so it is not local either. In the picture, the packet still in flight changes colour at that moment, and at its own magnet its two branches have the weights sin²(Δφ/2) and cos²(Δφ/2).</p>
   <p><b>Pilot Wave.</b> Each particle has a definite position at all times, and Ψ guides both.<sup><a href="#ref-5">5</a></sup> The spin states of different branches are orthogonal, so the density of positions and the velocity of particle A are</p>
   <p class="formula">ρ = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>), &nbsp; v<sub>A</sub> = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>) w<sub>a</sub>(u<sub>A</sub>) / ρ,</p>
-  <p>where ρ<sub>a</sub> = |φ<sub>a</sub>|² and w<sub>a</sub> is the velocity field of branch a alone; the same holds for B. The velocity of A depends on u<sub>B</sub>, the position of the distant particle. The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random.</p>
+  <p>where ρ<sub>a</sub> = |φ<sub>a</sub>|² and w<sub>a</sub> is the velocity field of branch a alone; the same holds for B. The velocity of A depends on u<sub>B</sub>, the position of the distant particle. It also depends on B's setting, but only once B has passed its magnet; before that B's two branches coincide and the setting does not enter. The results on one side therefore do not depend on the setting on the other, and no signal can be sent.</p>
+  <p>The <em>conditional wave function</em> of particle B is the wave of the pair with A's position put in, Ψ(Q<sub>A</sub>, u<sub>B</sub>). It is what guides B, and it is what the picture shows on side B in this view, and the same for A.</p>
+  <p>The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random. That the starting positions follow |Ψ|² is a postulate of the theory (quantum equilibrium), as the Born rule is a postulate of the orthodox account. With it, the positions stay distributed as |Ψ|² at all later times, and the statistics are those of quantum mechanics.<sup><a href="#ref-8">8</a></sup></p>
   <p>Take the case in which one particle reaches its magnet well before the other, as with the default distances. The particle that reaches its magnet first goes up if it starts above the axis and down if it starts below. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). Paths cannot cross, so that particle goes up if it starts in the upper fraction of its packet given by the weight of the up branch. Its result follows from its own starting position and from the result on the other side. When the two screens are less than about 3 units apart in distance, the two packets divide at the same time and these simple rules no longer hold pair by pair; the paths are still fixed by the two starting positions and the statistics are unchanged. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
-  <p>The same two starting positions can give different results if the order of the magnets is reversed. With magnets at 0° and 60° and both particles starting slightly above their axes, the pair gives (+,−) when A is first and (−,+) when B is first. The statistics are the same in both orders, so no experiment shows which magnet acted first.</p>
-  <p>Both views give the same counts. One sampled pair serves both: the results are those of the paths, and the Orthodox picture shows the reduction that goes with them. Many Worlds is not shown in this app yet.</p>
+  <p>The same two starting positions can give different results if the order of the magnets is reversed. With magnets at 0° and 60° and both particles starting slightly above their axes, the pair gives (+,−) when A is first and (−,+) when B is first. The statistics are the same in both orders, so no experiment shows which magnet acted first. When the magnets are far apart, which one acts first depends on the frame of reference, and pilot-wave theory needs a definite order, that is a preferred frame of simultaneity, which no experiment can detect. The violation of Bell's inequalities seems to indicate that nature is not local for any realistic theory.</p>
+  <p>Both views give the same counts. One sampled pair serves both: the results are those of the paths, and the Orthodox picture shows the reduction that goes with them. In the Orthodox view the results are therefore not drawn afresh; the statistics are identical.</p>
 
   <h2>What the model assumes</h2>
   <ul>
@@ -141,7 +147,7 @@
     <li>Only the motion along each magnet axis is computed. Along the beam the particles move at constant speed.</li>
     <li>The magnet acts as an instantaneous kick: it gives the up and down components opposite momenta at one plane. The field inside the magnet is not modelled. With this idealisation the wave and the paths are exact.</li>
     <li>The packets spread as free Gaussian packets, by about 10 % over the default flight.</li>
-    <li>The guidance law is the usual one without the additional spin term that some formulations include; the statistics are the same.</li>
+    <li>The guidance law is the usual one without the additional spin term that some formulations include. That term has zero divergence, so it adds nothing to the change of the density and leaves the statistics unchanged.</li>
     <li>A screen absorbs its particle: the particle stops and that side of the wave is frozen. The detector itself is not modelled. A result is + when the particle reaches its screen on the up side of the axis. The branches are more than six widths apart there, so a particle reaches the wrong side in fewer than 1 pair in 1000. With both magnets at the same angle, a very long run can therefore show a pair with equal results.</li>
     <li>The picture of the wave on each side is the pair's wave seen from that side. In Pilot Wave it is the conditional wave: the branches of that side weighted by where the other particle is.</li>
     <li>Changing the view changes the picture, not the pair in flight or the counts.</li>
@@ -153,15 +159,15 @@
   <p>The correlations of an entangled pair are where quantum mechanics departs most clearly from the idea that each particle carries its own answers. A student can set the two angles, watch the counts build up, and see that they follow −cos Δφ and not the weaker correlation that local accounts allow.</p>
 
   <h2>What the experiment decides</h2>
-  <p>The experiment rules out every account in which each result depends only on local things. It does not decide between views that reproduce the quantum predictions: they give the same counts for every setting. They differ in what they say happens.</p>
+  <p>The experiment rules out every account in which each result depends only on that side's setting and on what the pair carries, with freely chosen settings and one result per measurement. It does not decide between views that reproduce the quantum predictions: they give the same counts for every setting. They differ in what they say happens.</p>
   <div class="trade">
     <div>
       <h3>Orthodox</h3>
-      <p>The wave function of the pair gives the probabilities of the results. When the first screen fires, it is reduced for both particles at once. The formalism does not say what the particles do before a screen fires.</p>
+      <p>The wave function of the pair gives the probabilities of the results. When the first screen fires, it is reduced for both particles at once, at any distance. The formalism does not say what the particles do before a screen fires.</p>
     </div>
     <div>
       <h3>Pilot Wave</h3>
-      <p>The particles have positions and the wave guides them. No branch disappears. The guidance of one particle depends on the position of the other, at any distance, and the results for given starting positions depend on which magnet is met first. Bell's result shows that this dependence cannot be removed from any account of this kind that agrees with the experiments.</p>
+      <p>The particles have positions and the wave guides them. No branch disappears. The guidance of one particle depends on the position of the other, at any distance, and for given starting positions the results depend on which magnet acts first, which needs a preferred frame. Bell's theorem shows that a dependence of this kind cannot be removed from any account that has definite results and agrees with the experiments.</p>
     </div>
   </div>
   <p>Neither view allows a signal to be sent with the magnets: on each side alone the results are half + and half −.</p>
@@ -173,9 +179,12 @@
     <li id="ref-3">A. Aspect, J. Dalibard and G. Roger, “Experimental test of Bell's inequalities using time-varying analyzers,” <i>Phys. Rev. Lett.</i> <b>49</b>, 1804–1807 (1982). <a href="https://doi.org/10.1103/PhysRevLett.49.1804">doi:10.1103/PhysRevLett.49.1804</a></li>
     <li id="ref-4">B. Hensen et al., “Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres,” <i>Nature</i> <b>526</b>, 682–686 (2015). <a href="https://doi.org/10.1038/nature15759">doi:10.1038/nature15759</a></li>
     <li id="ref-5">T. Norsen, “The pilot-wave perspective on spin,” <i>Am. J. Phys.</i> <b>82</b>, 337–348 (2014). <a href="https://doi.org/10.1119/1.4848217">doi:10.1119/1.4848217</a></li>
+    <li id="ref-6">S. J. Freedman and J. F. Clauser, “Experimental test of local hidden-variable theories,” <i>Phys. Rev. Lett.</i> <b>28</b>, 938 (1972). <a href="https://doi.org/10.1103/PhysRevLett.28.938">doi:10.1103/PhysRevLett.28.938</a></li>
+    <li id="ref-7">J. S. Bell, “On the problem of hidden variables in quantum mechanics,” <i>Rev. Mod. Phys.</i> <b>38</b>, 447 (1966). <a href="https://doi.org/10.1103/RevModPhys.38.447">doi:10.1103/RevModPhys.38.447</a></li>
+    <li id="ref-8">D. Dürr, S. Goldstein and N. Zanghì, “Quantum equilibrium and the origin of absolute uncertainty,” <i>J. Stat. Phys.</i> <b>67</b>, 843–907 (1992). <a href="https://doi.org/10.1007/BF01049004">doi:10.1007/BF01049004</a></li>
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.8.0"></script>
+<script type="module" src="js/app.js?v=2.9.0"></script>
 </body>
 </html>

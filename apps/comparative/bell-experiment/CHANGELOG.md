@@ -1,5 +1,15 @@
 # Bell Experiment — changelog
 
+## 2.9.0 · 2026-12-16
+Physics and Rationale text, step 7 of 7 from the ten-student review (items 8, 13), as read and decided by Pablo.
+- Where the half angle comes from, with bras and kets.
+- Bell's theorem with its three assumptions (local results, free choice of settings, one result per measurement). The experiments of 1972, 1982 (settings switched at fixed frequencies, not at random) and 2015 described exactly.
+- New section: is pilot-wave theory ruled out by Bell's theorem? No; how Bell came to the theorem; what Many Worlds and superdeterministic accounts give up.
+- Orthodox reduction stated as not local either.
+- Pilot Wave: the conditional wave function defined; why no signal can be sent; quantum equilibrium as a postulate; the preferred frame; "the violation of Bell's inequalities seems to indicate that nature is not local for any realistic theory" (Pablo's wording).
+- Why the omitted spin term does not change the statistics.
+- References added: Freedman and Clauser 1972; Bell 1966; Dürr, Goldstein and Zanghì 1992.
+
 ## 2.8.0 · 2026-12-15
 Accessibility and phone, step 6 of 7 from the ten-student review (items 10, 11, 14). The text step (two views, what Bell excludes) follows as 2.9.0, after Pablo has read it.
 - The colours at 90° are amber (+) and blue (−); they were lime and red, which readers with red-green colour vision confuse. Pablo's decision.
