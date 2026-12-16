@@ -1,11 +1,11 @@
 // Bell Experiment: the 3D scene. Port of the three.js part of the published React app
 // (bell.jsx) to a plain module. The model itself is in bell-engine.js.
 import * as THREE from 'three';
-import { KICK as KICK_DRAW } from './bell-engine.js?v=2.11.0';
+import { KICK as KICK_DRAW } from './bell-engine.js?v=2.12.0';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
-  lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
-} from './bell-engine.js?v=2.11.0';
+  lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
+} from './bell-engine.js?v=2.12.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -394,8 +394,8 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       cycle.hit[k] = true;
       const end = traj.pts[STEPS], r = run.result[k ? 'B' : 'A'];
       // a followed branch other than the path's end: the mark goes on the other side
-      const flip = (end.u > 0 ? 1 : -1) === r ? 1 : -1;
-      pool.add(flip * end.x, flip * end.y, (r === 1 ? colors.up : colors.dn).getHex());
+      const n = nHat(k ? run.phiB : run.phiA), same = (end.u > 0 ? 1 : -1) === r;
+      pool.add(same ? end.x : end.x - 2 * end.u * n.x, same ? end.y : end.y - 2 * end.u * n.y, (r === 1 ? colors.up : colors.dn).getHex());
     });
     if (cycle.hit[0] && cycle.hit[1] && !cycle.counted) {
       cycle.counted = true;
@@ -596,7 +596,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     // What each side looks like. Pilot Wave: the conditional wave of each side, given where
     // the other particle is. Orthodox: the wave function, reduced when a screen fires.
     const cs = conditionalAt(run, travel);
-    const stA = sideState(Math.min(travel, detDistA), detDistA), stB = sideState(Math.min(travel, detDistB), detDistB);
+    const { A: stA, B: stB } = pairState(travel, detDistA, detDistB);
     const pastMagA = travel >= detDistA - MAG_OFFSET, pastMagB = travel >= detDistB - MAG_OFFSET;
     const opposite = (inBranchOrOutcome, colors) => (inBranchOrOutcome > 0 ? colors.dn : colors.up);
     function look(side) {

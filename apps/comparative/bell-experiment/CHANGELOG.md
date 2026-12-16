@@ -1,5 +1,16 @@
 # Bell Experiment — changelog
 
+## 2.12.0 · 2026-12-16
+The two particles come from one decay point (Pablo's request).
+- Position state of the pair: across the beam the decay point (midpoint) is spread over 0.12 and the separation of the two particles starts at 0.02; they leave back to back, so each beam is a narrow cone from the decay point. Each particle now moves in both directions across the beam (was: along its magnet axis only). For each transverse component the wave of each branch is an exact Gaussian in (x_A, x_B); free flight, the magnet kicks and a stopped particle change only its complex 2×2 matrix and centres.
+- Consequence for Pilot Wave: each particle is guided by its conditional wave given the other particle's position, a narrow packet centred near the partner's position. The first particle goes up iff it is above the centre of that packet at its magnet (300 of 300 pairs, to 1 % of the packet width); its own side of the axis decides only about 60 %. The second goes up iff it is above the point that divides its conditional packet in the ratio of the branch weights (960 of 960 cases, both orders). Counts unchanged (Born statistics).
+- Order of the magnets: the same starts give different results when the order is reversed in about one pair in five at 0°/60°.
+- Python reference rewritten: closed form checked against an FFT solution of the Schrödinger equation for one branch (both kicks, one particle stopped; agreement 4e-14), and paths integrated with DOP853. Node tests: paths against Python (RK4 at dz 0.0025, < 3e-8), FFT velocity field, widths as masses 2m and m/2, continuity in four coordinates, both result rules, Born counts and KS on the beam and on the separation, beam inside the gap.
+- "Add 100 pairs" integrates at dz 0.02 (was 0.04; at 0.04 one result in 400 differed from a fine step, all at the dividing point).
+- Hit marks are mirrored across the axis plane when the counted branch differs from the path's end.
+- Physics tab: source, wave of the pair, conditional wave, the two rules, order dependence, assumptions (motion in both directions; a screen records only + or −). Quiz Q7 reworded for the conditional packet.
+- Tried and dropped: a ring at each particle's dividing point. The particle is a few hundredths from it, less than the size of its dot, so the ring could not be read.
+
 ## 2.11.0 · 2026-12-16
 The beam passes through the middle of each magnet (Pablo: particles were drawn going through a pole).
 - The magnet gap was 0.52 wide and the packet width at the magnet about 0.40, so about half the particles passed outside the gap. Packet width at the source 0.40 → 0.12; gap 0.52 → 1.0, which holds ±3.5 widths at the farthest magnet. Splitting at the screen unchanged (±1.6).

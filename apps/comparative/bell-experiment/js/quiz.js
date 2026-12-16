@@ -1,6 +1,6 @@
 // Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
 // A picture shows the settings only, never a result.
-import { singletProbs, SIG } from './bell-engine.js?v=2.11.0';
+import { singletProbs, SIG } from './bell-engine.js?v=2.12.0';
 
 export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle passes a magnet set at an angle and gives one of two results, + or −.';
 
@@ -66,12 +66,12 @@ export function bellQuestions() {
       explain: 'In the orthodox account the state (|↑↓⟩ − |↓↑⟩)/√2, with A written first and spin measured along 0°, becomes |↑↓⟩ when A gives +. Along an axis 60° away, spin down gives + with probability sin²(30°) = ¼. The reduction is instantaneous and does not depend on the distance, so it is not local either. Nothing travels: B\'s own results stay half + and half − when A\'s results are not known.',
     },
     {
-      question: 'Pilot Wave view. Particle A reaches its magnet, at 0°, first and goes up (+). Magnet B is at 60°, so B now goes up with probability ¼. In this view paths cannot cross. Particle B is just above the axis of its magnet when it arrives. Which way does it go?',
-      answer: 'down', caption: 'Particle B at its magnet. The dashed line marks the top quarter of its packet.',
-      answers: [{ id: 'up', label: 'Up: it is above the axis' }, { id: 'down', label: 'Down' }, { id: 'half', label: 'Up or down at random, half the time each' }, { id: 'three', label: 'Up or down at random, down three times out of four' }],
+      question: 'Pilot Wave view. Particle A reaches its magnet, at 0°, first and goes up (+). Magnet B is at 60°, so B now goes up with probability ¼. B is guided by its packet given where A is, and for a given position of A the paths of B cannot cross. Particle B arrives just above the centre of that packet. Which way does it go?',
+      answer: 'down', caption: 'Particle B at its magnet, in its packet given where A is. The dashed line marks the top quarter of that packet.',
+      answers: [{ id: 'up', label: 'Up: it is above the centre' }, { id: 'down', label: 'Down' }, { id: 'half', label: 'Up or down at random, half the time each' }, { id: 'three', label: 'Up or down at random, down three times out of four' }],
       settings: setup({ phiA: 0, phiB: 60, view: 'pilot-wave' }), draw: (c) => drawPacket(c),
-      plain: 'Down. Paths cannot cross, so the particles that go up are those in the top quarter of the packet, and B is below that line.',
-      explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. Paths cannot cross, so B goes up only if it lies in the upper ¼ of its packet, which starts 0.67 widths above the axis. Nothing is random at the magnet: the result follows from where B is and from what happened on side A. Had B reached its magnet well before A, the same particle would have gone up.',
+      plain: 'Down. The particles that go up are those in the top quarter of the packet, and B is below that line.',
+      explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. B goes up only if it lies in the upper ¼ of its packet given where A is, which starts 0.67 widths above the centre of that packet. Nothing is random at the magnet: the result follows from where B is, where A is, and what happened on side A. Had B reached its magnet well before A, the same particle could have gone up.',
     },
   ];
 }
@@ -122,7 +122,7 @@ export function drawSetup(canvas, { phiA, phiB, turning = false, firedA = false 
   g.fillText('Each arrow is the axis of a magnet, seen along the beam.', 180, 300);
   g.fillText('A particle goes up (+) or down (−) along that axis.', 180, 320);
 }
-// Side B at its magnet: the packet across the axis and the particle just above it.
+// Side B at its magnet: its packet given where A is, and the particle just above its centre.
 export function drawPacket(canvas) {
   const g = canvas.getContext('2d'), t = theme();
   g.fillStyle = t.bg; g.fillRect(0, 0, 360, 360);
@@ -130,13 +130,13 @@ export function drawPacket(canvas) {
   g.strokeStyle = t.line; g.lineWidth = 1; g.setLineDash([4, 4]);
   g.beginPath(); g.moveTo(40, yAxis); g.lineTo(330, yAxis); g.stroke(); g.setLineDash([]);
   g.fillStyle = t.dim; g.font = '12.5px Inter, Arial, sans-serif'; g.textAlign = 'left';
-  g.fillText('axis of magnet B', 222, yAxis + 16);
+  g.fillText('centre of the packet', 222, yAxis + 16);
   // density of the packet, drawn sideways
   g.beginPath(); g.moveTo(x0, yAxis - 3 * SIG * scale);
   for (let i = -60; i <= 60; i++) { const u = i / 20 * SIG; g.lineTo(x0 + 110 * Math.exp(-u * u / (2 * SIG * SIG)), yAxis - u * scale); }
   g.lineTo(x0, yAxis + 3 * SIG * scale); g.closePath();
   g.fillStyle = t.b + '33'; g.fill(); g.strokeStyle = t.b; g.lineWidth = 1.5; g.stroke();
-  g.fillStyle = t.dim; g.fillText('packet of particle B', x0 + 4, yAxis + 3 * SIG * scale + 18);
+  g.fillStyle = t.dim; g.fillText('packet of B, given where A is', x0 + 4, yAxis + 3 * SIG * scale + 18);
   // the top quarter of the packet: above 0.674 widths
   const yq = yAxis - 0.6745 * SIG * scale;
   g.strokeStyle = t.a; g.lineWidth = 1.5; g.setLineDash([6, 4]);
