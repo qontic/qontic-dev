@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.2.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.2.0';
-import { createBellScene, axisColors } from './scene.js?v=2.2.0';
+import { APP_RELEASE } from './release.js?v=2.2.1';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, firstSide } from './bell-engine.js?v=2.2.1';
+import { createBellScene, axisColors } from './scene.js?v=2.2.1';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.2.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.2.1';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -113,7 +113,7 @@ function noteOutcome(counts) {
   const n = counts.pp + counts.pm + counts.mp + counts.mm;
   if (!n) { lastOutcome = null; renderStory(); return; }
   const pair = scene.currentPair();
-  lastOutcome = { first: pair.first, a: pair.A.isUp ? '+' : '−', b: pair.B.isUp ? '+' : '−' };
+  lastOutcome = { first: pair.first, tie: pair.detDistA === pair.detDistB, a: pair.A.isUp ? '+' : '−', b: pair.B.isUp ? '+' : '−' };
   renderStory();
 }
 (() => {
@@ -134,7 +134,7 @@ const CAPTIONS = {
 function renderStory() {
   $('#viewCaption').innerHTML = CAPTIONS[state.interp];
   $('#liveLine').textContent = lastOutcome
-    ? `Last pair: ${lastOutcome.first} fired first. A gave ${lastOutcome.a}, B gave ${lastOutcome.b}.`
+    ? `Last pair: ${lastOutcome.tie ? 'both screens fired together' : `${lastOutcome.first} fired first`}. A gave ${lastOutcome.a}, B gave ${lastOutcome.b}.`
     : 'No pair counted yet.';
 }
 
@@ -144,11 +144,12 @@ function legend(el, colors) {
   el.innerHTML = `<span><i style="background:${hex(colors.up)}"></i>+ branch</span><span><i style="background:${hex(colors.dn)}"></i>− branch</span>`;
 }
 function renderTags() {
-  const first = firstSide(state.detDistA, state.detDistB);
+  const tie = state.detDistA === state.detDistB;
+  const first = tie ? null : firstSide(state.detDistA, state.detDistB);
   // .wide parts are dropped on phones (css)
-  $('#tagAText').innerHTML = `← A  φ = ${state.phiA}°<span class="wide">  distance ${state.detDistA.toFixed(1)}</span>`;
-  $('#tagBText').innerHTML = `B  φ = ${state.phiB}°<span class="wide">  distance ${state.detDistB.toFixed(1)}</span> →`;
-  const order = (isFirst) => (isFirst ? '★ <span class="wide">fires </span>first' : '<span class="wide">fires </span>second');
+  $('#tagAText').innerHTML = `A  φ = ${state.phiA}°<span class="wide">  distance ${state.detDistA.toFixed(1)}</span>`;
+  $('#tagBText').innerHTML = `B  φ = ${state.phiB}°<span class="wide">  distance ${state.detDistB.toFixed(1)}</span>`;
+  const order = (isFirst) => (tie ? 'same time' : isFirst ? '★ <span class="wide">fires </span>first' : '<span class="wide">fires </span>second');
   $('#tagAOrder').innerHTML = order(first === 'A');
   $('#tagBOrder').innerHTML = order(first === 'B');
   tagA.classList.toggle('first', first === 'A');
@@ -262,8 +263,9 @@ function shareUrl() {
 }
 
 // ---------------------------------------------------------------- quiz
-// A question puts the simulation in its own state, stopped, with an empty record.
-function prepareFor({ phiA, phiB, detDistA, detDistB, view }) {
+// "Watch it in the simulation" opens the simulation with the question's settings and an empty
+// record. Reading a question does not change the simulation.
+function applySettings({ phiA, phiB, detDistA, detDistB, view }) {
   stop();
   state.phiA = phiA; state.phiB = phiB; state.detDistA = detDistA; state.detDistB = detDistB; state.interp = view;
   scene.resetCamera();
@@ -274,8 +276,8 @@ function prepareFor({ phiA, phiB, detDistA, detDistB, view }) {
 mountQonticQuiz({
   panel: $('#quiz'), tab: $('.tabs [data-view="quiz"]'), simulationTab: $('.tabs [data-view="sim"]'),
   intro: QUIZ_INTRO, score: true, shareLink: true, shuffle: true,
-  questions: bellQuestions({ prepare: prepareFor }),
-  onWatch: () => start(),
+  questions: bellQuestions(),
+  onWatch: (q) => { applySettings(q.settings); start(); },
 });
 
 mountQonticMedia({
@@ -288,7 +290,7 @@ mountQonticMedia({
   endRecording: (was) => { if (!was) stop(); },
 });
 mountQonticShortcuts({
-  togglePlayback: () => (state.running ? stop() : start()),
+  togglePlayback: () => { if ($('[data-panel="sim"]').classList.contains('hidden')) return; if (state.running) stop(); else start(); },
   reset,
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });

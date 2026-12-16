@@ -1,5 +1,19 @@
 # Bell Experiment — changelog
 
+## 2.2.1 · 2026-12-15
+Bugs and wrong text from the ten-student review of 2.2.0. No design changes.
+- Reading a quiz question no longer changes the simulation. The question's settings are applied only by "Watch it in the simulation".
+- Quiz question 6 reworded: it says where the 25 comes from and asks about the real experiment. Its explanation gives the three-answer argument and names the free-choice assumption.
+- Physics tab: the rules "first particle goes up if it starts above the axis" and "second particle goes up if it starts in the upper fraction" hold when one magnet is met well before the other; said so. With screens less than about 3 units apart they fail for up to one pair in eight (statistics unchanged).
+- Physics tab: the 1982 and 2015 experiments described exactly (settings changed in flight; detection and locality loopholes closed together), and the free-choice assumption stated.
+- Equal screen distances: the labels say "same time" instead of marking A as first.
+- Dragging a screen now follows the pointer at every viewing angle (it ran up to three times ahead on a wide window), and the view is refitted after the drag.
+- The mark of the non-local change fades also when the run is stopped, and is no longer shown late or twice.
+- The picture is not redrawn while another tab is showing; the space bar no longer starts the hidden simulation.
+- Zoom range covers the default distance on narrow screens.
+- Labels on the picture lost their arrows, which pointed the wrong way after turning the view.
+- The caption below the picture is no longer announced by screen readers after every pair.
+
 ## 2.2.0 · 2026-12-15
 Quiz tab, on the shared quiz module.
 - Six questions: same axis; axes at right angles; 60° (75 opposite, not 67); turning the far magnet changes nothing on the near side; in Pilot Wave, where the second particle goes given its own position; and Bell's inequality in its simplest form (0°, 60°, 120°).

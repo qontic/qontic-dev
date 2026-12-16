@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.2.0">
+<link rel="stylesheet" href="css/bell.css?v=2.2.1">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -86,9 +86,9 @@
         </div>
       </section>
     </div>
-    <div class="story" id="story" aria-live="polite">
+    <div class="story" id="story">
       <p id="viewCaption"></p>
-      <p class="story-live" id="liveLine" aria-live="off"></p>
+      <p class="story-live" id="liveLine"></p>
     </div>
   </div>
 </section>
@@ -112,7 +112,7 @@
   <h2>Bell's inequality</h2>
   <p>Suppose that the result on each side depends only on that side's own setting and on whatever the pair carries from the source. Bell showed in 1964 that no such account can give the correlation above for every pair of angles.<sup><a href="#ref-1">1</a></sup> In the form of Clauser, Horne, Shimony and Holt, with two settings a, a′ on side A and two settings b, b′ on side B, any such account obeys<sup><a href="#ref-2">2</a></sup></p>
   <p class="formula">S = | C(a,b) − C(a,b′) + C(a′,b) + C(a′,b′) | ≤ 2.</p>
-  <p>For spin ½, quantum mechanics gives S = 2√2 ≈ 2.83 at a = 0°, a′ = 90°, b = 45°, b′ = 135°. Experiments agree with quantum mechanics, first with photons and settings changed during the flight,<sup><a href="#ref-3">3</a></sup> and since 2015 with the remaining loopholes closed.<sup><a href="#ref-4">4</a></sup></p>
+  <p>For spin ½, quantum mechanics gives S = 2√2 ≈ 2.83 at a = 0°, a′ = 90°, b = 45°, b′ = 135°. Experiments agree with quantum mechanics. In 1982 the settings were changed while the photons were in flight,<sup><a href="#ref-3">3</a></sup> and in 2015 the detection and locality loopholes were closed in one experiment.<sup><a href="#ref-4">4</a></sup> The argument also assumes that the settings are chosen freely, independently of what the pair carries.</p>
   <p>This app runs one pair of settings at a time. To obtain S, run the four combinations and combine the four counted correlations by hand.</p>
 
   <h2>The wave of the pair</h2>
@@ -125,7 +125,7 @@
   <p><b>Pilot Wave.</b> Each particle has a definite position at all times, and Ψ guides both.<sup><a href="#ref-5">5</a></sup> The spin states of different branches are orthogonal, so the density of positions and the velocity of particle A are</p>
   <p class="formula">ρ = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>), &nbsp; v<sub>A</sub> = Σ |c<sub>ab</sub>|² ρ<sub>a</sub>(u<sub>A</sub>) ρ<sub>b</sub>(u<sub>B</sub>) w<sub>a</sub>(u<sub>A</sub>) / ρ,</p>
   <p>where ρ<sub>a</sub> = |φ<sub>a</sub>|² and w<sub>a</sub> is the velocity field of branch a alone; the same holds for B. The velocity of A depends on u<sub>B</sub>, the position of the distant particle. The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random.</p>
-  <p>The particle that meets its magnet first goes up if it starts above the axis and down if it starts below. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). Paths cannot cross, so that particle goes up if it starts in the upper fraction of its packet given by the weight of the up branch. Its result follows from its own starting position and from the result on the other side. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
+  <p>Take the case in which one magnet is met well before the other, as with the default distances. The particle that meets its magnet first goes up if it starts above the axis and down if it starts below. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). Paths cannot cross, so that particle goes up if it starts in the upper fraction of its packet given by the weight of the up branch. Its result follows from its own starting position and from the result on the other side. When the two screens are less than about 3 units apart in distance, the two packets divide at the same time and these simple rules no longer hold pair by pair; the paths are still fixed by the two starting positions and the statistics are unchanged. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
   <p>The same two starting positions can give different results if the order of the magnets is reversed. With magnets at 0° and 60° and both particles starting slightly above their axes, the pair gives (+,−) when A is first and (−,+) when B is first. The statistics are the same in both orders, so no experiment shows which magnet acted first.</p>
   <p>Both views give the same counts. One sampled pair serves both: the results are those of the paths, and the Orthodox picture shows the reduction that goes with them. Many Worlds is not shown in this app yet.</p>
 
@@ -136,7 +136,7 @@
     <li>The magnet acts as an instantaneous kick: it gives the up and down components opposite momenta at one plane. The field inside the magnet is not modelled. With this idealisation the wave and the paths are exact.</li>
     <li>The packets spread as free Gaussian packets, by about 10 % over the default flight.</li>
     <li>The guidance law is the usual one without the additional spin term that some formulations include; the statistics are the same.</li>
-    <li>A screen absorbs its particle: the particle stops and that side of the wave is frozen. The detector itself is not modelled. A result is + when the particle lands on the up side of the axis. The branches are more than six widths apart there, so a particle on the wrong side happens less than once in a thousand pairs.</li>
+    <li>A screen absorbs its particle: the particle stops and that side of the wave is frozen. The detector itself is not modelled. A result is + when the particle lands on the up side of the axis. The branches are more than six widths apart there, so a particle lands on the wrong side in fewer than 1 pair in 1000. With both magnets at the same angle, a very long run can therefore show a pair with equal results.</li>
     <li>The picture of the wave on each side is the pair's wave seen from that side. In Pilot Wave it is the conditional wave: the branches of that side weighted by where the other particle is.</li>
     <li>Changing the view changes the picture, not the pair in flight or the record.</li>
   </ul>
@@ -170,6 +170,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.2.0"></script>
+<script type="module" src="js/app.js?v=2.2.1"></script>
 </body>
 </html>

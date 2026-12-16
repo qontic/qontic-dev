@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
-} from './bell-engine.js?v=2.2.0';
+} from './bell-engine.js?v=2.2.1';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 52;
@@ -379,11 +379,17 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // ---- pointer: drag a screen along the beam, drag elsewhere to orbit, wheel to zoom
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  let draggingDet = null, dragStartX = 0, dragStartDist = 0, orbit = null;
-  function screenDxToWorldDz(dx) {
-    const right = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(cam.target, camera.position).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
-    const unitsPerPx = 2 * cam.r * Math.tan(camera.fov * Math.PI / 360) / (host.clientWidth || 1);
-    return right.z * dx * unitsPerPx * 3.5;
+  let draggingDet = null, dragStartZ = null, dragStartDist = 0, orbit = null;
+  // z of the point on the beam axis that is closest to the ray under the pointer
+  const axisDir = new THREE.Vector3(0, 0, 1);
+  function beamZUnder(e) {
+    const rect = host.getBoundingClientRect();
+    ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const o = raycaster.ray.origin, d = raycaster.ray.direction;
+    const b = d.dot(axisDir), denom = 1 - b * b;
+    if (denom < 0.02) return null; // looking along the beam: the pointer does not fix a z
+    return (o.dot(axisDir) - b * o.dot(d)) / denom;
   }
   function hitTest(e) {
     const rect = host.getBoundingClientRect();
@@ -397,7 +403,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     if ((e.button ?? 0) === 0) {
       const which = hitTest(e);
       if (which) {
-        draggingDet = which; dragStartX = e.clientX;
+        draggingDet = which; dragStartZ = beamZUnder(e);
         dragStartDist = which === 'A' ? state.detDistA : state.detDistB;
         host.setPointerCapture(e.pointerId); host.style.cursor = 'ew-resize';
         return;
@@ -408,8 +414,9 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   }
   function onMove(e) {
     if (draggingDet) {
-      const dz = screenDxToWorldDz(e.clientX - dragStartX);
-      const d = clamp(dragStartDist + (draggingDet === 'A' ? -1 : 1) * dz, DIST_MIN, DIST_MAX);
+      const z = beamZUnder(e);
+      if (z === null || dragStartZ === null) return;
+      const d = clamp(dragStartDist + (draggingDet === 'A' ? -1 : 1) * (z - dragStartZ), DIST_MIN, DIST_MAX);
       api.setDistance(draggingDet, Math.round(d * 10) / 10);
       return;
     }
@@ -430,14 +437,16 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     updateCam();
   }
   function onUp(e) {
+    const wasDragging = draggingDet;
     draggingDet = null; orbit = null;
+    if (wasDragging && !userMoved) fitCamera();
     if (host.hasPointerCapture(e.pointerId)) host.releasePointerCapture(e.pointerId);
     host.style.cursor = 'grab';
   }
   function onWheel(e) {
     e.preventDefault();
     userMoved = true;
-    cam.r = clamp(cam.r * (e.deltaY > 0 ? 1.10 : 0.91), 3, 50);
+    cam.r = clamp(cam.r * (e.deltaY > 0 ? 1.10 : 0.91), 3, 80);
     updateCam();
   }
   const onContext = (e) => e.preventDefault();
@@ -482,7 +491,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
     lastTime = now;
     if (state.running) advance(state.speed * dt * 60);
-    draw();
+    if (host.clientWidth > 0) draw();
   }
   // Advance the clock by `ticks` (one tick is 1/60 s at speed 1).
   function advance(ticks) {
@@ -562,10 +571,12 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
 
     // optional cue. Orthodox: the first screen fires. Pilot Wave: the first particle has taken
     // a branch at its magnet (the wave that guides the other one has changed).
-    if (state.showNLCue) {
+    {
+      // each moment is marked once per pair, and only if the mark is on when it happens
       const firstIn = firstIsA ? cs.A.inBranch : cs.B.inBranch;
-      if (orthodox && firstLanded && !cycle.cueDetected) { cycle.cueDetected = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'detected'; }
-      if (!orthodox && Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = 'branch'; }
+      const flashNow = (kind) => { if (state.showNLCue && cycle.flash === 0) { cycle.flash = 1; cycle.flashFrom = run.first; cycle.flashKind = kind; } };
+      if (firstLanded && !cycle.cueDetected) { cycle.cueDetected = true; if (orthodox) flashNow('detected'); }
+      if (Math.abs(firstIn) > 0.9 && !cycle.cueBranch) { cycle.cueBranch = true; if (!orthodox) flashNow('branch'); }
     }
     {
       const fromA = cycle.flashFrom === 'A';
@@ -608,7 +619,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       flashFrom: cycle.flashFrom,
       flashKind: cycle.flashKind,
     });
-    if (cycle.flash > 0 && state.running) cycle.flash *= 0.965;
+    if (cycle.flash > 0) cycle.flash *= 0.965;
   }
 
   const api = {

@@ -1,21 +1,22 @@
 // Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
 // A picture shows the settings only, never a result.
-import { singletProbs, SIG } from './bell-engine.js?v=2.2.0';
+import { singletProbs, SIG } from './bell-engine.js?v=2.2.1';
 
 export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle meets a magnet set at an angle and gives + or −.';
 
 const pct = (x) => Math.round(x * 100);
 const opposite = (a, b) => { const p = singletProbs(a, b); return pct(p.pm + p.mp); };
 
-// app: { prepare({ phiA, phiB, detDistA, detDistB, view }) } puts the simulation in that state, stopped, with an empty record.
-export function bellQuestions(app) {
-  const setup = (s) => () => app.prepare({ detDistA: 7, detDistB: 14, view: 'orthodox', ...s });
+// Each question carries `settings`: the state "Watch it in the simulation" opens. Looking at a
+// question does not touch the simulation.
+export function bellQuestions() {
+  const setup = (s) => ({ detDistA: 7, detDistB: 14, view: 'orthodox', ...s });
   return [
     {
       question: 'Both magnets are set at 0°. Particle A gives +. What does particle B give?',
       answer: 'minus', caption: 'Magnet A at 0°, magnet B at 0°.',
       answers: [{ id: 'minus', label: 'Always −' }, { id: 'plus', label: 'Always +' }, { id: 'half', label: '+ or −, half the time each' }, { id: 'mostly', label: '− three times out of four' }],
-      prepare: setup({ phiA: 0, phiB: 0 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 0 }),
+      settings: setup({ phiA: 0, phiB: 0 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 0 }),
       plain: 'Always −. With the same axis on both sides, the two results are always opposite.',
       explain: 'In the singlet state the total spin is zero along every axis, so P(+,+) = P(−,−) = ½ sin²(Δφ/2) = 0 for Δφ = 0. Either side alone still gives + half the time.',
     },
@@ -23,7 +24,7 @@ export function bellQuestions(app) {
       question: 'Magnet A is at 0°, magnet B at 90°. Particle A gives +. What does particle B give?',
       answer: 'half', caption: 'Magnet A at 0°, magnet B at 90°.',
       answers: [{ id: 'minus', label: 'Always −' }, { id: 'plus', label: 'Always +' }, { id: 'half', label: '+ or −, half the time each' }, { id: 'mostly', label: '− three times out of four' }],
-      prepare: setup({ phiA: 0, phiB: 90 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90 }),
+      settings: setup({ phiA: 0, phiB: 90 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90 }),
       plain: 'Half and half. With the axes at right angles, A\'s result says nothing about B\'s.',
       explain: 'All four joint results have probability ¼ at Δφ = 90°, and the correlation −cos Δφ is zero.',
     },
@@ -31,7 +32,7 @@ export function bellQuestions(app) {
       question: 'Magnet A is at 0°, magnet B at 60°. Out of 100 pairs, in about how many are the two results opposite?',
       answer: 'q75', caption: 'Magnet A at 0°, magnet B at 60°.',
       answers: [{ id: 'q100', label: 'About 100' }, { id: 'q75', label: 'About 75' }, { id: 'q67', label: 'About 67' }, { id: 'q50', label: 'About 50' }],
-      prepare: setup({ phiA: 0, phiB: 60 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 60 }),
+      settings: setup({ phiA: 0, phiB: 60 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 60 }),
       plain: `About ${opposite(0, 60)}. The fraction of opposite results is cos²(Δφ/2), not a straight line between 100 at 0° and 0 at 180°.`,
       explain: 'P(+,−) + P(−,+) = cos²(30°) = 0.75. The straight line would give 67. The difference between 75 and 67 is where Bell\'s inequality comes from: see the last question.',
     },
@@ -39,7 +40,7 @@ export function bellQuestions(app) {
       question: 'While the pairs are in flight, magnet B is turned from 0° to 90°. Magnet A stays at 0°. What happens to the fraction of + results on side A?',
       answer: 'same', caption: 'Magnet A at 0°. Magnet B is turned to 90°.', watch: false,
       answers: [{ id: 'same', label: 'Nothing: it stays at one half' }, { id: 'up', label: 'It goes up' }, { id: 'down', label: 'It goes down' }, { id: 'flip', label: 'Every + on side A becomes a −' }],
-      prepare: setup({ phiA: 0, phiB: 90 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90, turning: true }),
+      settings: setup({ phiA: 0, phiB: 90 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90, turning: true }),
       plain: 'Nothing. Side A gives + half the time whatever is done on side B.',
       explain: 'P(A = +) = P(+,+) + P(+,−) = ½ for every Δφ. The setting of one magnet cannot be read from the results on the other side, so the pair cannot carry a signal. The correlation shows only when the two records are compared.',
     },
@@ -47,17 +48,17 @@ export function bellQuestions(app) {
       question: 'Pilot Wave view. Magnet A at 0° is met first and particle A goes up (+). Magnet B is at 60°. Particle B is just above the axis of its magnet when it arrives. Which way does B go?',
       answer: 'down', caption: 'Particle B at its magnet, just above the axis. A has already gone up.',
       answers: [{ id: 'up', label: 'Up: it is above the axis' }, { id: 'down', label: 'Down' }, { id: 'half', label: 'Up or down at random, half the time each' }, { id: 'three', label: 'Up or down at random, down three times out of four' }],
-      prepare: setup({ phiA: 0, phiB: 60, view: 'pilot-wave' }), draw: (c) => drawPacket(c),
+      settings: setup({ phiA: 0, phiB: 60, view: 'pilot-wave' }), draw: (c) => drawPacket(c),
       plain: 'Down. After A has gone up, the wave that guides B has a small up branch and a large down branch, and only the particles in the top quarter of the packet go up.',
       explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. Paths cannot cross, so B goes up only if it lies in the upper ¼ of its packet, which starts 0.67 widths above the axis. Nothing is random at the magnet: the result follows from where B is and from what happened on side A. Had B met its magnet first, the same particle would have gone up.',
     },
     {
-      question: 'Suppose each particle left the source already carrying its answer for every angle, opposite to its partner\'s. Then the pairs that agree at 0° and 120° can be no more than those that agree at 0° and 60° plus those that agree at 60° and 120°: at most 25 + 25 = 50 in 100. Magnet A at 0°, magnet B at 120°: in about how many of 100 pairs are the results the same?',
+      question: 'Suppose each particle left the source already carrying a fixed answer, + or −, for every angle, opposite to its partner\'s. With magnets 60° apart the results are the same in 25 of 100 pairs (previous question: 75 opposite). Then with magnet A at 0° and magnet B at 120° the results could be the same in at most 25 + 25 = 50 of 100 pairs. In the real experiment, in about how many of 100 pairs are they the same?',
       answer: 's75', caption: 'Magnet A at 0°, magnet B at 120°.',
       answers: [{ id: 's25', label: 'About 25' }, { id: 's50', label: 'About 50' }, { id: 's75', label: 'About 75' }, { id: 's100', label: 'About 100' }],
-      prepare: setup({ phiA: 0, phiB: 120 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 120 }),
+      settings: setup({ phiA: 0, phiB: 120 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 120 }),
       plain: `About ${100 - opposite(0, 120)}: more than the 50 that carried answers allow.`,
-      explain: 'P(same) = sin²(60°) = 0.75, while 60° apart it is sin²(30°) = 0.25. A pair that agrees at 0° and 120° has different answers on particle A for 0° and for 120°. A\'s answer for 60° equals one of the two, so that pair also agrees either at 0° and 60° or at 60° and 120°: hence the limit 25 + 25. Quantum mechanics and the experiments exceed it. This is Bell\'s inequality in its simplest form: no account in which each particle carries its own answers, unaffected by the distant magnet, can give these counts.',
+      explain: 'P(same) = sin²(60°) = 0.75. Why carried answers allow at most 50: call a, b, c the answers particle A carries for 0°, 60° and 120°; its partner carries the opposite ones. The results at 0° and 120° are the same when a and c differ. Then b, which can only be + or −, differs from a or from c, so that pair would also give the same results at 0° and 60° or at 60° and 120°: at most 25 + 25. Quantum mechanics and the experiments exceed the limit. This is Bell\'s inequality in its simplest form; the argument assumes that the magnet angles are chosen freely, independently of what the pair carries. The inequality in the Physics tab (CHSH) is the same idea with four angles.',
     },
   ];
 }
