@@ -1,10 +1,10 @@
 // Weak Position Measurement: questions for the Quiz tab (shared/qontic-quiz.js) and their still
 // pictures. A picture shows the pointer packets of the setting, never a record. The numbers in
 // the answers are computed from the model when the page loads.
-import { createModel, gauss, channelLetter } from './engine.js?v=2.6.0';
-import { regionCss } from './view.js?v=2.6.0';
+import { createModel, gauss, channelLetter } from './engine.js?v=2.6.1';
+import { regionCss } from './view.js?v=2.6.1';
 
-export const QUIZ_INTRO = 'A system moves through four position regions. A first interaction shifts a pointer by an amount set by the region. A second interaction copies the pointer into a record, one channel for each region.';
+export const QUIZ_INTRO = 'A system moves through four position regions. A first interaction shifts a pointer by an amount set by the region. A second interaction copies the pointer into a record, one channel for each region. Afterwards a sharp measurement of the system\'s position tells which region it went through; some questions compare the record with that measurement.';
 
 const pct = (x) => Math.round(x * 100);
 const agree = (over) => pct(createModel(over).agreementProbability());
@@ -23,17 +23,17 @@ export function measurementQuestions(app) {
   const many = [{ id: 'all', label: 'In nearly all' }, { id: 'most', label: 'In about two out of three' }, { id: 'chance', label: 'In about one out of four' }, { id: 'none', label: 'In none' }];
   return [
     {
-      question: 'The interaction is weak: neighbouring pointer packets overlap strongly. Out of 100 runs, in about how many does the record name the region the system was in?',
+      question: 'The interaction is weak: neighbouring pointer packets overlap strongly. Out of 100 runs, in about how many does the record agree with the sharp position measurement?',
       answer: 'most', answers: many, caption: 'Pointer packets, one for each region. Strength 1, instant interaction.',
       prepare: setup(SETTINGS.weak), draw: picture(SETTINGS.weak),
-      plain: `In about ${nWeak}. The record is right more often than a guess (25), but far from always.`,
-      explain: 'The record tells which interval the pointer is in. When the packets overlap, a pointer that belongs to one region is often found in the interval of its neighbour. This is what makes the measurement weak.',
+      plain: `In about ${nWeak}. The two agree more often than a guess would (25), but far from always.`,
+      explain: 'The record tells which interval the pointer is in. When the packets overlap, the pointer packet that goes with one region reaches into the interval of its neighbour, so the record often names the neighbouring channel. This is what makes the measurement weak.',
     },
     {
-      question: 'The interaction is made three times stronger. The pointer packets no longer overlap. Out of 100 runs, in about how many does the record name the region the system was in?',
+      question: 'The interaction is made three times stronger. The pointer packets no longer overlap. Out of 100 runs, in about how many does the record now agree with the sharp position measurement?',
       answer: 'all', answers: many, caption: 'Pointer packets, one for each region. Strength 3, instant interaction.',
       prepare: setup(SETTINGS.sharp), draw: picture(SETTINGS.sharp),
-      plain: `In about ${nSharp}. With the packets apart, the pointer interval tells the region.`,
+      plain: `In about ${nSharp}. With the packets apart, the pointer interval matches the region.`,
       explain: 'Nothing else changed: same system, same regions, same readout. The separation of the pointer packets compared with their width is what turns the interaction into a sharp measurement.',
     },
     {
@@ -45,12 +45,12 @@ export function measurementQuestions(app) {
       explain: `The weights of the channels are the integrals of |Ψ|² over the regions: ${wSharp.map((v, q) => `${channelLetter(q)} ${(100 * v).toFixed(1)}%`).join(', ')}. All three views give these numbers.`,
     },
     {
-      question: 'The strong interaction now lasts 1.5 time units, and the system keeps moving while it is on. Does the record still name the region in nearly every run?',
+      question: 'The strong interaction now lasts 1.5 time units, and the system keeps moving while it is on. Does the record still agree with the sharp position measurement in nearly every run?',
       answer: 'less', caption: 'Pointer packets, one for each region. Strength 3; the interaction lasts 1.5.',
       answers: [{ id: 'less', label: 'No: clearly fewer runs' }, { id: 'same', label: 'Yes: nothing changes' }, { id: 'never', label: 'No: it is now a guess' }, { id: 'better', label: 'Yes, and more often than before' }],
       prepare: setup(SETTINGS.slow), draw: picture(SETTINGS.slow, 'interaction lasts 1.5'),
-      plain: `It names the region in about ${nSlow} runs out of 100, down from ${nSharp}.`,
-      explain: 'A part of the wave that crosses a region boundary while the interaction is on is shifted by an average of two values. It ends between two pointer packets, and the record may name the neighbour. The region is taken at the middle of the interaction.',
+      plain: `They agree in about ${nSlow} runs out of 100, down from ${nSharp}.`,
+      explain: 'A part of the wave that crosses a region boundary while the interaction is on is shifted by an average of two values. It ends between two pointer packets, and the record may name the neighbouring channel. The regions are those the system occupies at the middle of the interaction.',
     },
     {
       question: 'Pilot Wave view. The readout has ended and the configuration is in channel C. What has happened to the parts of the wave in channels A, B and D?',

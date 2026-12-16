@@ -1,5 +1,10 @@
 # Weak Position Measurement: changelog
 
+## 2.6.1 (2026-12-16): quiz wording that holds in every view
+
+- Questions 1, 2 and 4 asked how often "the record names the region the system was in". That has a meaning only in Pilot Wave, where the system has an actual position; in Orthodox and Many Worlds there is no such fact before a measurement (Pablo). They now ask how often the record agrees with a sharp measurement of the system's position made afterwards, which the introduction describes. The interactions do not disturb X, so that measurement finds the region the system went through, and the numbers are unchanged (about 64, 97 and 84 out of 100).
+- Quiz text only; nothing else changed.
+
 ## 2.6.0 (2026-12-16): Records column, bars only
 
 - First change brought back after 2.5.0, on its own. A column to the right of the picture, as high as it and minimisable: the number of runs and one bar per record channel, with its count and percentage. A white mark on each bar shows the predicted share.
