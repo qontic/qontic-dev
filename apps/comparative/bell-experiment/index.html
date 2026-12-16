@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.15.0">
+<link rel="stylesheet" href="css/bell.css?v=2.15.1">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -57,7 +57,7 @@
         <label class="control-row" title="Brightness of the wave">
           <span>Wave brightness</span><input id="waveBright" type="range" min="0.2" max="4" step="0.05" value="1" aria-label="Wave brightness"><output id="waveBrightOut">1.00</output>
         </label>
-        <div class="toggle-row" title="Off: each screen shows only the hit of the last pair. On: the hits of earlier pairs stay too (up to 60 on each screen)."><span>Keep all hits on the screens</span><button class="toggle" type="button" data-toggle="keepHits" aria-pressed="false" aria-label="Keep all hits on the screens"></button></div>
+        <div class="toggle-row" title="Off: the screens are cleared when a new pair is emitted, so they show only the hits of the pair in flight. On: the hits of earlier pairs stay too (up to 60 on each screen)."><span>Keep all hits on the screens</span><button class="toggle" type="button" data-toggle="keepHits" aria-pressed="false" aria-label="Keep all hits on the screens"></button></div>
         <div class="toggle-row" data-only="pilot-wave"><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Particles and paths"></button></div>
         <div class="toggle-row" title="Draws a line and a label at the moment the far side changes: when the first screen fires (Orthodox) or when the first particle takes a branch at its magnet (Pilot Wave)."><span>Mark the non-local change</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the non-local change"></button></div>
       </div>
@@ -199,6 +199,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.15.0"></script>
+<script type="module" src="js/app.js?v=2.15.1"></script>
 </body>
 </html>

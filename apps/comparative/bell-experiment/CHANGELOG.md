@@ -1,5 +1,10 @@
 # Bell Experiment — changelog
 
+## 2.15.1 · 2026-12-16
+The screens are cleared when a new pair is emitted (Pablo: otherwise confusing).
+- With "Keep all hits on the screens" off (the default), each screen shows only the hit of the pair in flight: nothing until its particle lands. The hits are still kept, and turning the option on shows them all.
+- Checks: 8-check hits script (landed pair shows its hits, cleared at the next emission, all five back with the option on, cleared again with it off, first screen only after it fires, counts unchanged) and all suites pass.
+
 ## 2.15.0 · 2026-12-16
 Each screen shows only the hit of the last pair, by default (Pablo).
 - New Display option "Keep all hits on the screens" (off by default): on, the hits of earlier pairs stay too (up to 60 per screen, as before). The hits are kept while it is off, so turning it on brings them back. Counts are unaffected.
