@@ -4,12 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.10.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide, conditionalWeights } from './bell-engine.js?v=2.10.0';
-import { createBellScene, axisColors } from './scene.js?v=2.10.0';
-import { mountWorldSplit } from './mw-split.js?v=2.10.0';
+import { APP_RELEASE } from './release.js?v=2.11.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide, conditionalWeights } from './bell-engine.js?v=2.11.0';
+import { createBellScene, axisColors } from './scene.js?v=2.11.0';
+import { mountWorldSplit } from './mw-split.js?v=2.11.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.10.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.11.0';
 
 mountQonticShell({
   title: 'Bell Experiment',

@@ -100,8 +100,8 @@ function erf(x) { // Abramowitz-Stegun 7.1.26, |error| < 1.5e-7
   }
   check('second particle: the result follows from its own start (quantile rule, 16 cases)', ruleOk, lines.join('; '));
   // The same starts give different results when the order of the magnets is swapped.
-  const ab = sampleRun({ phiA: 0, phiB: 60, detDistA: 7, detDistB: 14, x0A: 0.1, x0B: 0.1 });
-  const ba = sampleRun({ phiA: 0, phiB: 60, detDistA: 14, detDistB: 7, x0A: 0.1, x0B: 0.1 });
+  const ab = sampleRun({ phiA: 0, phiB: 60, detDistA: 7, detDistB: 14, x0A: 0.03, x0B: 0.03 });
+  const ba = sampleRun({ phiA: 0, phiB: 60, detDistA: 14, detDistB: 7, x0A: 0.03, x0B: 0.03 });
   check('same starts, order swapped: (+,-) becomes (-,+)', ab.key === 'pm' && ba.key === 'mp', `${ab.key} ${ba.key}`);
   let opp = true; const rnd = seededRandom(77);
   for (let i = 0; i < 300; i++) for (const [dA, dB] of [[7, 14], [8, 8], [9, 8.5]]) {

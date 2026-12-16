@@ -3,7 +3,7 @@
 import numpy as np, json
 from scipy.integrate import solve_ivp
 from scipy.stats import norm
-SIG, KICK, MAG, ZR = 0.40, 1.6, 3.0, 30.0
+SIG, KICK, MAG, ZR = 0.12, 1.6, 3.0, 30.0
 KAPPA = KICK/MAG
 def W(phiA, phiB):
     d = np.radians(phiA-phiB); pp = .5*np.sin(d/2)**2; pm = .5*np.cos(d/2)**2
@@ -36,7 +36,7 @@ def run(x0A, x0B, phiA, phiB, dA, dB, zs=None):
         sol = solve_ivp(f, (z0, z1), y, rtol=1e-11, atol=1e-13, method='DOP853')
         y = sol.y[:, -1]; out[z1] = y.copy()
     return y, out
-cases = [(0.31,-0.12,0,90,7,14),(0.10,0.10,0,60,7,14),(0.10,0.10,0,60,14,7),(-0.25,0.45,30,150,7,7),(0.05,-0.6,10,135,6,8),(0.6,0.3,0,0,9,12),(-0.02,0.33,0,22.5,12,5)]
+cases = [(0.093,-0.036,0,90,7,14),(0.03,0.03,0,60,7,14),(0.03,0.03,0,60,14,7),(-0.075,0.135,30,150,7,7),(0.015,-0.18,10,135,6,8),(0.18,0.09,0,0,9,12),(-0.006,0.099,0,22.5,12,5)]
 res = []
 for c in cases:
     y, out = run(*c, zs=[5., 9.])
@@ -52,6 +52,6 @@ json.dump(dict(traj=res, rule=rule), open('../python-reference.json', 'w'), inde
 print(json.dumps(res[1]), json.dumps(res[2])); print(rule)
 # check the rule itself against the integration
 for r in rule:
-    for off in (-0.02, 0.02):
-        y, _ = run(0.2, r['thrAup']+off, 0, r['phiB'], 7, 14); print(r['phiB'], off, 'B up' if y[1] > 0 else 'B down', end=' | ')
+    for off in (-0.006, 0.006):
+        y, _ = run(0.06, r['thrAup']+off, 0, r['phiB'], 7, 14); print(r['phiB'], off, 'B up' if y[1] > 0 else 'B down', end=' | ')
     print()

@@ -25,7 +25,8 @@
 // non-locality. This is the usual guidance law without the spin term, as in Bell's and
 // Norsen's treatments.
 
-export const SIG = 0.40;        // width (standard deviation of the density) of the packet at the source
+export const SIG = 0.12;        // width (standard deviation of the density) of the packet at the source;
+                                // narrow enough that the beam passes through the magnet gap
 export const KICK = 1.6;        // distance of each branch centre from the axis at the screen
 export const MAG_OFFSET = 3.0;  // the magnet sits this far in front of its screen
 export const Z_R = 30.0;        // spreading length: sigma grows by sqrt(2) over this distance

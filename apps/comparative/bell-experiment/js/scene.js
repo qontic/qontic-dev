@@ -1,16 +1,18 @@
 // Bell Experiment: the 3D scene. Port of the three.js part of the published React app
 // (bell.jsx) to a plain module. The model itself is in bell-engine.js.
 import * as THREE from 'three';
-import { KICK as KICK_DRAW } from './bell-engine.js?v=2.10.0';
+import { KICK as KICK_DRAW } from './bell-engine.js?v=2.11.0';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, sideState, SIG,
-} from './bell-engine.js?v=2.10.0';
+} from './bell-engine.js?v=2.11.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
-const N_SLABS = 52;
+const N_SLABS = 104;
 const SLAB_H = 2.8;
 const K_WAVE = 3.2;
+// Length of the drawn packet along the beam (display only; the model has no longitudinal width).
+const PACKET_LEN = 0.75;
 const N_HITS = 60;
 
 // Colours of the two results follow the magnet's own angle: cyan / violet at 0 degrees,
@@ -86,12 +88,19 @@ const slabFrag = `
       col=mix(uColorDn*0.12, uColorDn, cp);
     }
 
-    if(dens<0.08) discard;
-    float d2=dens*dens;
-    float alpha=d2*vig*uBright*7.0;
+    // The beam is narrow (it fits in the magnet gap), so the density is drawn with alpha
+    // proportional to |psi|^2, which shows its tails, plus a faint halo three widths wide
+    // that only marks where the packet is.
+    float halo=0.0;
+    if(uIsPost < 0.5) halo=g2(x,y,0.0,0.0,uSigXY*3.0);
+    else if(uIsPost < 1.5) halo=max(g2(x,y,uCUpX,uCUpY,uSigXY*3.0)*uAmpUp, g2(x,y,uCDnX,uCDnY,uSigXY*3.0)*uAmpDown);
+    else if(uIsPost < 2.5) halo=g2(x,y,uCUpX,uCUpY,uSigXY*3.0);
+    else halo=g2(x,y,uCDnX,uCDnY,uSigXY*3.0);
+    halo*=gzV;
+    float alpha=dens*vig*uBright*2.2 + halo*vig*uBright*0.10;
     alpha=clamp(alpha,0.0,uAlphaMax);
-    if(alpha<0.005) discard;
-    gl_FragColor=vec4(col*(0.5+0.5*dens)*uBright*uGain, alpha);
+    if(alpha<0.004) discard;
+    gl_FragColor=vec4(col*(0.55+0.45*dens)*uBright*uGain*1.3, alpha);
   }
 `;
 
@@ -205,7 +214,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // The group is rotated about z so that its local +y is the measurement axis.
   function makeMagnet(yokeColor) {
     const grp = new THREE.Group();
-    const W = 1.6, H = 0.5, D = 0.42, GAP = 0.52;
+    const W = 1.6, H = 0.5, D = 0.42, GAP = 1.0; // the beam (3.5 widths) fits in the gap
     const yOff = GAP / 2 + H / 2;
     const poles = { up: [], dn: [] };
 
@@ -286,7 +295,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
 
   // ---- wave packets: stacks of transparent slabs, shaded with the two branches
   const baseUniforms = {
-    uSigXY: { value: SIG * 1.1 }, uSigZ: { value: SIG * 1.5 },
+    uSigXY: { value: SIG * 1.1 }, uSigZ: { value: PACKET_LEN },
     uCUpX: { value: 0 }, uCUpY: { value: 0 }, uCDnX: { value: 0 }, uCDnY: { value: 0 },
     uWz: { value: 0 }, uSlabZ: { value: 0 }, uIsPost: { value: 0 },
     uBright: { value: 0.55 }, uAlphaMax: { value: 0.32 }, uGain: { value: 1 },
@@ -504,7 +513,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       u.uWz.value = wZ;
       u.uIsPost.value = look.isPost;
       u.uBright.value = 0.55 * state.waveBright;
-      u.uAlphaMax.value = Math.min(0.32 * state.waveBright * (light ? 2.2 : 1), 0.95);
+      u.uAlphaMax.value = Math.min(0.5 * state.waveBright * (light ? 1.8 : 1), 0.95);
       u.uGain.value = palette.colorGain;
       u.uAmpUp.value = look.ampUp; u.uAmpDown.value = look.ampDown;
       mesh.visible = true;

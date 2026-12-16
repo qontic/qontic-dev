@@ -1,5 +1,12 @@
 # Bell Experiment — changelog
 
+## 2.11.0 · 2026-12-16
+The beam passes through the middle of each magnet (Pablo: particles were drawn going through a pole).
+- The magnet gap was 0.52 wide and the packet width at the magnet about 0.40, so about half the particles passed outside the gap. Packet width at the source 0.40 → 0.12; gap 0.52 → 1.0, which holds ±3.5 widths at the farthest magnet. Splitting at the screen unchanged (±1.6).
+- Wave drawing: alpha proportional to |ψ|² (was its square), a faint halo three widths wide, twice as many slabs, and a packet length along the beam set for display (0.75) instead of tied to the width, so the narrow packet stays visible.
+- With the narrower beam the branches separate sooner: the pilot-wave rules for the first and second particle now hold for every pair once the screens are 1 unit apart (were 3); equal axes gave opposite results in 4000 of 4000 pairs at 7/7 (12.4 % failed before). Physics text updated.
+- Python reference regenerated at the new width; the order-swap test uses starts of 0.03 (0.25 widths).
+
 ## 2.10.0 · 2026-12-16
 Many Worlds view, with the world splitting as in N-Slits (Pablo's request).
 - Third view on the switch. When a screen fires, the clock stops and the picture divides into two pictures, one for each result, with its weight and the result marked on the screen; one branch is followed (chosen with its weight, or clicked with "Manual") and the view zooms into it. Each pair splits twice; the second split has the conditional weights sin²(Δφ/2) and cos²(Δφ/2).
