@@ -1,5 +1,15 @@
 # Weak Position Measurement: changelog
 
+## 2.4.4 (2026-12-15): pointer axis and control fixes from the last three reviewers
+
+- The pointer axis has a fixed scale. A stronger interaction now moves the pointer positions apart on the screen; before, the axis was rescaled with the strength, so the positions stayed on the same lines and the packets only became thinner, and at strength 0.25 they left the plot.
+- The line under the strength slider says "pointer packets resolved" at large separation and no longer "a sharp measurement": with a long interaction the record names the region in only 84 runs out of 100.
+- "Readout starts at x" shows the earliest possible start, marked "min", when the slider asks for less.
+- The pointer width and "Time after readout" sliders can return to their starting values with the arrow keys (the values were off the slider steps).
+- Pressing the region-spacing button that is already on no longer resets the run.
+- The reason given for a wrong record says "another interval" (it said "the next interval" also when the record was several channels away).
+- Many Worlds panels keep the label size at 130 % at most (at 180 % the plots shrank to nothing).
+
 ## 2.4.3 (2026-12-15): quiz readable in the light theme
 
 - Quiz title, introduction, caption and explanation were pale grey on white in the light theme (1.95:1); they are now 5.9:1. After an answer the other options are dimmed, not faded out. The first part is a fix in the shared quiz stylesheet and applies to every app with a quiz.

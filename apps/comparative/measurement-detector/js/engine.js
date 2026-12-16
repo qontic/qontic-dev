@@ -210,5 +210,5 @@ export function createModel(overrides = {}) {
   };
 }
 
-export function regimeLabel(ratio) { return ratio < 1.5 ? 'strong overlap, a weak measurement' : ratio < 3 ? 'partial overlap' : 'resolved, a sharp measurement'; }
+export function regimeLabel(ratio) { return ratio < 1.5 ? 'strong overlap, a weak measurement' : ratio < 3 ? 'partial overlap' : 'pointer packets resolved'; }
 export const channelLetter = (q) => String.fromCharCode(65 + q);

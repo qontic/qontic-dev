@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=14">
-<link rel="stylesheet" href="css/measurement.css?v=2.4.3">
+<link rel="stylesheet" href="css/measurement.css?v=2.4.4">
 </head>
 <body class="wpm-app">
 <main class="shell">
@@ -56,7 +56,7 @@
           <span>System width σ<sub>x</sub></span><input id="sx" type="range" min="0.4" max="1.6" step="0.02" value="0.92" aria-label="System packet width sigma x"><output id="sxOut">0.92</output>
         </label>
         <label class="control-row" title="Width of the pointer packet in Y. A wider pointer overlaps more and resolves less.">
-          <span>Pointer width σ<sub>y</sub></span><input id="sy" type="range" min="0.35" max="1.5" step="0.02" value="0.82" aria-label="Pointer packet width sigma y"><output id="syOut">0.82</output>
+          <span>Pointer width σ<sub>y</sub></span><input id="sy" type="range" min="0.35" max="1.5" step="0.01" value="0.82" aria-label="Pointer packet width sigma y"><output id="syOut">0.82</output>
         </label>
         <label class="control-row" title="Width of the record packet in Z. Its range keeps neighbouring record channels apart.">
           <span>Record width σ<sub>z</sub></span><input id="sz" type="range" min="0.12" max="0.45" step="0.01" value="0.26" aria-label="Record packet width sigma z"><output id="szOut">0.26</output>
@@ -64,11 +64,11 @@
         <label class="control-row" title="Position of the packet centre when the X–Y interaction starts.">
           <span>Shift starts at x</span><input id="weakX" type="range" min="-1.5" max="1.5" step="0.1" value="0" aria-label="Position at which the X–Y interaction starts"><output id="weakXOut">0.00</output>
         </label>
-        <label class="control-row" title="Position of the packet centre when the Y–Z interaction starts. It cannot start sooner than 0.8 time units after the X–Y interaction ends.">
+        <label class="control-row" title="Position of the packet centre when the readout starts. It cannot start sooner than 0.8 time units after the pointer shift ends; when the slider asks for less, the number shows the earliest start, marked min.">
           <span>Readout starts at x</span><input id="strongX" type="range" min="0.5" max="7" step="0.1" value="6" aria-label="Position at which the Y–Z interaction starts"><output id="strongXOut">6.00</output>
         </label>
         <label class="control-row" title="Time shown after the Y–Z interaction ends.">
-          <span>Time after readout</span><input id="post" type="range" min="2" max="18" step="0.5" value="6.8" aria-label="Time shown after the readout"><output id="postOut">6.8</output>
+          <span>Time after readout</span><input id="post" type="range" min="2" max="18" step="0.2" value="6.8" aria-label="Time shown after the readout"><output id="postOut">6.8</output>
         </label>
         <div class="choice-row">
           <span title="Equal probability: every region holds the same share of the system packet at the middle of the X–Y interaction. Equal width: the boundaries are evenly spaced.">Region spacing</span>
@@ -189,7 +189,7 @@
   <p>The shaded field is the probability density, drawn from 5,200 points that are carried along with the wave. A <b>marginal</b> picture sums over the coordinate that is not drawn:</p>
   <p class="formula">ρ<sub>XY</sub>(x, y, t) = ∫dz |Ψ|², &nbsp; ρ<sub>XZ</sub>(x, z, t) = ∫dy |Ψ|², &nbsp; ρ<sub>YZ</sub>(y, z, t) = ∫dx |Ψ|²</p>
   <p>In the Pilot Wave view with one run, a <b>conditional</b> picture replaces the sum by a slice through the actual value of the hidden coordinate. The conditional X–Y density, for example, is proportional to |Ψ(x, y, Z(t), t)|². The curves at the side are the matching one-dimensional marginals or slices.</p>
-  <p>The plotted pointer and record axes are scaled: Ỹ = (Y − Y<sub>0</sub>)/G and Z̃ = (Z − Z<sub>0</sub>)/G<sub>z</sub>. The dashed lines mark the values a<sub>j</sub>. This makes settings easy to compare; the real separation of the packets still grows with the interaction strength.</p>
+  <p>The pointer axis has a fixed scale, so a stronger interaction moves the pointer positions farther apart on the screen. The dashed horizontal lines mark the shifts G a<sub>j</sub>, one for each region. The record axis is scaled as Z̃ = (Z − Z<sub>0</sub>)/G<sub>z</sub>, so its dashed lines sit at the values a<sub>j</sub>. Neither axis carries numbers: the units are arbitrary.</p>
   <p>The colours label the region of X that each part of the wave is in at the middle of the X–Y interaction. They are bookkeeping and do not change the state. The dashed vertical lines, and the planes in 3D, mark where each interaction starts and ends.</p>
   <p>Each new run draws a starting configuration at random from |Ψ(x, y, z, 0)|². Stopping, changing the view or changing the picture keeps the run. With several runs drawn, each dot is a separate run of the experiment, never one of several particles in the same run.</p>
 
@@ -233,6 +233,6 @@
   <p>Theories in which the wave function collapses by itself are different: they change the predictions, and experiments can test them. They are not shown in this app.</p>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.4.3"></script>
+<script type="module" src="js/app.js?v=2.4.4"></script>
 </body>
 </html>

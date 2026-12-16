@@ -1,8 +1,8 @@
 // Weak Position Measurement: the picture. Builds the drawing data from the model and the
 // current run and hands it to the plane and perspective renderers. Ported from release 1.74.
-import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.3';
-import { ProjectionPanels } from './projection-panels.js?v=2.4.3';
-import { XYZWebGL } from './xyz-webgl.js?v=2.4.3';
+import { X0, Y0, Z0, VX, channelLetter } from './engine.js?v=2.4.4';
+import { ProjectionPanels } from './projection-panels.js?v=2.4.4';
+import { XYZWebGL } from './xyz-webgl.js?v=2.4.4';
 
 const COLOR_STOPS = [[255, 111, 145], [255, 209, 102], [77, 217, 192], [105, 167, 255]];
 const NEUTRAL_WAVE = [77, 217, 192];
@@ -35,6 +35,10 @@ export function createStage({ host, model, state }) {
     const p = model.params, time = state.time, aq = model.aq, n = p.regionCount, C = regionColors(n);
     const r = model.ranges(), samples = [], positions = [], colors = [], sizes = [], labels = aq.map((_, q) => channelLetter(q));
     const xMid = (r.xmin + r.xmax) / 2, xSpan = r.xmax - r.xmin, G = model.shiftScale(), Gz = model.strongReadoutScale();
+    // The pointer axis has a fixed unit U, the same for every strength: a stronger interaction moves the
+    // pointer positions apart on the screen. U keeps the outermost packet inside the plot at the
+    // largest strength (slider maximum 3).
+    const U = (1.5 * 3 * 1.15 * model.zoneCountScale() + 2.6 * p.sy) / CAL_RANGE;
     const colorProgress = state.waveColorMode === 'start' ? 1 : state.waveColorMode === 'emerge' ? model.couplingProgress(time) : 0;
     const wavePalette = C.map((c) => blendRgb(NEUTRAL_WAVE, c, colorProgress));
     const actual = model.config(time, state.starts[0]), planeBand = { x: (r.xmax - r.xmin) * 0.045, y: 0.18, z: 0.18 };
@@ -42,9 +46,9 @@ export function createStage({ host, model, state }) {
     for (const seed of state.waveSeeds) {
       const c = model.config(time, model.initial(seed)), yBranch = c.systemRegion, zBranch = time < readStart ? null : c.readoutRegion;
       if (isCollapsed && zBranch !== state.collapseRegion) continue;
-      const col = wavePalette[yBranch], y = (c.y - Y0) / G, z = (c.z - Z0) / Gz;
+      const col = wavePalette[yBranch], y = (c.y - Y0) / U, z = (c.z - Z0) / Gz;
       samples.push({ x: c.x, y, z, color: col.map((v) => v / 255), yBranch, zBranch });
-      const onPlane = Math.abs(c.x - actual.x) < planeBand.x || Math.abs(y - (actual.y - Y0) / G) < planeBand.y || Math.abs(z - (actual.z - Z0) / Gz) < planeBand.z;
+      const onPlane = Math.abs(c.x - actual.x) < planeBand.x || Math.abs(y - (actual.y - Y0) / U) < planeBand.y || Math.abs(z - (actual.z - Z0) / Gz) < planeBand.z;
       if (state.projectionMode === 'marginal' || onPlane) { positions.push((c.x - xMid) / xSpan * 9.4, y * POINTER_SCALE, z * POINTER_SCALE); colors.push(col[0] / 255, col[1] / 255, col[2] / 255, 0.045); sizes.push(15); }
     }
     const axisPositions = new Float32Array([-4.7, 0, 0, 4.7, 0, 0, 0, -3.6, 0, 0, 3.6, 0, 0, 0, -3.6, 0, 0, 3.6]), axisColors = new Float32Array(Array(6).fill([0.45, 0.72, 0.82, 0.8]).flat());
@@ -55,7 +59,7 @@ export function createStage({ host, model, state }) {
     quad(weakX, [0.25, 0.85, 0.92, 0.10]); quad(weakEndX, [0.20, 0.70, 1, 0.28]); quad(strongX, [1, 0.72, 0.28, 0.10]); quad(strongEndX, [1, 0.38, 0.12, 0.22]);
     const single = state.particleCount === 1;
     const shown = state.interp === 'pilot-wave' ? state.starts.map((start) => model.config(time, start)) : [];
-    const projectedParticles = shown.map((c) => ({ x: c.x, y: (c.y - Y0) / G, z: (c.z - Z0) / Gz }));
+    const projectedParticles = shown.map((c) => ({ x: c.x, y: (c.y - Y0) / U, z: (c.z - Z0) / Gz }));
     const particlePositions = [], particleColors = [], particleSizes = [];
     shown.forEach((c, i) => { const q = projectedParticles[i], col = single ? [255, 228, 155] : C[c.readoutRegion]; particlePositions.push((q.x - xMid) / xSpan * 9.4, q.y * POINTER_SCALE, q.z * POINTER_SCALE); particleColors.push(col[0] / 255, col[1] / 255, col[2] / 255, 0.98); particleSizes.push(single ? 22 : 13); });
     const ls = labelScale();
@@ -66,7 +70,7 @@ export function createStage({ host, model, state }) {
       detectorLabelPositions: new Float32Array([weakX, -3.5, 3.5, weakEndX, -3.5, 3.5, strongX, -3.5, 3.5, strongEndX, -3.5, 3.5]),
       detectorLabels: [] /* the four planes are named in the legend line above the picture, not in the scene */, detectorLabelColors: ['#65e3ec', '#35b9ff', '#ffc35d', '#ff7a35'], detectorLabelColorsLight: ['#0b7f8c', '#0a6fa8', '#9a6500', '#b8440a'], detectorLabelRows: [-3, -2, -1, 0], labelScale: ls,
       panels: {
-        samples, particles: projectedParticles, mode: state.projectionMode, results: aq, palette: wavePalette.map((c) => c.map((v) => v / 255)), labels, labelScale: ls,
+        samples, particles: projectedParticles, mode: state.projectionMode, results: aq, resultsY: aq.map((a) => a * G / U), palette: wavePalette.map((c) => c.map((v) => v / 255)), labels, labelScale: ls,
         detectors: [{ x: X0 + VX * p.tm, label: 'shift starts', color: '#55d8e6', lightColor: '#0b7f8c', labelRow: 0 }, { x: X0 + VX * (p.tm + p.dur), label: 'shift ends', color: '#35b9ff', lightColor: '#0a6fa8', labelRow: 1 }, { x: X0 + VX * readStart, label: 'readout starts', color: '#ffba47', lightColor: '#9a6500', labelRow: 2 }, { x: X0 + VX * model.readoutEnd(), label: 'readout ends', color: '#ffba47', lightColor: '#9a6500', labelRow: 3 }],
         ranges: { x: [r.xmin, r.xmax], y: [-CAL_RANGE, CAL_RANGE], z: [-CAL_RANGE, CAL_RANGE] },
       },
@@ -96,7 +100,7 @@ export function createStage({ host, model, state }) {
         // each branch keeps the wave samples whose record is in its channel
         const keep = []; data.panels.samples.forEach((s, i) => { if (s.zBranch === q) keep.push(i); });
         XYZWebGL.update(body, { ...data, positions: pick(data.positions, keep, 3, data), colors: pick(data.colors, keep, 4, data), sizes: pick(data.sizes, keep, 1, data), particlePositions: new Float32Array(), particleColors: new Float32Array(), particleSizes: new Float32Array() }, { compact: true });
-      } else ProjectionPanels.update(body, plane, { ...data.panels, labelScale: data.panels.labelScale * (small ? 0.72 : 1), mode: 'marginal', activeResult: q, particles: [], samples: data.panels.samples.filter((s) => s.zBranch === q) });
+      } else ProjectionPanels.update(body, plane, { ...data.panels, labelScale: Math.min(data.panels.labelScale, 1.3) * (small ? 0.72 : 1), mode: 'marginal', activeResult: q, particles: [], samples: data.panels.samples.filter((s) => s.zBranch === q) });
     });
   }
   // In Many Worlds the display is marginal, so the point arrays and the samples have the same order.

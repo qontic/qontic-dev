@@ -5,11 +5,11 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.3';
+import { measurementQuestions, QUIZ_INTRO } from './quiz.js?v=2.4.4';
 import { mountQonticCanvasResize } from '../../../../shared/qontic-canvas-resize.js?v=1';
-import { APP_RELEASE } from './release.js?v=2.4.3';
-import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.3';
-import { createStage, regionCss } from './view.js?v=2.4.3';
+import { APP_RELEASE } from './release.js?v=2.4.4';
+import { createModel, DEFAULTS, LIMITS, X0, VX, HOLD_AFTER_RUN_MS, clamp, sampleBornSeed, waveSeeds, regimeLabel, channelLetter } from './engine.js?v=2.4.4';
+import { createStage, regionCss } from './view.js?v=2.4.4';
 
 mountQonticShell({
   title: 'Weak Position Measurement',
@@ -131,7 +131,7 @@ const PHASES = [
 ];
 // why this run's record differs from the region (engine.mismatchCause)
 const MISMATCH = {
-  tail: 'the pointer packets overlap and the pointer was in the part of its packet that reaches the next interval',
+  tail: 'the pointer packets overlap and the pointer was in the part of its packet that reaches another interval',
   crossing: 'the system crossed a region boundary while the interaction was on',
   both: 'the system crossed a region boundary while the interaction was on, which left the pointer between two packets',
 };
@@ -187,7 +187,8 @@ const sliders = [
   ['sy', () => model.params.sy, (v) => model.set('sy', v), (v) => v.toFixed(2)],
   ['sz', () => model.params.sz, (v) => model.set('sz', v), (v) => v.toFixed(2)],
   ['weakX', () => X0 + VX * model.params.tm, (v) => model.set('tm', (v - X0) / VX), (v) => v.toFixed(2)],
-  ['strongX', () => model.params.strongDetectorX, (v) => model.set('strongDetectorX', v), (v) => v.toFixed(2)],
+  // the readout cannot start sooner than 0.8 after the pointer shift ends: show where it really starts
+  ['strongX', () => model.params.strongDetectorX, (v) => model.set('strongDetectorX', v), (v) => { const actual = X0 + VX * model.readoutStart(); return actual - v > 0.01 ? `${actual.toFixed(1)} min` : v.toFixed(2); }],
   ['post', () => model.params.postMeasurementTime, (v) => model.set('postMeasurementTime', v), (v) => v.toFixed(1)],
 ];
 sliders.forEach(([id, , write]) => $(`#${id}`).addEventListener('input', (e) => { write(Number(e.target.value)); syncControls(); rewind(); emptyRecord(); }));
@@ -199,7 +200,7 @@ $('#particleCount').addEventListener('input', (e) => {
 $('#labelScale').addEventListener('input', (e) => { state.labelScale = Number(e.target.value); syncControls(); draw(); });
 $('#brightness').addEventListener('input', (e) => { state.brightness = Number(e.target.value); stage.setBrightness(state.brightness); syncControls(); });
 document.querySelectorAll('[data-axis]').forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; state.projectionMode = b.dataset.axis; syncControls(); draw(); }));
-document.querySelectorAll('[data-spacing]').forEach((b) => b.addEventListener('click', () => { model.set('partitionMode', b.dataset.spacing); syncControls(); rewind(); emptyRecord(); }));
+document.querySelectorAll('[data-spacing]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.spacing === model.params.partitionMode) return; model.set('partitionMode', b.dataset.spacing); syncControls(); rewind(); emptyRecord(); }));
 document.querySelectorAll('[data-colors]').forEach((b) => b.addEventListener('click', () => { state.waveColorMode = b.dataset.colors; syncControls(); draw(); }));
 document.querySelectorAll('[data-plane]').forEach((b) => b.addEventListener('click', () => { state.viewMode = b.dataset.plane; syncControls(); draw(); }));
 document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => { state[b.dataset.toggle] = !state[b.dataset.toggle]; syncControls(); renderStory(); }));
