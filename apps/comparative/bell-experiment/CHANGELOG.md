@@ -1,5 +1,8 @@
 # Bell Experiment — changelog
 
+## 2.13.2 · 2026-12-16
+- Fix for 2.13.1: when the branch pictures vanished during their animation (view switched, or the splitting turned off), their labels stayed on the picture. All 16 Many Worlds checks pass.
+
 ## 2.13.1 · 2026-12-16
 Many Worlds: the split is animated, as in N-Slits (Pablo).
 - Each new picture grows out of the picture it belongs to: first it peels a little away from its sibling (0.33 s), then spreads into its place with an eased motion (0.77 s); the camera of each picture moves smoothly between the fits of its start and end shapes; the labels fade in at the end. When the next pair starts, the counted picture grows back to the whole canvas (0.55 s). Real time, independent of the speed setting.

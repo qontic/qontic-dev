@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.13.1';
+} from './bell-engine.js?v=2.13.2';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -809,7 +809,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     if (!tiles.length) { curA.hide(); curB.hide(); if (merging) renderInRect(merging); else renderer.render(scene, camera); }
     else renderTiles(tiles, paintWave, colorsA, colorsB);
     // labels: every frame while they move, otherwise only when they change
-    if (anim || tilesKey(tiles) !== lastTilesKey) { lastTilesKey = anim ? '' : tilesKey(tiles); hooks.onTiles?.(tiles); }
+    if (anim || tilesKey(tiles) !== lastTilesKey) { lastTilesKey = anim ? '#moving' : tilesKey(tiles); hooks.onTiles?.(tiles); }
 
     // where the two screens are on the page, for the labels
     const w = host.clientWidth || 1;
