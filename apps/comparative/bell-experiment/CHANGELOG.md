@@ -1,5 +1,15 @@
 # Bell Experiment — changelog
 
+## 2.17.1 · 2026-12-16
+Fairness text from Felix's review. Pablo read the draft (context/2026-12-16-bell-experiment-fairness-text-draft.md) and chose A for points 2 and 4; the rest as written.
+1. **Orthodox (Physics):** when the screens are far apart, which fires first depends on the frame, so the reduction too needs a preferred frame, unless it is read as an update of knowledge.
+2. **Pilot Wave (Physics):** "not local for any realistic theory" is now defined: any theory in which each measurement has a single result and the settings are chosen freely.
+3. **Rationale, Pilot Wave box:** Bell's theorem applies to accounts that have definite results, treat the settings as freely chosen, and agree with the experiments.
+4. **Simulation page, grey note:** "The app computes each pair once, with the pilot-wave paths, and the three views show the same results; they have the quantum probabilities."
+5. **Many Worlds (Physics and Rationale):** why the weights should be read as probabilities is a debated question in this view.
+6. **Bell's inequality (Physics):** Bell's 1964 proof took the results to be fixed in advance; the CHSH form also covers accounts in which they are random.
+7. **New reference 9:** H. Everett III, Rev. Mod. Phys. 29, 454–462 (1957), doi:10.1103/RevModPhys.29.454, verified by search.
+
 ## 2.17.0 · 2026-12-16
 Captions and Many Worlds wording, from the second ten-student review.
 - **Caption:** each view's own caption shows from the start. Before, it appeared only after the first pair was counted, so nobody read it while watching the first pair (Ana, Nadia, Ivy, Leo). Before the first pair the introduction stands above it; on phones the introduction alone, so the controls do not move further down.
