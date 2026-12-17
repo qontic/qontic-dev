@@ -1,11 +1,12 @@
 // Two-dimensional density of one coordinate plane with its two one-dimensional curves.
-// Ported unchanged from release 1.74 (classic script to module).
+// Ported from release 1.74 (classic script to module). Since 3.0 the curves are split by colour
+// only when there is more than one colour, and the dashed lines mark the values in d.results.
 
   const states=new WeakMap();
   function build(host){host.replaceChildren();const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Selected two-dimensional density with attached one-dimensional projections');canvas.style.cssText='display:block;width:100%;height:100%;';host.append(canvas);const state={host,canvas,view:''};states.set(host,state);return state}
   const rgba=(c,a)=>`rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${a})`;
   function smooth1d(a,r=7,passes=3){let src=Float64Array.from(a),dst=new Float64Array(a.length);for(let p=0;p<passes;p++){let sum=0;for(let i=-r;i<=r;i++)sum+=src[Math.max(0,Math.min(src.length-1,i))];for(let i=0;i<src.length;i++){dst[i]=sum/(2*r+1);sum-=src[Math.max(0,i-r)];sum+=src[Math.min(src.length-1,i+r+1)]}[src,dst]=[dst,src]}return src}
-  function histogram(samples,dim,lo,hi,n=260){const raw=new Float64Array(n);for(const s of samples){const u=(s[dim]-lo)/(hi-lo)*(n-1),i=Math.floor(u),f=u-i;if(i>=0&&i<n)raw[i]+=1-f;if(i+1>=0&&i+1<n)raw[i+1]+=f}const a=dim==='z'?smooth1d(raw,2,1):smooth1d(raw);let max=0;for(const v of a)max=Math.max(max,v);return{a,max:max||1}}
+  function histogram(samples,dim,lo,hi,n=260){const raw=new Float64Array(n);for(const s of samples){const u=(s[dim]-lo)/(hi-lo)*(n-1),i=Math.floor(u),f=u-i;if(i>=0&&i<n)raw[i]+=1-f;if(i+1>=0&&i+1<n)raw[i+1]+=f}const a=smooth1d(raw);let max=0;for(const v of a)max=Math.max(max,v);return{a,max:max||1}}
   function componentHistograms(samples,dim,range,palette){const key=dim==='y'?'yBranch':'zBranch';return palette.map((_,q)=>histogram(samples.filter(s=>s[key]===q),dim,...range))}
   function drawHorizontal(c,hist,left,baseline,width,height,color,ratio,dash=[]){c.strokeStyle=color;c.lineWidth=1.7*ratio;c.setLineDash(dash);c.beginPath();for(let i=0;i<hist.a.length;i++){const x=left+i/(hist.a.length-1)*width,y=baseline-hist.a[i]/hist.max*height;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
   function drawVertical(c,hist,edge,top,height,width,color,ratio,dash=[]){c.strokeStyle=color;c.lineWidth=1.7*ratio;c.setLineDash(dash);c.beginPath();for(let i=0;i<hist.a.length;i++){const y=top+height-i/(hist.a.length-1)*height,x=edge+hist.a[i]/hist.max*width;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
@@ -24,7 +25,7 @@
       yCurveSamples=d.mode==='conditional'?main.filter(s=>Math.abs(s[dx]-actual[dx])<sliceBand(dx)):main,
       sets=[[d.mode,xCurveSamples,yCurveSamples,d.mode==='conditional'?(light?'#8b278f':'#f2a7ff'):(light?'#244e66':'#edf8ff'),false]];
     for(const [,xSamples,ySamples,color,dash] of sets){
-      const hx=histogram(xSamples,dx,...rx),hy=histogram(ySamples,dy,...ry),lineDash=dash?[5*ratio,4*ratio]:[],componentsX=dx==='x'?[]:componentHistograms(xSamples,dx,rx,d.palette),componentsY=dy==='x'?[]:componentHistograms(ySamples,dy,ry,d.palette);
+      const hx=histogram(xSamples,dx,...rx),hy=histogram(ySamples,dy,...ry),lineDash=dash?[5*ratio,4*ratio]:[],split=d.palette.length>1,componentsX=dx==='x'||!split?[]:componentHistograms(xSamples,dx,rx,d.palette),componentsY=dy==='x'||!split?[]:componentHistograms(ySamples,dy,ry,d.palette);
       for(let q=0;q<componentsX.length;q++){const component=componentsX[q];component.max=hx.max;if(component.a.some(v=>v>0))drawHorizontal(c,component,left,top+mh+bottom*.72,mw,bottom*.48,rgba(d.palette[q],.9),ratio,lineDash)}
       for(let q=0;q<componentsY.length;q++){const component=componentsY[q];component.max=hy.max;if(component.a.some(v=>v>0))drawVertical(c,component,left+mw,top,mh,right*.68,rgba(d.palette[q],.9),ratio,lineDash)}
       drawHorizontal(c,hx,left,top+mh+bottom*.72,mw,bottom*.48,color,ratio,lineDash);drawVertical(c,hy,left+mw,top,mh,right*.68,color,ratio,lineDash)

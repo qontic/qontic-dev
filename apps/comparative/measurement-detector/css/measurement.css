@@ -120,7 +120,7 @@ body.wpm-app.qontic-light { background: #eef3f6; color: #183747; }
 .wpm-app .story-outcome { color: #d6e9f2; min-height: 1.5em; }
 .wpm-app .story-numbers { margin-top: 2px !important; color: #8fa9b9; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .wpm-app .story b { color: #7cecff; font-weight: 600; }
-.qontic-light.wpm-app .story { border-top-color: #c9d9e0; }
+.qontic-light.wpm-app .story { border-top-color: #c9d9e0; color: #183747; }
 .qontic-light.wpm-app .story-live { color: #76520a; }
 .qontic-light.wpm-app .story-outcome { color: #183747; }
 .qontic-light.wpm-app .story-numbers { color: #5f7684; }
@@ -150,3 +150,14 @@ body.wpm-app.qontic-light { background: #eef3f6; color: #183747; }
   .wpm-app .details-panel { padding: 14px 14px 20px; font-size: 14px; }
   .wpm-app .story { font-size: 13.5px; }
 }
+
+/* 3.0: the Records column is a histogram of the readings */
+.wpm-app #histogram { flex: 1; width: 100%; min-height: 120px; display: block; }
+.wpm-app .results-key { flex-wrap: wrap; gap: 4px 10px; font-size: 11px; }
+.wpm-app .results-key span { display: inline-flex; align-items: center; gap: 4px; }
+.wpm-app .results-key i { display: inline-block; width: 12px; height: 0; border-top: 2px solid #e8f2ff; background: none; }
+.wpm-app .results-key i.key-mean { border-top-color: #f2a7ff; }
+.wpm-app .results-key i.key-a { border-top: 2px dashed #ffc95f; }
+.qontic-light.wpm-app .results-key i { border-top-color: #183747; background: none; }
+.qontic-light.wpm-app .results-key i.key-mean { border-top-color: #8b278f; }
+.qontic-light.wpm-app .results-key i.key-a { border-top-color: #9a6500; }

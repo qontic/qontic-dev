@@ -1,5 +1,15 @@
 # Weak Position Measurement: changelog
 
+
+## 3.0.0 — 2026-12-16
+The app now measures the position itself, A(x) = x − x_d, instead of the region the system is in (Pablo's decision). The question it answers: a weak measurement says little in one run, so how does it give the mean position? Answer shown: the mean of many readings is ⟨A⟩ at every strength.
+- Engine: A(x) = x − x_d with x_d placed so that the packet centre is at ⟨A⟩ = 0.6 at the middle of the X–Y interaction; linear readout B(y) = (y − y0)/G. Closed-form shift G[(ξ − x_d)P(t) + v_x M(t)]. The reading r has mean ⟨A⟩ and variance σx² + (σy/G)² + (σz/Gz)² exactly.
+- Tests rewritten: shift against direct integration; reading = A + pointer offset/G; mean of 60,000 runs = ⟨A⟩ within 4 s.e. and spread within 2 % in 7 settings (coupling 0.1 to 3, τ = 0 to 2.5).
+- Records column: histogram of the readings, the predicted distribution, the running mean ± standard error, and ⟨A⟩.
+- Interaction strength 0.1–3, default 0.4 (weak). Regions, region spacing and region colours removed; one wave colour. The regime line compares σy/G with σx.
+- Orthodox: after the readout the wave is reduced to readings near the one drawn. Many Worlds: the branch panels are removed for now (to return as panels for ranges of the reading).
+- Quiz tab hidden until it is rewritten for this model. Physics text rewritten for A = x.
+
 ## 2.6.1 (2026-12-16): quiz wording that holds in every view
 
 - Questions 1, 2 and 4 asked how often "the record names the region the system was in". That has a meaning only in Pilot Wave, where the system has an actual position; in Orthodox and Many Worlds there is no such fact before a measurement (Pablo). They now ask how often the record agrees with a sharp measurement of the system's position made afterwards, which the introduction describes. The interactions do not disturb X, so that measurement finds the region the system went through, and the numbers are unchanged (about 64, 97 and 84 out of 100).
