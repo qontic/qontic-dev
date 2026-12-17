@@ -95,9 +95,13 @@ export function chshFromRecords(list, minPairs = 10) {
   const ok = list.filter((r) => r.n >= minPairs);
   const find = (a, b) => ok.find((r) => r.phiA === a && r.phiB === b);
   const as = [...new Set(ok.map((r) => r.phiA))], bs = [...new Set(ok.map((r) => r.phiB))];
+  // two angles 180° apart are the same axis with the signs swapped: such a set is no Bell test
+  const sameAxis = (x, y) => ((x - y) % 180 + 180) % 180 === 0;
   let best = null;
   for (let i = 0; i < as.length; i++) for (let j = i + 1; j < as.length; j++) {
+    if (sameAxis(as[i], as[j])) continue;
     for (let k = 0; k < bs.length; k++) for (let l = k + 1; l < bs.length; l++) {
+      if (sameAxis(bs[k], bs[l])) continue;
       const four = [find(as[i], bs[k]), find(as[i], bs[l]), find(as[j], bs[k]), find(as[j], bs[l])];
       if (four.some((r) => !r)) continue;
       const sum = four.reduce((t, r) => t + r.c, 0);
@@ -107,7 +111,7 @@ export function chshFromRecords(list, minPairs = 10) {
       const err = Math.sqrt(four.reduce((t, r) => t + Math.max(0, 1 - r.c * r.c) / r.n, 0));
       const poorest = Math.min(...four.map((r) => r.n));
       const cand = { a: as[i], a2: as[j], b: bs[k], b2: bs[l], S, err, minus, poorest, quantum: Math.abs(qm.reduce((t, v) => t + v, 0) - 2 * qm[minus]) };
-      if (!best || cand.poorest > best.poorest) best = cand;
+      if (!best || cand.poorest > best.poorest || (cand.poorest === best.poorest && cand.quantum > best.quantum + 1e-9)) best = cand;
     }
   }
   return best;

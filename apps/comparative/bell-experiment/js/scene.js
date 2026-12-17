@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.15.1';
+} from './bell-engine.js?v=2.15.2';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -387,12 +387,14 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   let run = null;
   const cycle = { hit: [false, false], counted: false, cueDetected: false, cueBranch: false, flash: 0, flashFrom: 'A', flashKind: 'detected', phase: 'flight', tPhase: 0, tReady: null };
   // Many Worlds with the splitting shown: one picture per branch
-  const branchPictures = () => state.interp === 'many-worlds' && state.showSplit;
+  // (a pair that has already put a hit on a screen in another view keeps that result)
+  const branchPictures = () => state.interp === 'many-worlds' && state.showSplit && !cycle.recordedElsewhere;
   // Many Worlds with the pictures: after both screens have fired the clock waits while a branch
   // is chosen (phase 'choose'), shows the choice ('chosen'), merges into it ('merging'), and
   // only then goes on ('done'). The pair is counted, and its marks put on the screens, when the
   // branch is chosen.
   const AUTO_WAIT = 900, CHOSEN_MS = 650;
+  const END_HOLD = 36; // frames (about 0.6 s) with both hits shown at the end of a pair
   function chooseBranch(br) {
     if (cycle.phase !== 'choose') return false;
     run.result = { A: br.A, B: br.B };
@@ -457,7 +459,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     // The result on each side: where the path ends. In Many Worlds it is the branch whose
     // results are counted.
     run.result = { A: run.A.isUp ? 1 : -1, B: run.B.isUp ? 1 : -1 };
-    cycle.phase = 'flight'; cycle.tReady = null;
+    cycle.phase = 'flight'; cycle.tReady = null; cycle.recordedElsewhere = false; cycle.endHold = 0;
     hitsA.wipe(); hitsB.wipe(); // a new pair: the screens show only its hits (unless all are kept)
     cycle.hit[0] = cycle.hit[1] = false;
     cycle.counted = cycle.cueDetected = cycle.cueBranch = false;
@@ -476,6 +478,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // its mark where its path meets the screen. The pair is counted when both have landed.
   function registerEvents(travel) {
     if (branchPictures() && cycle.phase !== 'done') return; // recorded when a branch is chosen
+    if (cycle.phase === 'flight' && (travel >= run.detDistA * (1 - 0.5 / STEPS) || travel >= run.detDistB * (1 - 0.5 / STEPS))) cycle.recordedElsewhere = true;
     const cA = axisColors(run.phiA), cB = axisColors(run.phiB);
     [[run.A, hitsA, run.detDistA, cA, 0], [run.B, hitsB, run.detDistB, cB, 1]].forEach(([traj, pool, dist, colors, k]) => {
       if (cycle.hit[k] || travel < dist * (1 - 0.5 / STEPS)) return;
@@ -632,6 +635,13 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
         state.tick = (before + 1) * PERIOD - 1e-6;
         return;
       }
+      // both hits stay on the screens for END_HOLD frames before the next pair clears them
+      const frames = ticks / Math.max(state.speed || 1, 1e-3);
+      if (!branchPictures() && state.autoRun && cycle.endHold + frames < END_HOLD) {
+        cycle.endHold += frames;
+        state.tick = (before + 1) * PERIOD - 1e-6;
+        return;
+      }
       registerEvents(Infinity); // the pair that just ended is always marked and counted
       if (state.autoRun) newPair();
       else {
@@ -655,7 +665,8 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       for (const r2 of [1, -1]) {
         const a = f === 'A' ? r1 : r2, b = f === 'A' ? r2 : r1;
         const w = W[(a > 0 ? 'p' : 'm') + (b > 0 ? 'p' : 'm')];
-        if (w > 1e-9) out.push({ A: a, B: b, w, row: r1 > 0 ? 0 : 1, col: r2 > 0 ? 0 : 1 });
+        const sampled = a === run.result.A && b === run.result.B;
+        if (w > 5e-4 || sampled) out.push({ A: a, B: b, w, row: r1 > 0 ? 0 : 1, col: r2 > 0 ? 0 : 1 });
       }
     }
     const cols = Math.max(...[0, 1].map((r) => out.filter((t) => t.row === r).length));

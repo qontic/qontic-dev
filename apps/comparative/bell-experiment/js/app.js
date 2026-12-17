@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.15.1';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.15.1';
-import { createBellScene, axisColors } from './scene.js?v=2.15.1';
+import { APP_RELEASE } from './release.js?v=2.15.2';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.15.2';
+import { createBellScene, axisColors } from './scene.js?v=2.15.2';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.15.1';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.15.2';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -43,6 +43,7 @@ const records = new Map();
 let recordSeq = 0;
 function useRecord() {
   const key = `${state.phiA}|${state.phiB}`;
+  if (state.counts && state.counts !== records.get(key)) lastOutcome = null; // the last pair was at other angles
   if (!records.has(key)) records.set(key, { pp: 0, pm: 0, mp: 0, mm: 0, phiA: state.phiA, phiB: state.phiB, used: 0 });
   state.counts = records.get(key);
   state.counts.used = ++recordSeq;
@@ -77,7 +78,7 @@ tilesEl.className = 'mw-tiles';
 tilesEl.setAttribute('aria-hidden', 'true');
 host.append(tilesEl);
 const sign = (r) => (r === 1 ? '+' : '−');
-const pct = (w) => `${(Math.round(w * 1000) / 10).toString()}%`;
+const pct = (w) => (w > 0 && w < 0.001 ? '<0.1%' : `${(Math.round(w * 1000) / 10).toString()}%`);
 function renderTiles(tiles) {
   // while the pictures move only the frames and the fading of the labels change
   const kids = tilesEl.children;
@@ -104,7 +105,11 @@ function renderTiles(tiles) {
       // Manual: the user chooses the branch to follow
       Object.assign(el, { tabIndex: 0, role: 'button' });
       el.setAttribute('aria-label', `Follow the branch ${parts.join(', ')}, weight ${pct(t.w)}`);
-      const pick = () => scene.chooseBranch({ A: t.A, B: t.B });
+      const pick = () => {
+        if (!scene.chooseBranch({ A: t.A, B: t.B })) return;
+        state.counts.manual = (state.counts.manual || 0) + 1; // chosen by hand: not a fair sample
+        renderResults();
+      };
       el.addEventListener('click', pick);
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     }
@@ -141,13 +146,14 @@ function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
 }
 
 // ---------------------------------------------------------------- results column
+// label colours: light ones on the dark theme, darker ones (contrast 4.5:1 or more) on the light theme
 const BARS = [
-  { key: 'pm', label: 'A +, B −', color: '#55ddaa' },
-  { key: 'mp', label: 'A −, B +', color: '#55aadd' },
-  { key: 'pp', label: 'A +, B +', color: '#ffaa44' },
-  { key: 'mm', label: 'A −, B −', color: '#ff4466' },
+  { key: 'pm', label: 'A +, B −', color: '#55ddaa', light: '#08704e' },
+  { key: 'mp', label: 'A −, B +', color: '#55aadd', light: '#1f6aa5' },
+  { key: 'pp', label: 'A +, B +', color: '#ffaa44', light: '#9a5000' },
+  { key: 'mm', label: 'A −, B −', color: '#ff4466', light: '#c0173f' },
 ];
-$('#bars').innerHTML = BARS.map((b) => `<div class="bar" data-bar="${b.key}"><div class="bar-label"><span style="color:${b.color}">${b.label}</span><span data-count>0 · 0%</span></div><div class="bar-track"><div class="bar-fill" style="background:${b.color}"></div><div class="bar-mark"></div></div></div>`).join('');
+$('#bars').innerHTML = BARS.map((b) => `<div class="bar" data-bar="${b.key}"><div class="bar-label"><span data-bar-name style="color:${b.color}">${b.label}</span><span data-count>0 · 0%</span></div><div class="bar-track"><div class="bar-fill" style="background:${b.color}"></div><div class="bar-mark"></div></div></div>`).join('');
 const result = (name) => document.querySelector(`[data-result="${name}"]`);
 const fmtC = (c) => (Math.abs(c) < 0.0005 ? 0 : c).toFixed(3);
 
@@ -161,6 +167,7 @@ function renderResults() {
   result('n').textContent = String(n);
   BARS.forEach((b) => {
     const el = document.querySelector(`[data-bar="${b.key}"]`);
+    el.querySelector('[data-bar-name]').style.color = isLight() ? b.light : b.color;
     el.querySelector('[data-count]').textContent = `${c[b.key]} · ${n ? pctText(c[b.key] / n) : '0%'} (predicted ${pctText(p[b.key])})`;
     el.querySelector('.bar-fill').style.width = `${n ? c[b.key] / n * 100 : 0}%`;
     el.querySelector('.bar-mark').style.left = `calc(${p[b.key] * 100}% - 1px)`;
@@ -176,7 +183,9 @@ function renderResults() {
     : delta < 90 ? 'Opposite results are more likely than equal ones.'
     : 'Equal results are more likely than opposite ones.';
   // chance scatter of one bar: at most 50 / sqrt(n) percentage points (one standard deviation)
-  result('note').textContent = n ? `${likely} With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : likely;
+  result('note').textContent = c.manual
+    ? `${likely} ${c.manual} of these ${n} pairs were counted in a branch chosen by hand, so the counts are not a fair sample and are left out of S.`
+    : n ? `${likely} With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : likely;
   const zeroPairs = delta === 0 || delta === 180;
   const perPair = zeroPairs ? 2 : 4;
   result('branchesPair').textContent = String(perPair);
@@ -187,11 +196,12 @@ function renderResults() {
 // The counted correlation of every pair of angles tried, and S when four of them combine.
 function renderBellTest() {
   const tried = [...records.values()].filter((r) => total(r) > 0).sort((x, y) => y.used - x.used);
-  const list = tried.map((r) => ({ phiA: r.phiA, phiB: r.phiB, n: total(r), c: correlationObserved(r) }));
+  const list = tried.map((r) => ({ phiA: r.phiA, phiB: r.phiB, n: total(r), c: correlationObserved(r), manual: r.manual || 0 }));
   const box = $('#bellTest');
   if (list.length < 2) { box.innerHTML = ''; return; }
-  const chsh = chshFromRecords(list);
-  const rows = list.slice(0, 5).map((r) => `<tr><td>${r.phiA}°, ${r.phiB}°</td><td>${r.n}</td><td>${minus(fmtC(r.c))}</td></tr>`).join('');
+  // pairs counted in a branch chosen by hand are no fair sample: they stay out of S
+  const chsh = chshFromRecords(list.filter((r) => !r.manual));
+  const rows = list.slice(0, 5).map((r) => `<tr><td>${r.phiA}°, ${r.phiB}°${r.manual ? ' <span class="by-hand" title="Some pairs at these angles were counted in a branch chosen by hand; left out of S.">by hand</span>' : ''}</td><td>${r.n}</td><td>${minus(fmtC(r.c))}</td></tr>`).join('');
   const more = list.length > 5 ? `<p class="results-note">and ${list.length - 5} more</p>` : '';
   const sLine = chsh
     ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p>`
@@ -326,6 +336,7 @@ function reset() {
 }
 // Statistics only: pairs sampled by the same model, added to the counts without being drawn.
 $('#addPairs').addEventListener('click', () => {
+  lastOutcome = null; // the last pair shown is no longer the last pair counted
   for (let i = 0; i < 100; i++) {
     state.counts[sampleRun({ phiA: state.phiA, phiB: state.phiB, detDistA: state.detDistA, detDistB: state.detDistB, dz: 0.02 }).key]++;
   }
@@ -348,8 +359,8 @@ controlsEl.addEventListener('qontic:tab', (e) => {
   controlsEl.setAttribute('active-tab', e.detail.tab);
   document.querySelectorAll('[data-control-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.controlPane !== e.detail.tab));
 });
-controlsEl.addEventListener('qontic:theme', () => scene.setTheme(isLight() ? 'light' : 'dark'));
-new MutationObserver(() => scene.setTheme(isLight() ? 'light' : 'dark')).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+controlsEl.addEventListener('qontic:theme', () => { scene.setTheme(isLight() ? 'light' : 'dark'); renderResults(); });
+new MutationObserver(() => { scene.setTheme(isLight() ? 'light' : 'dark'); renderResults(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 let wasRunning = false;
 document.querySelector('.tabs').addEventListener('click', (event) => {

@@ -1,6 +1,6 @@
 // Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
 // A picture shows the settings only, never a result.
-import { singletProbs, SIG } from './bell-engine.js?v=2.15.1';
+import { singletProbs, SIG } from './bell-engine.js?v=2.15.2';
 
 export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle passes a magnet set at an angle and gives one of two results, + or −.';
 
@@ -146,8 +146,8 @@ export function drawPacket(canvas) {
   // the particle, 0.2 widths above the axis
   const yp = yAxis - 0.2 * SIG * scale;
   g.fillStyle = t.ink; g.beginPath(); g.arc(x0 + 60, yp, 6, 0, Math.PI * 2); g.fill();
-  g.fillText('particle B', x0 + 124, yp + 22);
-  g.strokeStyle = t.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 120, yp + 16); g.lineTo(x0 + 68, yp + 2); g.stroke();
+  g.fillText('particle B', x0 + 124, yp - 8);
+  g.strokeStyle = t.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 120, yp - 12); g.lineTo(x0 + 68, yp - 2); g.stroke();
   g.fillStyle = t.dim; g.textAlign = 'center';
   g.fillText('up (+)', 300, 60); g.fillText('down (−)', 300, 330);
   g.fillStyle = t.a; g.font = '600 13px Inter, Arial, sans-serif';

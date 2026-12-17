@@ -1,5 +1,18 @@
 # Bell Experiment — changelog
 
+## 2.15.2 · 2026-12-16
+The nine bugs found by the second ten-student review (context/2026-12-16-bell-experiment-2.15.1-second-ten-student-review.md).
+1. S could use a set that repeats an axis (A at 0° and 180°): with angles tried in the order 180°, 0°, 90° it printed S = 1.41. Such sets are skipped, and ties go to the larger quantum value. New engine test (fails on 2.15.1, passes now).
+2. The second screen's hit was visible for about one frame: the screens were cleared at the next emission, right after it landed. With automatic rerun, both hits now stay about 0.6 s (36 frames at any speed) before the next pair.
+3. Pairs counted in a branch chosen by hand (Many Worlds, Manual) went into S. They are now kept out of S. Their angles are marked "by hand" in the Bell table, and the note says the counts are not a fair sample instead of giving the chance scatter.
+4. The "Last pair" line, and the picture's description, kept the previous pair after an angle change or "Add 100 pairs". They are now cleared.
+5. Branches of weight below 0.05 % (e.g. at 0°/1°) were offered as "click to follow". They are left out unless they hold the sampled result. Weights under 0.1 % read "<0.1%".
+6. A pair whose screen had already fired in another view could go through the Many Worlds choice after a view switch, so its marks and its count could disagree. Such a pair keeps its result; the next pair splits as usual.
+7. Light theme: the four result labels used the dark-theme colours (contrast 1.7–3.4:1). They now use darker colours, at least 4.5:1 on every light panel shade.
+8. Physics tab: "The results on one side therefore do not depend on the setting on the other" is false pair by pair (with B first, A's result changes with B's angle in about 24 % of identical starts; Felix). It now reads "The statistics on one side … do not depend …; the result of a single pair can depend on it."
+9. Quiz Q7 picture: the label "particle B" overlapped "centre of the packet" (since 2.12.0). It now sits above the particle.
+Checks: 30 engine tests; browser suites 22, 12, 8, 6, 21 (Many Worlds), 9 (hits) and a new 11-check suite for these fixes.
+
 ## 2.15.1 · 2026-12-16
 The screens are cleared when a new pair is emitted (Pablo: otherwise confusing).
 - With "Keep all hits on the screens" off (the default), each screen shows only the hit of the pair in flight: nothing until its particle lands. The hits are still kept, and turning the option on shows them all.

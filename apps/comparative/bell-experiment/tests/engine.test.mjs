@@ -191,6 +191,14 @@ function erf(x) { // Abramowitz-Stegun 7.1.26, |error| < 1.5e-7
 }
 
 // 8. Bell test bookkeeping.
+
+{
+  // a set that uses 0° and 180° for A (one axis, signs swapped) is not a Bell test: S must use 0°/90°
+  const recs = [];
+  for (const a of [180, 0, 90]) for (const b of [45, 135]) recs.push({ phiA: a, phiB: b, n: 100, c: correlationQM(a, b) });
+  const s = chshFromRecords(recs);
+  check('S skips angle sets that repeat an axis (A at 0°, 90°, 180°)', s && Math.abs(s.S - 2 * Math.SQRT2) < 1e-9 && ![s.a, s.a2].includes(180) || (s && [s.a, s.a2].sort().join() !== '0,180' && Math.abs(s.S - 2 * Math.SQRT2) < 1e-9), JSON.stringify(s));
+}
 {
   const exact = (a, b, n = 100) => ({ phiA: a, phiB: b, n, c: correlationQM(a, b) });
   const r = chshFromRecords([exact(0, 45), exact(0, 135), exact(90, 45), exact(90, 135)]);

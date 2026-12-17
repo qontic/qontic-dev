@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/bell.css?v=2.15.1">
+<link rel="stylesheet" href="css/bell.css?v=2.15.2">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -142,7 +142,7 @@
   <p><b>Orthodox.</b> The standard formalism predicts the results; it gives no picture of what happens between the source and the screens. When the first screen fires, one result occurs with the probabilities above and the wave function is reduced on both sides at once: on the far side only the part that goes with the first result remains. The reduction does not depend on the distance, so it is not local either. In the picture, the packet still in flight changes colour at that moment, and at its own magnet its two branches have the weights sin²(Δφ/2) and cos²(Δφ/2).</p>
   <p><b>Pilot Wave.</b> Each particle has a definite position at all times, and Ψ guides both.<sup><a href="#ref-5">5</a></sup> The spin states of different branches are orthogonal, so the density of positions and the velocity of particle A are</p>
   <p class="formula">ρ = Σ |c<sub>ab</sub>|² |Φ<sub>ab</sub>(r<sub>A</sub>, r<sub>B</sub>)|², &nbsp; v<sub>A</sub> = Σ |c<sub>ab</sub>|² |Φ<sub>ab</sub>|² w<sub>ab</sub> / ρ,</p>
-  <p>where w<sub>ab</sub> is the velocity of A in the wave Φ<sub>ab</sub> alone; the same holds for B. The velocity of A depends on r<sub>B</sub>, the position of the distant particle, from the start, because the two positions are correlated. It also depends on B's setting, but only once B has passed its magnet; before that B's two branches coincide and the setting does not enter. The results on one side therefore do not depend on the setting on the other, and no signal can be sent.</p>
+  <p>where w<sub>ab</sub> is the velocity of A in the wave Φ<sub>ab</sub> alone; the same holds for B. The velocity of A depends on r<sub>B</sub>, the position of the distant particle, from the start, because the two positions are correlated. It also depends on B's setting, but only once B has passed its magnet; before that B's two branches coincide and the setting does not enter. The statistics on one side therefore do not depend on the setting on the other, and no signal can be sent; the result of a single pair can depend on it.</p>
   <p>The <em>conditional wave function</em> of particle B is the wave of the pair with A's actual position put in, Ψ(Q<sub>A</sub>, r<sub>B</sub>). It is what guides B. Because the positions are correlated, it is a narrow packet, about as wide as the separation of the two particles, centred near the position that goes with A's. The picture shows the wider packet of each particle alone; in this view its branches are weighted as in the conditional wave.</p>
   <p>The app integrates the two paths together from starting positions drawn from |Ψ|². Nothing else is random. That the starting positions follow |Ψ|² is a postulate of the theory (quantum equilibrium), as the Born rule is a postulate of the orthodox account. With it, the positions stay distributed as |Ψ|² at all later times, and the statistics are those of quantum mechanics.<sup><a href="#ref-8">8</a></sup></p>
   <p>Take the case in which one particle reaches its magnet well before the other, as with the default distances. The particle that reaches its magnet first goes up if, at the magnet, it lies above the centre of its conditional packet, a point fixed by where the other particle is, not simply above the axis. Once it is inside one branch, the sum over a keeps a single term, and the other particle is guided by two branches of unequal weight, sin²(Δφ/2) and cos²(Δφ/2). That particle goes up if it lies in the upper fraction of its conditional packet given by the weight of the up branch. Its result follows from the positions of both particles and from the result on the other side. When the two screens are less than about 1 unit apart in distance, the two packets divide at nearly the same time and these rules no longer hold for every pair; the paths are still fixed by the two starting positions and the statistics are unchanged. The picture shows this: no branch disappears, and the branches on the far side change brightness when the first particle takes its branch at the magnet, before it reaches its screen.</p>
@@ -199,6 +199,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.15.1"></script>
+<script type="module" src="js/app.js?v=2.15.2"></script>
 </body>
 </html>
