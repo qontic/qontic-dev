@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=14">
-<link rel="stylesheet" href="css/bell.css?v=2.17.1">
+<link rel="stylesheet" href="css/bell.css?v=2.18.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -74,7 +74,7 @@
         <div class="stage-hint">Drag a screen to move it · drag elsewhere, or arrow keys, to turn · scroll or + − to zoom · double-click or Home for the first view</div>
       </div>
       <section class="results" data-results-panel aria-label="Results">
-        <div class="results-head"><strong id="resultsTitle">Joint results</strong><button type="button" data-results-collapse aria-label="Minimise results" aria-expanded="true" title="Minimise">−</button></div>
+        <div class="results-head"><strong id="resultsTitle">Joint results</strong><span class="results-summary" id="resultsSummary"></span><button type="button" data-results-collapse aria-label="Minimise results" aria-expanded="true" title="Minimise">−</button></div>
         <div class="results-body">
           <p class="results-note" data-only="many-worlds">Every branch has its own record. This is the record of the branches followed: after each pair one branch is followed, and its results are added here.</p>
           <div class="results-grid">
@@ -102,6 +102,7 @@
     <div class="story" id="story">
       <p id="viewCaption"></p>
       <p class="story-live" id="liveLine"></p>
+      <p class="sr-only" id="announce" aria-live="polite"></p>
       <p class="story-note" id="noSignal">Neither side alone shows what was done on the other: A gives + half the time whatever B's magnet is set to, and the same holds for B. The link shows only when the two lists of results are compared. The app computes each pair once, with the pilot-wave paths, and the three views show the same results; they have the quantum probabilities.</p>
     </div>
   </div>
@@ -200,6 +201,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.17.1"></script>
+<script type="module" src="js/app.js?v=2.18.0"></script>
 </body>
 </html>

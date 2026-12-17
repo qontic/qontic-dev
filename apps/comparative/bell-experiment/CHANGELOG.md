@@ -1,5 +1,21 @@
 # Bell Experiment — changelog
 
+## 2.18.0 · 2026-12-16
+Phones and accessibility, from the second ten-student review (Hana, Omar, Ivy, Marcus).
+- **Phones:**
+  - Where the layout stacks (≤ 1000 px), the caption goes below the controls, so Start sits right under the picture. On a 390 × 844 phone it is now on the first screen, at about y = 590; before, it was below the caption, about 900 px down.
+  - The folded results panel shows a one-line summary in its header: pairs, correlation, prediction.
+  - The +/− legend on the picture tags is shown as swatches without the word "branch"; it was hidden.
+  - Narrow Many Worlds labels say "counted" and "tap" in words; the ★ is gone.
+- **Screen readers:**
+  - A polite live region announces only events: a pair counted when automatic rerun is off, the branch choice in Manual (with all weights), the branch followed, and "100 pairs added". It does not announce every pair while running.
+  - The canvas description lists the branches shown, with their weights and the one followed.
+- **Reduced motion:** with the system setting "reduce motion", the branch pictures appear in place without the split and merge animation, and CSS transitions are off.
+- **Add 100 pairs:** runs in 10 chunks, so the page no longer freezes for about 1.5 s; the button reads "Adding…" and is disabled meanwhile.
+- **Light theme:** the + and − signs on the magnets are drawn dark on light. They were white with a dark outline and looked hollow (Omar).
+- **Physics tab:** a list of its sections at the top, as jump links.
+- **Checks:** a new 12-check script (phone order, legend, summary, wide layout unchanged, busy state and announcement, sections list, reduced motion, Manual announcement, canvas description) and all other suites pass. Tests now wait for "Add 100 pairs" to finish.
+
 ## 2.17.1 · 2026-12-16
 Fairness text from Felix's review. Pablo read the draft (context/2026-12-16-bell-experiment-fairness-text-draft.md) and chose A for points 2 and 4; the rest as written.
 1. **Orthodox (Physics):** when the screens are far apart, which fires first depends on the frame, so the reduction too needs a preferred frame, unless it is read as an update of knowledge.

@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.17.1';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.17.1';
-import { createBellScene, axisColors } from './scene.js?v=2.17.1';
+import { APP_RELEASE } from './release.js?v=2.18.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.18.0';
+import { createBellScene, axisColors } from './scene.js?v=2.18.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.17.1';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.18.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -56,6 +56,10 @@ const isLight = () => document.body.classList.contains('qontic-light');
 const tagA = $('#tagA'), tagB = $('#tagB'), cue = $('#cue');
 const host = $('#stageHost');
 let lastOutcome = null;
+let tilesDescription = ''; // Many Worlds pictures, for the text description of the canvas
+// Screen readers: a few events are announced (a pair counted when the run stops after it, a
+// branch to choose or chosen, pairs added). Not every pair while running.
+function announce(text) { const el = document.getElementById('announce'); if (!el) return; el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30); }
 let introDone = false; // the plain introduction shows until the first pair is counted
 
 const scene = createBellScene({
@@ -84,7 +88,12 @@ function renderTiles(tiles) {
   const wmax = Math.max(0, ...tiles.map((t) => t.w));
   tiles.forEach((t) => { t.veil = wmax > 0 ? 0.6 * (1 - t.w / wmax) : 0; });
   const choosing = tiles.some((t) => t.choosable);
-  if (choosing !== choosingBranch) { choosingBranch = choosing; renderStory(); }
+  if (choosing !== choosingBranch) {
+    choosingBranch = choosing; renderStory();
+    if (choosing) announce(`Both screens have fired. Choose the branch to follow: ${tiles.map((t) => `A ${sign(t.A)}, B ${sign(t.B)}, weight ${pct(t.w)}`).join('; ')}.`);
+  }
+  tilesDescription = tiles.length ? ` The picture shows ${tiles.length} branches: ${tiles.map((t) => `${['A', 'B'].filter((k) => t[k] !== null).map((k) => `${k} ${sign(t[k])}`).join(', ')} with weight ${pct(t.w)}${t.counted ? ', followed and counted' : ''}`).join('; ')}.` : '';
+  describePicture();
   // while the pictures move only the frames and the fading of the labels change
   const kids = tilesEl.children;
   const idOf = (t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${t.rect.w < 280 ? 's' : ''}`;
@@ -102,7 +111,7 @@ function renderTiles(tiles) {
     el.dataset.id = idOf(t);
     const parts = ['A', 'B'].filter((k) => t[k] !== null).sort((p, q) => (p === t.first ? -1 : q === t.first ? 1 : 0)).map((k) => `${k} ${sign(t[k])}`);
     // narrow pictures (phone, four at a time) get the short form
-    const tail = t.counted ? (t.rect.w < 280 ? ' <b>★</b>' : ' · <b>followed, counted</b>') : t.choosable ? (t.rect.w < 280 ? ' · tap' : ' · <b>click to follow</b>') : '';
+    const tail = t.counted ? (t.rect.w < 280 ? ' · <b>counted</b>' : ' · <b>followed, counted</b>') : t.choosable ? (t.rect.w < 280 ? ' · <b>tap</b>' : ' · <b>click to follow</b>') : '';
     el.innerHTML = t.rect.w < 280
       ? `<span class="mw-tile-label">${parts.join(' ')} · ${pct(t.w)}${tail}</span>`
       : `<span class="mw-tile-label">${parts.join(', ')} · weight ${pct(t.w)}${tail}</span>`;
@@ -114,6 +123,7 @@ function renderTiles(tiles) {
         if (!scene.chooseBranch({ A: t.A, B: t.B })) return;
         state.counts.manual = (state.counts.manual || 0) + 1; // chosen by hand: not a fair sample
         renderResults();
+        announce(`Branch A ${sign(t.A)}, B ${sign(t.B)} followed and counted.`);
       };
       el.addEventListener('click', pick);
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
@@ -183,6 +193,8 @@ function renderResults() {
   const cObs = correlationObserved(c);
   result('cObs').textContent = cObs === null ? '—' : `${minus(fmtC(cObs))} ± ${correlationError(cObs, n).toFixed(2)}`;
   result('cQM').textContent = minus(fmtC(correlationQM(state.phiA, state.phiB)));
+  // shown in the header when the panel is folded (phones): the essentials in one line
+  $('#resultsSummary').textContent = n ? `${n} pair${n === 1 ? '' : 's'} · correlation ${minus(fmtC(cObs))} (predicted ${minus(fmtC(correlationQM(state.phiA, state.phiB)))})` : 'no pairs yet';
   const likely = delta === 0 ? 'Same axis: the results are always opposite.'
     : delta === 90 ? 'Axes at right angles: opposite and equal results are equally likely.'
     : delta === 180 ? 'Axes 180° apart: the results are always the same.'
@@ -229,6 +241,7 @@ function noteOutcome(counts) {
   introDone = true;
   lastOutcome = { first: pair.first, tie: pair.detDistA === pair.detDistB, a: res.A === 1 ? '+' : '−', b: res.B === 1 ? '+' : '−' };
   renderStory(); describePicture();
+  if (!state.autoRun) announce(`Pair counted: A ${lastOutcome.a}, B ${lastOutcome.b}.`);
 }
 (() => {
   const vis = $('.visualization');
@@ -270,7 +283,7 @@ function renderStory() {
 // ---------------------------------------------------------------- labels on the picture
 function legend(el, colors) {
   const hex = (c) => `#${c.getHexString()}`;
-  el.innerHTML = `<span><i style="background:${hex(colors.up)}">+</i>branch</span><span><i style="background:${hex(colors.dn)}">−</i>branch</span>`;
+  el.innerHTML = `<span><i style="background:${hex(colors.up)}">+</i><span class="lg-word">branch</span></span><span><i style="background:${hex(colors.dn)}">−</i><span class="lg-word">branch</span></span>`;
 }
 function renderTags() {
   const tie = state.detDistA === state.detDistB;
@@ -318,7 +331,7 @@ function describePicture() {
   const tie = state.detDistA === state.detDistB;
   const first = tie ? 'Both screens are at the same distance.' : `Screen ${firstSide(state.detDistA, state.detDistB)} is closer and fires first.`;
   const last = lastOutcome ? ` Last pair: A gave ${lastOutcome.a}, B gave ${lastOutcome.b}.` : '';
-  $('#stageHost').setAttribute('aria-label', `${VIEW_NAME[state.interp]} view. Magnet A at ${state.phiA}°, magnet B at ${state.phiB}°. Screen A at distance ${state.detDistA.toFixed(1)}, screen B at ${state.detDistB.toFixed(1)}. ${first}${last}`);
+  $('#stageHost').setAttribute('aria-label', `${VIEW_NAME[state.interp]} view. Magnet A at ${state.phiA}°, magnet B at ${state.phiB}°. Screen A at distance ${state.detDistA.toFixed(1)}, screen B at ${state.detDistB.toFixed(1)}. ${first}${last}${tilesDescription}`);
 }
 function syncControls() {
   $('#phiA').value = state.phiA; $('#phiAOut').textContent = `${state.phiA}°`;
@@ -361,7 +374,23 @@ function addPairs() {
   }
   introDone = true;
 }
-$('#addPairs').addEventListener('click', () => { addPairs(); renderResults(); renderStory(); });
+$('#addPairs').addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  if (button.disabled) return;
+  const label = button.textContent, rec = state.counts;
+  const args = { phiA: state.phiA, phiB: state.phiB, detDistA: state.detDistA, detDistB: state.detDistB, dz: 0.02 };
+  button.disabled = true; button.textContent = 'Adding…'; button.setAttribute('aria-busy', 'true');
+  lastOutcome = null;
+  for (let chunk = 0; chunk < 10; chunk++) {
+    for (let i = 0; i < 10; i++) rec[sampleRun(args).key]++;
+    await new Promise((r) => setTimeout(r, 0)); // let the page draw between chunks
+    if (rec === state.counts) renderResults();
+  }
+  introDone = true;
+  button.disabled = false; button.textContent = label; button.removeAttribute('aria-busy');
+  renderResults(); renderStory();
+  announce(`100 pairs added at magnet A ${args.phiA}°, magnet B ${args.phiB}°.`);
+});
 controlsEl.addEventListener('qontic:start', start);
 controlsEl.addEventListener('qontic:stop', stop);
 controlsEl.addEventListener('qontic:reset', reset);
@@ -460,3 +489,26 @@ scene.start();
 
 // For automated checks only (tests drive the page with ?debug=1).
 if (new URLSearchParams(location.search).has('debug')) window.qonticBell = { state, scene };
+
+// ---------------------------------------------------------------- phones and the Physics tab
+// When the layout stacks (narrow windows), the caption goes below the controls, so that Start
+// sits right under the picture and the results.
+(() => {
+  const story = document.getElementById('story'), vis = document.querySelector('.visualization'), aside = document.querySelector('aside.controls');
+  const narrow = matchMedia('(max-width: 1000px)');
+  const place = () => { if (narrow.matches) { if (story.previousElementSibling !== aside) aside.after(story); } else if (story.parentElement !== vis) vis.append(story); };
+  narrow.addEventListener('change', place); place();
+})();
+// A list of the sections at the top of the Physics tab, to jump to on a long page.
+(() => {
+  const panel = document.querySelector('[data-panel="physics"]');
+  const heads = [...panel.querySelectorAll('h2')];
+  if (heads.length < 4) return;
+  const nav = document.createElement('nav');
+  nav.className = 'physics-contents'; nav.setAttribute('aria-label', 'Sections');
+  nav.innerHTML = '<span>Sections:</span> ' + heads.map((h, i) => {
+    h.id ||= `sec-${i + 1}`;
+    return `<a href="#${h.id}">${h.textContent}</a>`;
+  }).join(' · ');
+  heads[0].before(nav);
+})();

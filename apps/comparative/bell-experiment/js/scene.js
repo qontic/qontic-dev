@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.17.1';
+} from './bell-engine.js?v=2.18.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -105,6 +105,17 @@ const slabFrag = `
 
 // state: the app's mutable state (see app.js). hooks: { onCounts, onDistances, onFinished, onFrame }.
 export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
+  // + and − on the magnet poles, drawn for the theme: light ink on the dark theme, dark ink on the light one
+  const signs = [];
+  let signLight = theme === 'light';
+  function drawSign({ c, tex, text }) {
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 64, 64);
+    g.font = 'bold 56px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10;
+    g.strokeStyle = signLight ? '#ffffff' : '#07101e'; g.strokeText(text, 32, 34);
+    g.fillStyle = signLight ? '#183747' : '#ffffff'; g.fillText(text, 32, 34);
+    tex.needsUpdate = true;
+  }
   let palette = PALETTES[theme] || PALETTES.dark;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -266,8 +277,9 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     // + on the up pole, − on the down pole, readable without colour
     const mark = (text, y) => {
       const c = document.createElement('canvas'); c.width = c.height = 64;
-      const g = c.getContext('2d'); g.font = 'bold 56px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.strokeStyle = '#07101e'; g.strokeText(text, 32, 34); g.fillStyle = '#ffffff'; g.fillText(text, 32, 34);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+      const tex = new THREE.CanvasTexture(c);
+      signs.push({ c, tex, text }); drawSign(signs[signs.length - 1]);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
       sp.scale.set(0.6, 0.6, 1); sp.position.set(W / 2 + 0.55, y, 0); grp.add(sp);
     };
     mark('+', yOff); mark('−', -yOff);
@@ -687,11 +699,13 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // apart a little, then spread into their places; labels fade in at the end. When the next
   // pair begins, the counted picture grows back to the whole canvas.
   const SPLIT_MS = 1100, PEEL = 0.3, MERGE_MS = 550;
+  const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smooth = (x) => x * x * (3 - 2 * x);
   const lerpRect = (a, b, e) => ({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e) });
   let anim = null, lastTiles = [], lastIds = '';
   const tileId = (t) => `${t.A}${t.B}`;
   function animateTiles(tiles) {
+    if (reducedMotion()) anim = null; // no movement: the pictures appear in place
     const now = performance.now(), W0 = host.clientWidth, H0 = host.clientHeight, full = { x: 0, y: 0, w: W0, h: H0 };
     const ids = tiles.map(tileId).join('|');
     if (ids !== lastIds) {
@@ -921,6 +935,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       hooks.onDistances?.({ A: state.detDistA, B: state.detDistB });
     },
     setTheme(name) {
+      signLight = name === 'light'; signs.forEach(drawSign);
       palette = PALETTES[name] || PALETTES.dark;
       renderer.setClearColor(palette.clear, 1);
       axisLine.material.color.set(palette.axis);
