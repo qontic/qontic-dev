@@ -1,5 +1,9 @@
 # Bell Experiment — changelog
 
+## 2.22.0 — 2026-12-16
+- Brief text by default (Pablo: "build A"). Each view caption, the no-signal note and the S sentence show one short line, with "more" to open the full text in place ("less" to close). The results notes and the Bell-table note open under "about these counts"; the control hints under "about these controls". The warning about hand-picked branches always shows. An open block stays open while the text is redrawn. The Physics tab is unchanged.
+- Brief lines: Orthodox "The wave only. The first hit collapses it on both sides."; Pilot Wave "Each dot is a particle, guided by the wave of the pair."; Many Worlds "Nothing collapses. Each hit splits the world."; no signal "Each side alone gives + half the time, whatever the other side does."; S "S is above 2: no local account can explain these counts." (or "not yet clearly above 2; add more pairs" when it is within two errors).
+
 ## 2.21.0 — 2026-12-16
 - Phones (≤ 760 px), Many Worlds: a tap enlarges a branch picture to the whole canvas, with "All branches" to go back and, in Manual, "Follow this branch". While a picture is enlarged the app does not move on. An enlargement ends when the second screen splits that picture again. Wide screens are unchanged.
 

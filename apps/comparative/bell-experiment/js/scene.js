@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.21.0';
+} from './bell-engine.js?v=2.22.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=14">
-<link rel="stylesheet" href="css/bell.css?v=2.21.0">
+<link rel="stylesheet" href="css/bell.css?v=2.22.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -40,7 +40,7 @@
         <div class="toggle-row" data-only="many-worlds" title="When a screen fires, the picture divides into one picture for each result, with its weight: two, then four (or two when the axes are the same or opposite)."><span>Show the world splitting</span><button class="toggle" type="button" data-toggle="showSplit" aria-pressed="true" aria-label="Show the world splitting"></button></div>
         <label class="control-row mw-follow" data-only="many-worlds" title="After both screens have fired, one branch is followed and its results are counted. Random: chosen with its weight. Manual: you click the picture of the branch to follow; the counts are then no longer a fair sample."><span>Branch to follow</span><select id="mwFollow" aria-label="Branch to follow"><option value="random">Random, by weight</option><option value="manual">Manual</option></select><span></span></label>
         <p class="core-hint manual-hint off" id="manualHint" data-only="many-worlds">Branches picked by hand are not a fair sample; their counts are left out of S.</p>
-        <p class="core-hint">Each pair of angles keeps its own counts. Reset clears them all. With auto rerun (↻) on, Start sends pairs until Stop; with it off, one pair. Restore default settings, at the bottom, puts every setting back to the first visit.</p>
+        <p class="core-hint"><span class="mf" data-k="hints">Each pair of angles keeps its own counts. Reset clears them all. With auto rerun (↻) on, Start sends pairs until Stop; with it off, one pair. Restore default settings, at the bottom, puts every setting back to the first visit. </span><button type="button" class="more-link" data-more="hints" aria-expanded="false"><span class="mb" data-k="hints">about these controls</span><span class="mf" data-k="hints">less</span></button></p>
       </div>
 
       <div class="control-pane hidden" data-control-pane="advanced">
@@ -50,7 +50,7 @@
         <label class="control-row side-b" title="Distance from the source to screen B. The closer screen fires first.">
           <span>Screen B distance</span><input id="distB" type="range" min="4" max="20" step="0.1" value="14" aria-label="Distance of screen B from the source"><output id="distBOut">14.0</output>
         </label>
-        <p class="core-hint">The closer screen fires first. A screen can also be dragged in the picture.</p>
+        <p class="core-hint"><span class="mf" data-k="hints">The closer screen fires first. A screen can also be dragged in the picture. </span><button type="button" class="more-link" data-more="hints" aria-expanded="false"><span class="mb" data-k="hints">about these controls</span><span class="mf" data-k="hints">less</span></button></p>
       </div>
 
       <div class="control-pane hidden" data-control-pane="display">
@@ -59,7 +59,7 @@
           <span>Wave brightness</span><input id="waveBright" type="range" min="0.2" max="4" step="0.05" value="1" aria-label="Wave brightness"><output id="waveBrightOut">1.00</output>
         </label>
         <div class="toggle-row" title="Off: the screens are cleared when a new pair is emitted, so they show only the hits of the pair in flight. On: the hits of earlier pairs stay too (up to 60 on each screen)."><span>Keep all hits on the screens</span><button class="toggle" type="button" data-toggle="keepHits" aria-pressed="false" aria-label="Keep all hits on the screens"></button></div>
-        <p class="core-hint">Off (default): each screen shows only the latest pair's hit. On: the hits of the last 60 pairs stay.</p>
+        <p class="core-hint"><span class="mf" data-k="hints">Keep all hits, off (default): each screen shows only the latest pair's hit. On: the hits of the last 60 pairs stay. </span><button type="button" class="more-link" data-more="hints" aria-expanded="false"><span class="mb" data-k="hints">about these controls</span><span class="mf" data-k="hints">less</span></button></p>
         <div class="toggle-row" data-only="pilot-wave"><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Particles and paths"></button></div>
         <div class="toggle-row" title="Draws a line and a label at the moment the far side changes: when the first screen fires (Orthodox) or when the first particle takes a branch at its magnet (Pilot Wave)."><span>Mark the non-local change</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the non-local change"></button></div>
       </div>
@@ -80,7 +80,7 @@
       <section class="results" data-results-panel aria-label="Results">
         <div class="results-head"><strong id="resultsTitle">Joint results</strong><span class="results-summary" id="resultsSummary"></span><button type="button" data-results-collapse aria-label="Minimise results" aria-expanded="true" title="Minimise">−</button></div>
         <div class="results-body">
-          <p class="results-note" data-only="many-worlds">Every branch has its own record. This is the record of the branches followed: after each pair one branch is followed, and its results are added here.</p>
+          <p class="results-note mf" data-k="results" data-only="many-worlds">Every branch has its own record. This is the record of the branches followed: after each pair one branch is followed, and its results are added here.</p>
           <div class="results-grid">
             <span>Pairs counted at these angles</span><output data-result="n">0</output>
           </div>
@@ -107,7 +107,7 @@
       <p id="viewCaption"></p>
       <p class="story-live" id="liveLine"></p>
       <p class="sr-only" id="announce" aria-live="polite"></p>
-      <p class="story-note" id="noSignal">Neither side alone shows what was done on the other: A gives + half the time whatever B's magnet is set to, and the same holds for B. The link shows only when the two lists of results are compared. The app computes each pair once, with the pilot-wave paths, and the three views show the same results; they have the quantum probabilities.</p>
+      <p class="story-note" id="noSignal"><span class="mb" data-k="nosignal">Each side alone gives + half the time, whatever the other side does. </span><span class="mf" data-k="nosignal">Neither side alone shows what was done on the other: A gives + half the time whatever B's magnet is set to, and the same holds for B. The link shows only when the two lists of results are compared. The app computes each pair once, with the pilot-wave paths, and the three views show the same results; they have the quantum probabilities. </span><button type="button" class="more-link" data-more="nosignal" aria-expanded="false"><span class="mb" data-k="nosignal">more</span><span class="mf" data-k="nosignal">less</span></button></p>
     </div>
   </div>
 </section>
@@ -218,6 +218,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.21.0"></script>
+<script type="module" src="js/app.js?v=2.22.0"></script>
 </body>
 </html>

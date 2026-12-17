@@ -4,12 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.21.0';
-import { conditionalPacket, MAG_OFFSET } from './bell-engine.js?v=2.21.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.21.0';
-import { createBellScene, axisColors } from './scene.js?v=2.21.0';
+import { APP_RELEASE } from './release.js?v=2.22.0';
+import { conditionalPacket, MAG_OFFSET } from './bell-engine.js?v=2.22.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.22.0';
+import { createBellScene, axisColors } from './scene.js?v=2.22.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.21.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.22.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -289,9 +289,10 @@ function renderResults() {
     : delta < 90 ? 'Opposite results are more likely than equal ones.'
     : 'Equal results are more likely than opposite ones.';
   // chance scatter of one bar: at most 50 / sqrt(n) percentage points (one standard deviation)
-  result('note').textContent = c.manual
-    ? `${likely} ${c.manual} of these ${n} pairs were counted in a branch chosen by hand, so the counts are not a fair sample and are left out of S.`
-    : n ? `${likely} With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : likely;
+  // the warning about hand-picked branches always shows; the rest only after "more"
+  const detail = n && !c.manual ? `${likely} With ${n} pair${n === 1 ? '' : 's'}, a bar is off its mark by about ±${Math.max(1, Math.round(50 / Math.sqrt(n)))} points by chance.` : likely;
+  result('note').innerHTML = (c.manual ? `${c.manual} of these ${n} pairs were counted in a branch chosen by hand, so the counts are not a fair sample and are left out of S. ` : '')
+    + `<span class="mf" data-k="results">${detail} </span>${moreBtn('results', 'about these counts')}`;
   const zeroPairs = delta === 0 || delta === 180;
   const perPair = zeroPairs ? 2 : 4;
   result('branchesPair').textContent = String(perPair);
@@ -318,9 +319,9 @@ function renderBellTest() {
   const rows = list.slice(0, 5).map((r) => `<tr><td>${r.phiA}°, ${r.phiB}°${r.manual ? ' <span class="by-hand" title="Some pairs at these angles were counted in a branch chosen by hand; left out of S.">by hand</span>' : ''}</td><td>${r.n}</td><td>${minus(fmtC(r.c))}</td></tr>`).join('');
   const more = list.length > 5 ? `<p class="results-note">and ${list.length - 5} more</p>` : '';
   const sLine = chsh
-    ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p><p class="results-note">S combines the correlations at four pairs of angles. If each result depended only on its own side's setting and on what the pair carries from the source, S could not exceed 2, the local limit. ${sVerdict(chsh)}</p>`
+    ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p><p class="results-note"><span class="mb" data-k="s">${(chsh.S - 2) / chsh.err >= 2 ? 'S is above 2: no local account can explain these counts.' : 'S is not yet clearly above 2; add more pairs.'} </span><span class="mf" data-k="s">S combines the correlations at four pairs of angles. If each result depended only on its own side's setting and on what the pair carries from the source, S could not exceed 2, the local limit. ${sVerdict(chsh)} </span>${moreBtn('s')}</p>`
     : '<p class="results-note">S appears when two angles of A have been combined with two angles of B, with 10 pairs or more each.</p>';
-  box.innerHTML = `<p class="bell-title">Angles tried (A, B)</p><table><thead><tr><th>angles</th><th>pairs</th><th>correlation</th></tr></thead><tbody>${rows}</tbody></table>${more}<p class="results-note">The predicted correlation is −cos(φ<sub>A</sub> − φ<sub>B</sub>). It is negative when the axes are less than 90° apart, where opposite results are more likely. It is positive when they are more than 90° apart, as at 0°, 135°, where equal results are more likely.</p>${sLine}`;
+  box.innerHTML = `<p class="bell-title">Angles tried (A, B)</p><table><thead><tr><th>angles</th><th>pairs</th><th>correlation</th></tr></thead><tbody>${rows}</tbody></table>${more}<p class="results-note mf" data-k="results">The predicted correlation is −cos(φ<sub>A</sub> − φ<sub>B</sub>). It is negative when the axes are less than 90° apart, where opposite results are more likely. It is positive when they are more than 90° apart, as at 0°, 135°, where equal results are more likely.</p>${sLine}`;
 }
 function noteOutcome(counts) {
   const n = total(counts);
@@ -352,6 +353,20 @@ const CAPTIONS = {
   'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. To keep one record of counts, the app then follows one branch, at random with its weight or by your click. The theory itself picks none: the other branches go on, and are no longer drawn.',
   'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is. The small plots show each packet given where the other particle is, enlarged: a particle goes up if it is above the dashed line.',
 };
+// Brief by default: each caption and note shows a short line; "more" opens the rest in place.
+// The open blocks are kept as classes on <body> (more-caption, more-nosignal, ...), so text that
+// is drawn again keeps its state.
+const moreBtn = (k, more = 'more') => `<button type="button" class="more-link" data-more="${k}" aria-expanded="${document.body.classList.contains(`more-${k}`)}"><span class="mb" data-k="${k}">${more}</span><span class="mf" data-k="${k}">less</span></button>`;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-more]'); if (!b) return;
+  const k = b.dataset.more, open = document.body.classList.toggle(`more-${k}`);
+  document.querySelectorAll(`[data-more="${k}"]`).forEach((x) => x.setAttribute('aria-expanded', String(open)));
+});
+const BRIEF = {
+  orthodox: '<b>Orthodox.</b> The wave only. The first hit collapses it on both sides.',
+  'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle, guided by the wave of the pair.',
+  'many-worlds': '<b>Many Worlds.</b> Nothing collapses. Each hit splits the world.',
+};
 const INTRO = [
   'A source in the middle sends out two particles at a time, one to each side. Each passes a magnet and reaches a screen, which fires (records the hit), with one of two results: up (+) or down (−).',
   'Press <b>Start</b> to send pairs. The bars in the results panel count the two results together and compare them with the prediction.',
@@ -360,7 +375,7 @@ let choosingBranch = false; // Many Worlds, Manual: the app waits for a click on
 function renderStory() {
   // the view's own caption shows from the start; before the first pair is counted the two
   // introduction lines stand above it
-  $('#viewCaption').innerHTML = (introDone ? '' : `<span class="story-intro">${INTRO[0]} ${INTRO[1]}</span>`) + `<span class="story-view">${CAPTIONS[state.interp]}</span>`;
+  $('#viewCaption').innerHTML = (introDone ? '' : `<span class="story-intro">${INTRO[0]} ${INTRO[1]}</span>`) + `<span class="story-view"><span class="mb" data-k="caption">${BRIEF[state.interp]} </span><span class="mf" data-k="caption">${CAPTIONS[state.interp]} </span>${moreBtn('caption')}</span>`;
   if (choosingBranch) { $('#liveLine').innerHTML = phone() ? '<b>Tap a picture to enlarge it, then “Follow this branch”.</b> Its results are then counted.' : '<b>Click the picture of the branch to follow.</b> Its results are then counted.'; return; }
   if (!introDone) { $('#liveLine').textContent = ''; return; }
   $('#liveLine').textContent = lastOutcome
