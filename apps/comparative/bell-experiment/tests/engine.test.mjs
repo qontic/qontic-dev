@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import {
   SIG, S_REL, KICK, MAG_OFFSET, KAPPA, STEPS, singletProbs, correlationQM, correlationObserved, firstSide,
-  pairState, freeWidths, dividingPoint, velocities, jointDensity, integratePair, positionAt, along, nHat,
+  pairState, freeWidths, dividingPoint, conditionalPacket, velocities, jointDensity, integratePair, positionAt, along, nHat,
   sampleRun, sampleStart, conditionalAt, conditionalWeights, seededRandom, gaussian, chshFromRecords, correlationError,
 } from '../js/bell-engine.js';
 
@@ -126,6 +126,19 @@ function erf(x) { // Abramowitz-Stegun 7.1.26, |error| < 1.5e-7
     }
   }
   check('each particle goes up iff above its dividing point at its magnet (960 cases)', divOk, bad.slice(0, 4).join('; '));
+  // The plotted conditional packet decides the same way: at its magnet a particle goes up iff u > divide.
+  {
+    let agree = true; const rr = seededRandom(7);
+    for (let i = 0; i < 100; i++) {
+      const run = sampleRun({ phiA: 0, phiB: 60, detDistA: 7, detDistB: 14, random: rr, dz: 0.01 });
+      for (const [side, d] of [['A', 7], ['B', 14]]) {
+        const cp = conditionalPacket(run, d - MAG_OFFSET, side);
+        agree &&= (run[side].isUp === cp.u > cp.divide) || Math.abs(cp.u - cp.divide) < 0.01 * cp.sig;
+      }
+    }
+    const early = conditionalPacket(sampleRun({ phiA: 0, phiB: 60, start: { xA: 0, yA: 0.02, xB: 0, yB: 0.01 } }), 2, 'B');
+    check('plotted packet: the particle goes up iff above the dashed line (200 cases); centred divide before any magnet', agree && Math.abs(early.divide - early.centre) < 1e-9 && early.c === 0);
+  }
   // The same starts can give different results when the order of the magnets is swapped.
   const st = { xA: -0.12030596298015879, yA: 0.08524964476180404, xB: -0.10764439810336927, yB: 0.07594103760675129 };
   const ab = sampleRun({ phiA: 0, phiB: 60, detDistA: 7, detDistB: 14, start: st, dz: 0.02 });

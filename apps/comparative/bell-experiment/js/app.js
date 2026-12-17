@@ -4,11 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.18.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.18.0';
-import { createBellScene, axisColors } from './scene.js?v=2.18.0';
+import { APP_RELEASE } from './release.js?v=2.19.0';
+import { conditionalPacket, MAG_OFFSET } from './bell-engine.js?v=2.19.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.19.0';
+import { createBellScene, axisColors } from './scene.js?v=2.19.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.18.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.19.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -139,7 +140,7 @@ function place(el, t) {
   el.style.background = t.veil ? (isLight() ? `rgba(246,249,251,${t.veil})` : `rgba(4,10,20,${t.veil})`) : '';
 }
 
-function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
+function placeLabels({ xA, xB, flash, flashFrom, flashKind, run, travel, landedA, landedB }) {
   // each tag sits above its screen; the two never overlap
   const w = host.clientWidth || 1, pad = 8, gap = 6;
   const tags = [{ el: tagA, x: xA }, { el: tagB, x: xB }].sort((p, q) => p.x - q.x);
@@ -150,6 +151,7 @@ function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
     l.left = mid - gap / 2 - l.w; r.left = mid + gap / 2;
   }
   tags.forEach((t) => { t.el.style.left = `${Math.max(pad, t.left)}px`; });
+  drawInsets({ run, travel, landedA, landedB });
   if (flash > 0.02) {
     const other = flashFrom === 'A' ? 'B' : 'A';
     cue.textContent = flashKind === 'split'
@@ -159,6 +161,71 @@ function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
       : `Particle ${flashFrom} has taken a branch at its magnet: the wave that guides ${other} changes at once`;
     cue.style.opacity = String(Math.min(0.96, flash));
   } else cue.style.opacity = '0';
+}
+
+// ---------------------------------------------------------------- Pilot Wave: the packet given the other particle
+// Under each label, enlarged: the particle's packet given where the other particle is, along its
+// magnet axis (up is +). The dashed line is the dividing point: the particle goes up at its
+// magnet if it is above the line. Shown in Pilot Wave with "Particles and paths" on, until the
+// particle reaches its screen.
+const insets = { A: document.getElementById('insetA'), B: document.getElementById('insetB') };
+function drawInsets({ run, travel, landedA, landedB }) {
+  const show = state.interp === 'pilot-wave' && state.showParticles && run && !matchMedia('(max-width: 760px)').matches;
+  for (const side of ['A', 'B']) {
+    const cv = insets[side], tag = side === 'A' ? tagA : tagB, landed = side === 'A' ? landedA : landedB;
+    const on = show && !landed;
+    cv.style.display = on ? 'block' : 'none';
+    if (!on) continue;
+    cv.style.left = tag.style.left;
+    cv.style.top = `${tag.offsetTop + tag.offsetHeight + 6}px`;
+    const dist = side === 'A' ? run.detDistA : run.detDistB, zm = dist - MAG_OFFSET;
+    const d = conditionalPacket(run, Math.min(travel, dist), side);
+    paintInset(cv, d, side, travel < zm, axisColors(side === 'A' ? run.phiA : run.phiB));
+  }
+}
+function paintInset(cv, d, side, beforeMagnet, colors) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, light = isLight();
+  const ink = light ? '#183747' : '#e3f3ff', dim = light ? '#5f7684' : '#8fa9ba';
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = light ? 'rgba(246,249,251,0.92)' : 'rgba(7,16,30,0.86)'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = light ? '#c9d9e0' : '#24465b'; g.strokeRect(0.5, 0.5, W - 1, H - 1);
+  const other = side === 'A' ? 'B' : 'A';
+  g.fillStyle = dim; g.font = '10.5px Inter, Arial, sans-serif'; g.textAlign = 'left';
+  g.fillText(`${side}'s packet, given where ${other} is`, 6, 13);
+  // vertical: position along the axis (up = +), enlarged around the packet
+  const top = 22, bot = H - 20, x0 = 14, xMax = W - 52;
+  const half = Math.max(3.5 * d.sig, d.c + 3.5 * d.sig);
+  const y = (u) => top + (bot - top) * (0.5 - (u - d.centre) / (2 * half));
+  const gauss = (u, m) => Math.exp(-((u - m) ** 2) / (2 * d.sig * d.sig));
+  const dens = (u) => d.up * gauss(u, d.centre + d.c) + d.down * gauss(u, d.centre - d.c);
+  let peak = 0; for (let k = 0; k <= 120; k++) peak = Math.max(peak, dens(d.centre - half + 2 * half * k / 120));
+  const hex = (c) => `#${c.getHexString()}`;
+  // fill: above the dividing line in the up colour, below in the down colour (before the magnet);
+  // after it, each branch in its own colour
+  for (let k = 0; k < 120; k++) {
+    const u0 = d.centre - half + 2 * half * k / 120, u1 = u0 + 2 * half / 120, um = 0.5 * (u0 + u1);
+    const isUp = beforeMagnet ? um > d.divide : gauss(um, d.centre + d.c) * d.up >= gauss(um, d.centre - d.c) * d.down;
+    g.fillStyle = hex(isUp ? colors.up : colors.dn); g.globalAlpha = 0.55;
+    g.fillRect(x0, y(u1), (xMax - x0) * dens(um) / (peak || 1), Math.max(1, y(u0) - y(u1)));
+  }
+  g.globalAlpha = 1;
+  // outline
+  g.strokeStyle = ink; g.lineWidth = 1; g.beginPath();
+  for (let k = 0; k <= 120; k++) { const u = d.centre - half + 2 * half * k / 120; const X = x0 + (xMax - x0) * dens(u) / (peak || 1); if (k) g.lineTo(X, y(u)); else g.moveTo(X, y(u)); }
+  g.stroke();
+  // the dividing line, while the particle has not yet reached its magnet
+  if (beforeMagnet) {
+    g.strokeStyle = ink; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x0 - 4, y(d.divide)); g.lineTo(xMax + 4, y(d.divide)); g.stroke(); g.setLineDash([]);
+  }
+  // the particle
+  const yp = clamp(y(d.u), top, bot);
+  g.fillStyle = ink; g.beginPath(); g.arc(x0 + 10, yp, 4, 0, Math.PI * 2); g.fill();
+  // weights
+  g.font = '10.5px Inter, Arial, sans-serif'; g.textAlign = 'left';
+  g.fillStyle = hex(colors.up); g.fillText(`+ ${Math.round(d.up * 100)}%`, xMax + 6, top + 10);
+  g.fillStyle = hex(colors.dn); g.fillText(`− ${Math.round(d.down * 100)}%`, xMax + 6, bot);
+  g.fillStyle = dim; g.textAlign = 'left';
+  g.fillText(beforeMagnet ? 'above the line: goes up' : (d.u > d.centre ? 'in the + branch' : 'in the − branch'), 6, H - 6);
 }
 
 // ---------------------------------------------------------------- results column
@@ -262,7 +329,7 @@ function noteOutcome(counts) {
 const CAPTIONS = {
   orthodox: '<b>Orthodox.</b> The coloured shapes are the wave function: one packet on each side, which the magnet divides into two branches. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
   'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. To keep one record of counts, the app then follows one branch, at random with its weight or by your click. The theory itself picks none: the other branches go on, and are no longer drawn.',
-  'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is.',
+  'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is. The small plots show each packet given where the other particle is, enlarged: a particle goes up if it is above the dashed line.',
 };
 const INTRO = [
   'A source in the middle sends out two particles at a time, one to each side. Each passes a magnet and reaches a screen with one of two results: up (+) or down (−).',

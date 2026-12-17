@@ -1,6 +1,6 @@
 // Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
 // A picture shows the settings only, never a result.
-import { singletProbs, SIG } from './bell-engine.js?v=2.18.0';
+import { singletProbs, SIG } from './bell-engine.js?v=2.19.0';
 
 export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle passes a magnet set at an angle and gives one of two results, + or −.';
 

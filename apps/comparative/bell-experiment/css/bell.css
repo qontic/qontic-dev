@@ -203,3 +203,6 @@ body.bell-app.qontic-light { background: #eef3f6; color: #183747; }
 @media (prefers-reduced-motion: reduce) {
   .bell-app *, .bell-app *::before, .bell-app *::after { transition: none !important; animation: none !important; }
 }
+
+/* Pilot Wave: the packet given the other particle (enlarged), under each label */
+.bell-app .pw-inset { position: absolute; display: none; width: 160px; height: 150px; z-index: 3; pointer-events: none; border-radius: 6px; }

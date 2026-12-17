@@ -1,5 +1,10 @@
 # Bell Experiment — changelog
 
+## 2.19.0 — 2026-12-16
+- Pilot Wave: two small plots under the labels show each particle's packet given where the other particle is, enlarged, along its magnet axis. The dashed line is the dividing point: the particle goes up at its magnet if it is above it. After the first particle takes a branch, the other plot shows the weights change (e.g. 50/50 to 25/75 at 60°). Each plot disappears when its particle reaches the screen; none in Orthodox or Many Worlds, none on phones.
+- Engine: `conditionalPacket(run, z, side)`; test: the particle goes up iff above the plotted line (200 cases).
+- Caption and Physics text mention the plots.
+
 ## 2.18.0 · 2026-12-16
 Phones and accessibility, from the second ten-student review (Hana, Omar, Ivy, Marcus).
 - **Phones:**

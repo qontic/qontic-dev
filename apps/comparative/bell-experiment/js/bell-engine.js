@@ -349,6 +349,27 @@ export function dividingPoint(run, z, side) {
   return { x: cx + t * nOwn.x, y: cy + t * nOwn.y, own };
 }
 
+// Pilot Wave: one particle's packet given where the other particle is, along its own magnet
+// axis (for the small plots in the picture). With u the position along the axis:
+//   centre   centre of the conditional packet before its branches separate
+//   sig      its width, sqrt(1 / (2 P_own))
+//   c        distance of the branch centres from that centre (0 before the magnet)
+//   up, down weights of the up and down branches, given the other particle
+//   divide   the dividing point: the particle goes up at its magnet if u > divide
+//   u        where the particle is
+export function conditionalPacket(run, z, side) {
+  const isA = side === 'A';
+  const own = positionAt(run.grid, side, z);
+  const { A, B, m } = pairState(z, run.detDistA, run.detDistB);
+  const n = isA ? run.grid.nA : run.grid.nB;
+  const q = dividingPoint(run, z, side), cs = conditionalAt(run, z);
+  const pOwn = isA ? m.Paa : m.Pbb, sig = Math.sqrt(0.5 / pOwn);
+  const w = isA ? cs.A : cs.B;
+  const t = sig * invPhi(1 - w.up);
+  const divide = along(q, n);
+  return { centre: divide - t, sig, c: (isA ? A : B).c, up: w.up, down: w.down, divide, u: along(own, n) };
+}
+
 // Orthodox view: weights of the two branches of the particle measured second, once the first
 // screen has given `firstOutcome` (+1 or -1).
 export function conditionalWeights(phiA, phiB, firstOutcome) {
