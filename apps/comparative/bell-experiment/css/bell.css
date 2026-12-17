@@ -182,3 +182,6 @@ body.bell-app.qontic-light { background: #eef3f6; color: #183747; }
 .qontic-light.bell-app .mw-tile.counted .mw-tile-label b { color: #8a5f00; }
 
 .bell-app .by-hand { font-size: 11px; padding: 0 4px; margin-left: 4px; border-radius: 3px; border: 1px solid currentColor; opacity: .8; }
+.bell-app .story-intro { display: block; margin-bottom: 6px; }
+@media (max-width: 760px) { .bell-app .story-intro + .story-view { display: none; } } /* phones: the introduction alone until the first pair */
+.bell-app #liveLine:empty { display: none; }

@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.16.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.16.0';
-import { createBellScene, axisColors } from './scene.js?v=2.16.0';
+import { APP_RELEASE } from './release.js?v=2.17.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.17.0';
+import { createBellScene, axisColors } from './scene.js?v=2.17.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.16.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.17.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -80,6 +80,11 @@ host.append(tilesEl);
 const sign = (r) => (r === 1 ? '+' : '−');
 const pct = (w) => (w > 0 && w < 0.001 ? '<0.1%' : `${(Math.round(w * 1000) / 10).toString()}%`);
 function renderTiles(tiles) {
+  // a branch's picture is veiled in proportion to how far its weight is below the largest
+  const wmax = Math.max(0, ...tiles.map((t) => t.w));
+  tiles.forEach((t) => { t.veil = wmax > 0 ? 0.6 * (1 - t.w / wmax) : 0; });
+  const choosing = tiles.some((t) => t.choosable);
+  if (choosing !== choosingBranch) { choosingBranch = choosing; renderStory(); }
   // while the pictures move only the frames and the fading of the labels change
   const kids = tilesEl.children;
   const idOf = (t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${t.rect.w < 280 ? 's' : ''}`;
@@ -121,6 +126,7 @@ function place(el, t) {
   const r = t.shown || t.rect;
   Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
   el.firstChild.style.opacity = String(t.labelAlpha ?? 1);
+  el.style.background = t.veil ? (isLight() ? `rgba(246,249,251,${t.veil})` : `rgba(4,10,20,${t.veil})`) : '';
 }
 
 function placeLabels({ xA, xB, flash, flashFrom, flashKind }) {
@@ -194,6 +200,14 @@ function renderResults() {
   renderBellTest();
 }
 // The counted correlation of every pair of angles tried, and S when four of them combine.
+// one sentence on S: how far above the local limit, and whether it agrees with the quantum value
+function sVerdict({ S, err, quantum }) {
+  if (!(err > 0)) return '';
+  const above = (S - 2) / err, off = Math.abs(S - quantum) / err;
+  const local = above >= 2 ? `${above.toFixed(1)} errors above the local limit` : above > 0 ? 'above the local limit, but by less than two errors' : 'not above the local limit';
+  const qm = off <= 2 ? 'agrees with the quantum value within its error' : `${off.toFixed(1)} errors from the quantum value`;
+  return `S is ${local}; it ${qm}.`;
+}
 function renderBellTest() {
   const tried = [...records.values()].filter((r) => total(r) > 0).sort((x, y) => y.used - x.used);
   const list = tried.map((r) => ({ phiA: r.phiA, phiB: r.phiB, n: total(r), c: correlationObserved(r), manual: r.manual || 0 }));
@@ -204,7 +218,7 @@ function renderBellTest() {
   const rows = list.slice(0, 5).map((r) => `<tr><td>${r.phiA}°, ${r.phiB}°${r.manual ? ' <span class="by-hand" title="Some pairs at these angles were counted in a branch chosen by hand; left out of S.">by hand</span>' : ''}</td><td>${r.n}</td><td>${minus(fmtC(r.c))}</td></tr>`).join('');
   const more = list.length > 5 ? `<p class="results-note">and ${list.length - 5} more</p>` : '';
   const sLine = chsh
-    ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p>`
+    ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p><p class="results-note">${sVerdict(chsh)}</p>`
     : '<p class="results-note">S appears when two angles of A have been combined with two angles of B, with 10 pairs or more each.</p>';
   box.innerHTML = `<p class="bell-title">Angles tried (A, B)</p><table><thead><tr><th>angles</th><th>pairs</th><th>correlation</th></tr></thead><tbody>${rows}</tbody></table>${more}${sLine}`;
 }
@@ -234,16 +248,20 @@ function noteOutcome(counts) {
 // ---------------------------------------------------------------- caption below the picture
 const CAPTIONS = {
   orthodox: '<b>Orthodox.</b> The coloured shapes are the wave function: one packet on each side, which the magnet divides into two branches. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
-  'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. When both screens have fired, one branch is followed, at random with its weight or by your click; its results are then counted.',
+  'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. To keep one record of counts, the app then follows one branch, at random with its weight or by your click. The theory itself picks none: the other branches go on, and are no longer drawn.',
   'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is.',
 };
 const INTRO = [
   'A source in the middle sends out two particles at a time, one to each side. Each passes a magnet and reaches a screen with one of two results: up (+) or down (−).',
-  'Press <b>Start</b> to send pairs. The bars on the right count the two results together and compare them with the prediction.',
+  'Press <b>Start</b> to send pairs. The bars in the results panel count the two results together and compare them with the prediction.',
 ];
+let choosingBranch = false; // Many Worlds, Manual: the app waits for a click on a branch
 function renderStory() {
-  if (!introDone) { $('#viewCaption').innerHTML = INTRO[0]; $('#liveLine').innerHTML = INTRO[1]; return; }
-  $('#viewCaption').innerHTML = CAPTIONS[state.interp];
+  // the view's own caption shows from the start; before the first pair is counted the two
+  // introduction lines stand above it
+  $('#viewCaption').innerHTML = (introDone ? '' : `<span class="story-intro">${INTRO[0]} ${INTRO[1]}</span>`) + `<span class="story-view">${CAPTIONS[state.interp]}</span>`;
+  if (choosingBranch) { $('#liveLine').innerHTML = '<b>Click the picture of the branch to follow.</b> Its results are then counted.'; return; }
+  if (!introDone) { $('#liveLine').textContent = ''; return; }
   $('#liveLine').textContent = lastOutcome
     ? `Last pair: ${lastOutcome.tie ? 'both screens fired together' : `screen ${lastOutcome.first} fired first`}. Results: A ${lastOutcome.a}, B ${lastOutcome.b}.`
     : total(state.counts) ? 'Pairs added to the counts without being shown.' : 'No pair counted at these angles yet.';

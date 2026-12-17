@@ -1,5 +1,17 @@
 # Bell Experiment — changelog
 
+## 2.17.0 · 2026-12-16
+Captions and Many Worlds wording, from the second ten-student review.
+- **Caption:** each view's own caption shows from the start. Before, it appeared only after the first pair was counted, so nobody read it while watching the first pair (Ana, Nadia, Ivy, Leo). Before the first pair the introduction stands above it; on phones the introduction alone, so the controls do not move further down.
+- **Introduction:** "the bars on the right" became "the bars in the results panel"; it was wrong on phones.
+- **Manual (Many Worlds):** while the app waits for a click, the line under the caption says "Click the picture of the branch to follow." Before, it still said "Press Start".
+- **Bell test:** a sentence under S, e.g. "S is 4.3 errors above the local limit; it agrees with the quantum value within its error." S = 2.96 ± 0.13 next to "quantum 2.83" had read as breaking quantum mechanics.
+- **Many Worlds:**
+  - Caption and Physics tab: the choice of a branch is the app's, made to keep one record of counts. The theory picks none, and the other branches go on. Grace: "followed at random" read as collapse by another name.
+  - "Branches so far" became "Branches in all so far" (it read as part of the tally).
+  - A branch's picture is veiled in proportion to how far its weight is below the largest: a 0.4 % branch no longer looks like a 49.6 % one.
+- **Checks:** all suites pass; a new 5-check script covers the caption, the Manual prompt, the veil and the S sentence.
+
 ## 2.16.0 · 2026-12-16
 Quiz revised after the second ten-student review (mean difficulty: Q4 4.2, Q7 4.7 of 5; both misses on Q7).
 - Nine questions instead of seven, in this order:
