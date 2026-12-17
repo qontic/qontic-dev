@@ -1,5 +1,8 @@
 # Bell Experiment — changelog
 
+## 2.21.0 — 2026-12-16
+- Phones (≤ 760 px), Many Worlds: a tap enlarges a branch picture to the whole canvas, with "All branches" to go back and, in Manual, "Follow this branch". While a picture is enlarged the app does not move on. An enlargement ends when the second screen splits that picture again. Wide screens are unchanged.
+
 ## 2.20.0 — 2026-12-16
 Text approved by Pablo (draft: context/2026-12-16-bell-experiment-2.20.0-text-draft.md).
 - Words defined where they first appear: fires, Orthodox, packet, branch, reduced, the tick on the bars, S and the local limit, φ (label tooltip). New first Physics section, "Words used here", with nine entries.

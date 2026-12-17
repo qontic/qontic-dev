@@ -4,12 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.20.0';
-import { conditionalPacket, MAG_OFFSET } from './bell-engine.js?v=2.20.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.20.0';
-import { createBellScene, axisColors } from './scene.js?v=2.20.0';
+import { APP_RELEASE } from './release.js?v=2.21.0';
+import { conditionalPacket, MAG_OFFSET } from './bell-engine.js?v=2.21.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.21.0';
+import { createBellScene, axisColors } from './scene.js?v=2.21.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.20.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.21.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -97,7 +97,8 @@ function renderTiles(tiles) {
   describePicture();
   // while the pictures move only the frames and the fading of the labels change
   const kids = tilesEl.children;
-  const idOf = (t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${t.rect.w < 280 ? 's' : ''}`;
+  const narrow = phone();
+  const idOf = (t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${t.rect.w < 280 ? 's' : ''}${t.zoomed ? 'z' : t.offstage ? 'o' : ''}${narrow ? 'n' : ''}`;
   if (kids.length === tiles.length && tiles.every((t, i) => kids[i].dataset.id === idOf(t))) {
     tiles.forEach((t, i) => place(kids[i], t));
     return;
@@ -108,15 +109,31 @@ function renderTiles(tiles) {
   host.classList.toggle('mw-tiles-on', tiles.length > 0); // the stage hint makes room
   for (const t of tiles) {
     const el = document.createElement('div');
-    el.className = 'mw-tile' + (t.counted ? ' counted' : '') + (t.choosable ? ' choosable' : '');
+    if (t.offstage) { el.dataset.id = idOf(t); el.hidden = true; tilesEl.append(el); continue; }
+    el.className = 'mw-tile' + (t.counted ? ' counted' : '') + (t.choosable ? ' choosable' : '') + (narrow && !t.zoomed ? ' enlargeable' : '') + (t.zoomed ? ' zoomed' : '');
     el.dataset.id = idOf(t);
     const parts = ['A', 'B'].filter((k) => t[k] !== null).sort((p, q) => (p === t.first ? -1 : q === t.first ? 1 : 0)).map((k) => `${k} ${sign(t[k])}`);
     // narrow pictures (phone, four at a time) get the short form
-    const tail = t.counted ? (t.rect.w < 280 ? ' · <b>counted</b>' : ' · <b>followed, counted</b>') : t.choosable ? (t.rect.w < 280 ? ' · <b>tap</b>' : ' · <b>click to follow</b>') : '';
-    el.innerHTML = t.rect.w < 280
+    const tail = t.counted ? (t.rect.w < 280 ? ' · <b>counted</b>' : ' · <b>followed, counted</b>') : narrow && !t.zoomed ? ' · <b>tap to enlarge</b>' : t.choosable && !narrow ? (t.rect.w < 280 ? ' · <b>tap</b>' : ' · <b>click to follow</b>') : '';
+    el.innerHTML = t.zoomed
+      ? `<span class="mw-tile-label">${parts.join(', ')} · weight ${pct(t.w)}${t.counted ? ' · <b>followed, counted</b>' : ''}</span><span class="mw-zoom-bar">${t.choosable ? '<button type="button" data-follow>Follow this branch</button>' : ''}<button type="button" data-back>All branches</button></span>`
+      : t.rect.w < 280
       ? `<span class="mw-tile-label">${parts.join(' ')} · ${pct(t.w)}${tail}</span>`
       : `<span class="mw-tile-label">${parts.join(', ')} · weight ${pct(t.w)}${tail}</span>`;
-    if (t.choosable) {
+    if (narrow && !t.zoomed) {
+      // phones: a tap enlarges the picture; a Manual choice is made from the enlarged picture
+      Object.assign(el, { tabIndex: 0, role: 'button' });
+      el.setAttribute('aria-label', `Enlarge the branch ${parts.join(', ')}, weight ${pct(t.w)}`);
+      el.addEventListener('click', () => scene.setZoom(`${t.A}${t.B}`));
+    } else if (t.zoomed) {
+      el.querySelector('[data-back]').addEventListener('click', () => scene.setZoom(null));
+      el.querySelector('[data-follow]')?.addEventListener('click', () => {
+        if (!scene.chooseBranch({ A: t.A, B: t.B })) return;
+        state.counts.manual = (state.counts.manual || 0) + 1;
+        renderResults();
+        announce(`Branch A ${sign(t.A)}, B ${sign(t.B)} followed and counted.`);
+      });
+    } else if (t.choosable) {
       // Manual: the user chooses the branch to follow
       Object.assign(el, { tabIndex: 0, role: 'button' });
       el.setAttribute('aria-label', `Follow the branch ${parts.join(', ')}, weight ${pct(t.w)}`);
@@ -133,7 +150,9 @@ function renderTiles(tiles) {
     tilesEl.append(el);
   }
 }
+function phone() { return matchMedia('(max-width: 760px)').matches; }
 function place(el, t) {
+  if (t.offstage) return;
   const r = t.shown || t.rect;
   Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
   el.firstChild.style.opacity = String(t.labelAlpha ?? 1);
@@ -342,7 +361,7 @@ function renderStory() {
   // the view's own caption shows from the start; before the first pair is counted the two
   // introduction lines stand above it
   $('#viewCaption').innerHTML = (introDone ? '' : `<span class="story-intro">${INTRO[0]} ${INTRO[1]}</span>`) + `<span class="story-view">${CAPTIONS[state.interp]}</span>`;
-  if (choosingBranch) { $('#liveLine').innerHTML = '<b>Click the picture of the branch to follow.</b> Its results are then counted.'; return; }
+  if (choosingBranch) { $('#liveLine').innerHTML = phone() ? '<b>Tap a picture to enlarge it, then “Follow this branch”.</b> Its results are then counted.' : '<b>Click the picture of the branch to follow.</b> Its results are then counted.'; return; }
   if (!introDone) { $('#liveLine').textContent = ''; return; }
   $('#liveLine').textContent = lastOutcome
     ? `Last pair: ${lastOutcome.tie ? 'both screens fired together' : `screen ${lastOutcome.first} fired first`}. Results: A ${lastOutcome.a}, B ${lastOutcome.b}.`

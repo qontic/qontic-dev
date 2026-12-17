@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {
   STEPS, PERIOD, Z_DET, MAG_OFFSET, DIST_MIN, DIST_MAX,
   lerp, clamp, nHat, sampleRun, conditionalWeights, conditionalAt, pairState, SIG,
-} from './bell-engine.js?v=2.20.0';
+} from './bell-engine.js?v=2.21.0';
 
 // 36 slabs over the default 14 units, as in the published app; the stacks now reach DIST_MAX.
 const N_SLABS = 104;
@@ -407,8 +407,12 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // branch is chosen.
   const AUTO_WAIT = 900, CHOSEN_MS = 650;
   const END_HOLD = 36; // frames (about 0.6 s) with both hits shown at the end of a pair
+  // Phones: one branch picture enlarged to the whole canvas (null: all shown). While one is
+  // enlarged the app does not move on to the next pair.
+  let zoom = null;
   function chooseBranch(br) {
     if (cycle.phase !== 'choose') return false;
+    zoom = null;
     run.result = { A: br.A, B: br.B };
     recordPair();
     cycle.phase = 'chosen'; cycle.tPhase = performance.now(); cycle.mergeStarted = false;
@@ -438,6 +442,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     cycle.phase = 'done';
   }
   function progressPhases(now) {
+    if (zoom) { cycle.tReady = null; cycle.tPhase = now; return; }
     if (cycle.phase === 'choose' && state.mwFollow !== 'manual') {
       // Random: the branch of the sampled results, which is a choice with the weights
       if (!state.running || anim) { cycle.tReady = null; return; }
@@ -669,7 +674,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
   // (or two, when two weights are zero) after both. Rows: result of the first screen; columns:
   // result of the second. `counted` marks the branch whose results go into the counts.
   function branchTiles(firstIsA, landedA, landedB, firstLanded) {
-    if (!branchPictures() || !firstLanded || host.clientWidth === 0 || cycle.phase === 'merging' || cycle.phase === 'done') return [];
+    if (!branchPictures() || !firstLanded || host.clientWidth === 0 || cycle.phase === 'merging' || cycle.phase === 'done') { zoom = null; return []; }
     const f = firstIsA ? 'A' : 'B', g = firstIsA ? 'B' : 'A';
     const both = landedA && landedB, W = run.grid.W, out = [];
     for (const r1 of [1, -1]) {
@@ -690,10 +695,15 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
       t.first = f;
       t.rect = { x: c * W0 / cols + (c ? gap / 2 : 0), y: t.row * H0 / 2 + (t.row ? gap / 2 : 0), w: W0 / cols - (cols > 1 ? gap / 2 : 0), h: H0 / 2 - gap / 2 };
     });
+    if (zoom) {
+      const z = out.find((t) => `${t.A}${t.B}` === zoom);
+      if (!z) zoom = null; // that picture has split again
+      else out.forEach((t) => { if (t === z) { t.rect = { x: 0, y: 0, w: W0, h: H0 }; t.zoomed = true; } else t.offstage = true; });
+    }
     return out;
   }
   let lastTilesKey = '';
-  const tilesKey = (tiles) => tiles.map((t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${Math.round(t.rect.w)}x${Math.round(t.rect.h)}`).join('|');
+  const tilesKey = (tiles) => tiles.map((t) => `${t.A}${t.B}${t.counted ? '*' : ''}${t.choosable ? '?' : ''}${t.zoomed ? 'z' : t.offstage ? 'o' : ''}${Math.round(t.rect.w)}x${Math.round(t.rect.h)}`).join('|');
   // Draw each branch into its own part of the canvas, with the camera fitted to that part.
   // The split and the merge are animated in real time, as in N-Slits: the pictures first peel
   // apart a little, then spread into their places; labels fade in at the end. When the next
@@ -766,6 +776,7 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     renderer.setViewport(0, 0, host.clientWidth, H0); renderer.setScissor(0, 0, host.clientWidth, H0);
     renderer.clear();
     for (const t of tiles) {
+      if (t.offstage) continue;
       paintWave(t.A ?? 0, t.B ?? 0);
       if (!state.keepHits) { hitsA.setHidden(t.A !== null); hitsB.setHidden(t.B !== null); }
       [[curA, run.A, run.phiA, t.A, colorsA], [curB, run.B, run.phiB, t.B, colorsB]].forEach(([cur, traj, phi, r, colors]) => {
@@ -952,6 +963,8 @@ export function createBellScene({ host, state, hooks = {}, theme = 'dark' }) {
     pairResult: () => ({ ...run.result }),
     // Many Worlds: follow this branch ({A, B}); only while a branch is being chosen
     chooseBranch: (br) => chooseBranch(br),
+    setZoom: (id) => { zoom = id; },
+    zoom: () => zoom,
     phase: () => cycle.phase,
     hitsShown: () => ({ A: hitsA.shown(), B: hitsB.shown() }),
     currentPair: () => run,

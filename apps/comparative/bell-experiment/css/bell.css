@@ -211,3 +211,16 @@ body.bell-app.qontic-light { background: #eef3f6; color: #183747; }
 .bell-app .glossary { margin: 0 0 8px; }
 .bell-app .glossary dt { font-weight: 600; margin-top: 8px; }
 .bell-app .glossary dd { margin: 2px 0 0 0; }
+
+/* phones: a branch picture enlarges on tap */
+.bell-app .mw-tile.enlargeable { pointer-events: auto; cursor: zoom-in; }
+.bell-app .mw-tile.enlargeable .mw-tile-label b { color: #7cf2ff; font-weight: 600; }
+.qontic-light.bell-app .mw-tile.enlargeable .mw-tile-label b { color: #0a6a82; }
+.bell-app .mw-tile.zoomed { pointer-events: none; }
+.bell-app .mw-zoom-bar button { pointer-events: auto; }
+.bell-app .mw-tile.zoomed .mw-tile-label { bottom: auto; top: 64px; }
+.bell-app .mw-zoom-bar { position: absolute; left: 6px; bottom: 6px; display: flex; gap: 6px; }
+.bell-app .mw-zoom-bar button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid #7cf2ff; background: rgba(7, 16, 30, .85); color: #e9faff; cursor: pointer; }
+.bell-app .mw-zoom-bar button[data-follow] { border-color: #ffe476; color: #ffe476; }
+.qontic-light.bell-app .mw-zoom-bar button { background: rgba(246, 249, 251, .95); color: #183747; border-color: #0a6a82; }
+.qontic-light.bell-app .mw-zoom-bar button[data-follow] { border-color: #8a5f00; color: #8a5f00; }
