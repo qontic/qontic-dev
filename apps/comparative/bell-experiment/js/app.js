@@ -4,12 +4,12 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.19.0';
-import { conditionalPacket, MAG_OFFSET } from './bell-engine.js?v=2.19.0';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.19.0';
-import { createBellScene, axisColors } from './scene.js?v=2.19.0';
+import { APP_RELEASE } from './release.js?v=2.20.0';
+import { conditionalPacket, MAG_OFFSET } from './bell-engine.js?v=2.20.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.20.0';
+import { createBellScene, axisColors } from './scene.js?v=2.20.0';
 import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.19.0';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.20.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -255,8 +255,10 @@ function renderResults() {
     el.querySelector('.bar-fill').style.width = `${n ? c[b.key] / n * 100 : 0}%`;
     el.querySelector('.bar-mark').style.left = `calc(${p[b.key] * 100}% - 1px)`;
   });
-  result('margA').textContent = n ? `${pctText((c.pp + c.pm) / n)} of ${n}` : '—';
-  result('margB').textContent = n ? `${pctText((c.pp + c.mp) / n)} of ${n}` : '—';
+  // with the chance scatter of a fraction near one half: 50/sqrt(n) percentage points
+  const sc = n ? Math.max(1, Math.round(50 / Math.sqrt(n))) : 0;
+  result('margA').textContent = n ? `${pctText((c.pp + c.pm) / n)} ± ${sc}` : '—';
+  result('margB').textContent = n ? `${pctText((c.pp + c.mp) / n)} ± ${sc}` : '—';
   const cObs = correlationObserved(c);
   result('cObs').textContent = cObs === null ? '—' : `${minus(fmtC(cObs))} ± ${correlationError(cObs, n).toFixed(2)}`;
   result('cQM').textContent = minus(fmtC(correlationQM(state.phiA, state.phiB)));
@@ -297,9 +299,9 @@ function renderBellTest() {
   const rows = list.slice(0, 5).map((r) => `<tr><td>${r.phiA}°, ${r.phiB}°${r.manual ? ' <span class="by-hand" title="Some pairs at these angles were counted in a branch chosen by hand; left out of S.">by hand</span>' : ''}</td><td>${r.n}</td><td>${minus(fmtC(r.c))}</td></tr>`).join('');
   const more = list.length > 5 ? `<p class="results-note">and ${list.length - 5} more</p>` : '';
   const sLine = chsh
-    ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p><p class="results-note">${sVerdict(chsh)}</p>`
+    ? `<p class="bell-s" title="S for A at ${chsh.a}° and ${chsh.a2}°, B at ${chsh.b}° and ${chsh.b2}°. Accounts in which each result depends only on local things give S of 2 or less."><span>S = <b>${chsh.S.toFixed(2)} ± ${chsh.err.toFixed(2)}</b></span><span>local limit 2 · quantum ${chsh.quantum.toFixed(2)}</span></p><p class="results-note">S combines the correlations at four pairs of angles. If each result depended only on its own side's setting and on what the pair carries from the source, S could not exceed 2, the local limit. ${sVerdict(chsh)}</p>`
     : '<p class="results-note">S appears when two angles of A have been combined with two angles of B, with 10 pairs or more each.</p>';
-  box.innerHTML = `<p class="bell-title">Angles tried (A, B)</p><table><thead><tr><th>angles</th><th>pairs</th><th>correlation</th></tr></thead><tbody>${rows}</tbody></table>${more}${sLine}`;
+  box.innerHTML = `<p class="bell-title">Angles tried (A, B)</p><table><thead><tr><th>angles</th><th>pairs</th><th>correlation</th></tr></thead><tbody>${rows}</tbody></table>${more}<p class="results-note">The predicted correlation is −cos(φ<sub>A</sub> − φ<sub>B</sub>). It is negative when the axes are less than 90° apart, where opposite results are more likely. It is positive when they are more than 90° apart, as at 0°, 135°, where equal results are more likely.</p>${sLine}`;
 }
 function noteOutcome(counts) {
   const n = total(counts);
@@ -327,12 +329,12 @@ function noteOutcome(counts) {
 
 // ---------------------------------------------------------------- caption below the picture
 const CAPTIONS = {
-  orthodox: '<b>Orthodox.</b> The coloured shapes are the wave function: one packet on each side, which the magnet divides into two branches. When the first screen fires, the wave is reduced on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
+  orthodox: '<b>Orthodox</b> (the standard textbook account). The coloured shapes are the wave function: one packet (a lump of wave) on each side, which the magnet divides into two branches, one going up and one going down. When the first screen fires, the wave is reduced (collapses) on both sides at once: the far packet changes colour. The formalism gives no path between the source and the screens.',
   'many-worlds': '<b>Many Worlds.</b> The coloured shapes are the wave of the pair, which never collapses. When a screen fires, the world splits into two branches, one for each result, with their weights, and the picture divides; when the other screen fires, each branch splits again. All continue. In each, the far packet is the part of the wave that goes with the result seen there. To keep one record of counts, the app then follows one branch, at random with its weight or by your click. The theory itself picks none: the other branches go on, and are no longer drawn.',
   'pilot-wave': '<b>Pilot Wave.</b> Each dot is a particle with a definite position, guided by the wave of the pair. Both branches persist on each side; a particle is in one of them. When the first particle takes a branch at its magnet, the branches that guide the other particle change weight at once, however far away it is. The small plots show each packet given where the other particle is, enlarged: a particle goes up if it is above the dashed line.',
 };
 const INTRO = [
-  'A source in the middle sends out two particles at a time, one to each side. Each passes a magnet and reaches a screen with one of two results: up (+) or down (−).',
+  'A source in the middle sends out two particles at a time, one to each side. Each passes a magnet and reaches a screen, which fires (records the hit), with one of two results: up (+) or down (−).',
   'Press <b>Start</b> to send pairs. The bars in the results panel count the two results together and compare them with the prediction.',
 ];
 let choosingBranch = false; // Many Worlds, Manual: the app waits for a click on a branch
@@ -461,7 +463,9 @@ $('#addPairs').addEventListener('click', async (e) => {
 controlsEl.addEventListener('qontic:start', start);
 controlsEl.addEventListener('qontic:stop', stop);
 controlsEl.addEventListener('qontic:reset', reset);
-document.getElementById('mwFollow').addEventListener('change', (e) => { state.mwFollow = e.target.value; });
+const manualHint = () => document.getElementById('manualHint').classList.toggle('off', state.mwFollow !== 'manual');
+document.getElementById('mwFollow').addEventListener('change', (e) => { state.mwFollow = e.target.value; manualHint(); });
+manualHint();
 controlsEl.addEventListener('qontic:autorun', (e) => { state.autoRun = e.detail.autoRun; controlsEl.setAttribute('auto-run', String(state.autoRun)); });
 controlsEl.addEventListener('qontic:speed', (e) => { state.speed = e.detail.speed; });
 controlsEl.addEventListener('qontic:interpretation', (e) => {

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=14">
-<link rel="stylesheet" href="css/bell.css?v=2.19.0">
+<link rel="stylesheet" href="css/bell.css?v=2.20.0">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="bell-app">
@@ -39,7 +39,8 @@
         <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet B angle presets" data-presets="B"></div>
         <div class="toggle-row" data-only="many-worlds" title="When a screen fires, the picture divides into one picture for each result, with its weight: two, then four (or two when the axes are the same or opposite)."><span>Show the world splitting</span><button class="toggle" type="button" data-toggle="showSplit" aria-pressed="true" aria-label="Show the world splitting"></button></div>
         <label class="control-row mw-follow" data-only="many-worlds" title="After both screens have fired, one branch is followed and its results are counted. Random: chosen with its weight. Manual: you click the picture of the branch to follow; the counts are then no longer a fair sample."><span>Branch to follow</span><select id="mwFollow" aria-label="Branch to follow"><option value="random">Random, by weight</option><option value="manual">Manual</option></select><span></span></label>
-        <p class="core-hint">Each pair of angles keeps its own counts. Reset clears them all.</p>
+        <p class="core-hint manual-hint off" id="manualHint" data-only="many-worlds">Branches picked by hand are not a fair sample; their counts are left out of S.</p>
+        <p class="core-hint">Each pair of angles keeps its own counts. Reset clears them all. With auto rerun (↻) on, Start sends pairs until Stop; with it off, one pair. Restore default settings, at the bottom, puts every setting back to the first visit.</p>
       </div>
 
       <div class="control-pane hidden" data-control-pane="advanced">
@@ -58,6 +59,7 @@
           <span>Wave brightness</span><input id="waveBright" type="range" min="0.2" max="4" step="0.05" value="1" aria-label="Wave brightness"><output id="waveBrightOut">1.00</output>
         </label>
         <div class="toggle-row" title="Off: the screens are cleared when a new pair is emitted, so they show only the hits of the pair in flight. On: the hits of earlier pairs stay too (up to 60 on each screen)."><span>Keep all hits on the screens</span><button class="toggle" type="button" data-toggle="keepHits" aria-pressed="false" aria-label="Keep all hits on the screens"></button></div>
+        <p class="core-hint">Off (default): each screen shows only the latest pair's hit. On: the hits of the last 60 pairs stay.</p>
         <div class="toggle-row" data-only="pilot-wave"><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Particles and paths"></button></div>
         <div class="toggle-row" title="Draws a line and a label at the moment the far side changes: when the first screen fires (Orthodox) or when the first particle takes a branch at its magnet (Pilot Wave)."><span>Mark the non-local change</span><button class="toggle" type="button" data-toggle="showNLCue" aria-pressed="false" aria-label="Mark the non-local change"></button></div>
       </div>
@@ -68,8 +70,8 @@
   <div class="visualization qontic-stage qontic-panel">
     <div class="stage-row">
       <div class="canvas-host" id="stageHost" tabindex="0" role="img" aria-roledescription="3D picture" aria-label="Bell experiment">
-        <div class="tag tag-a" id="tagA"><div><span id="tagAText"></span><span class="order" id="tagAOrder"></span></div><div class="legend" id="legendA"></div></div>
-        <div class="tag tag-b" id="tagB"><div><span id="tagBText"></span><span class="order" id="tagBOrder"></span></div><div class="legend" id="legendB"></div></div>
+        <div class="tag tag-a" id="tagA" title="φ: angle of the magnet's axis, from the vertical."><div><span id="tagAText"></span><span class="order" id="tagAOrder"></span></div><div class="legend" id="legendA"></div></div>
+        <div class="tag tag-b" id="tagB" title="φ: angle of the magnet's axis, from the vertical."><div><span id="tagBText"></span><span class="order" id="tagBOrder"></span></div><div class="legend" id="legendB"></div></div>
         <div class="cue" id="cue" aria-hidden="true"></div>
         <canvas class="pw-inset" id="insetA" width="160" height="150" aria-hidden="true"></canvas>
         <canvas class="pw-inset" id="insetB" width="160" height="150" aria-hidden="true"></canvas>
@@ -83,10 +85,10 @@
             <span>Pairs counted at these angles</span><output data-result="n">0</output>
           </div>
           <div class="bars" id="bars"></div>
-          <div class="results-key"><i></i><span>quantum prediction</span></div>
+          <div class="results-key"><i></i><span>the tick on each bar: quantum prediction</span></div>
           <div class="results-grid" title="Each side on its own: the fraction of + results, whatever the other side gave. Quantum mechanics predicts one half at every setting.">
-            <span>A alone gave +</span><output data-result="margA">—</output>
-            <span>B alone gave +</span><output data-result="margB">—</output>
+            <span>A alone gave + (50% expected)</span><output data-result="margA">—</output>
+            <span>B alone gave + (50% expected)</span><output data-result="margB">—</output>
           </div>
           <div class="results-grid" title="Average of the product of the two results: −1 when they are always opposite, 0 when unrelated, +1 when always equal. The ± is the chance scatter for the pairs counted.">
             <span>Correlation, counted</span><output data-result="cObs">—</output>
@@ -113,6 +115,19 @@
 <section id="quiz" class="hidden" data-panel="quiz" aria-label="Quiz"></section>
 
 <section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="physics">
+  <h2>Words used here</h2>
+  <dl class="glossary">
+    <dt>Orthodox</dt><dd>The standard textbook account. It predicts the results and gives no picture of what happens between the source and the screens.</dd>
+    <dt>Packet</dt><dd>A lump of the wave that travels with the particle.</dd>
+    <dt>Branch</dt><dd>One of the two parts into which a magnet divides a packet, one for + and one for −.</dd>
+    <dt>Reduction (collapse)</dt><dd>In the Orthodox account, the sudden change of the wave when a result occurs: only the part that goes with that result remains.</dd>
+    <dt>φ (phi)</dt><dd>The angle of a magnet's axis, measured from the vertical (0°) towards the horizontal (90°).</dd>
+    <dt>Fires</dt><dd>A screen fires when it records the particle. The closer screen fires first.</dd>
+    <dt>Correlation</dt><dd>The average of the product of the two results, each +1 or −1. It is −1 when the results are always opposite, 0 when they are unrelated, and +1 when they are always equal.</dd>
+    <dt>S and the local limit</dt><dd>Four correlations combined (formula under “Bell's inequality”). The local limit is 2, the largest S that any account can give in which each result depends only on its own side's setting and on what the pair carries.</dd>
+    <dt>Conditional packet (Pilot Wave)</dt><dd>A particle's packet given where the other particle is. It guides that particle.</dd>
+  </dl>
+
   <h2>The experiment</h2>
   <p>A source at the centre sends out pairs of spin-½ particles in the singlet state,</p>
   <p class="formula">|Ψ⟩ = ( |↑⟩<sub>A</sub>|↓⟩<sub>B</sub> − |↓⟩<sub>A</sub>|↑⟩<sub>B</sub> ) / √2.</p>
@@ -203,6 +218,6 @@
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=2.19.0"></script>
+<script type="module" src="js/app.js?v=2.20.0"></script>
 </body>
 </html>
