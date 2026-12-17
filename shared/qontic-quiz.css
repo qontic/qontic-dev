@@ -45,3 +45,8 @@ body[data-view="quiz"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) { d
 .qontic-light .qontic-quiz-feedback .qontic-quiz-detail { color: #4f6877; }
 .qontic-quiz-answers .qontic-app-toggle:disabled { opacity: .78; }
 .qontic-quiz-answers .qontic-app-toggle.qontic-quiz-correct:disabled { opacity: 1; }
+
+/* optional hint (question.hint) */
+.qontic-quiz-hint { margin: 0 0 10px; }
+.qontic-quiz-hint[hidden] { display: none; }
+.qontic-quiz-hint-text { margin: 6px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent-color, #4ad6ff); font-size: 0.95em; opacity: 0.92; }

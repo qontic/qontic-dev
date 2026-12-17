@@ -1,6 +1,6 @@
 // Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
 // A picture shows the settings only, never a result.
-import { singletProbs, SIG } from './bell-engine.js?v=2.15.2';
+import { singletProbs, SIG } from './bell-engine.js?v=2.16.0';
 
 export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle passes a magnet set at an angle and gives one of two results, + or −.';
 
@@ -11,6 +11,7 @@ const opposite = (a, b) => { const p = singletProbs(a, b); return pct(p.pm + p.m
 // question does not touch the simulation.
 export function bellQuestions() {
   const setup = (s) => ({ detDistA: 7, detDistB: 14, view: 'orthodox', ...s });
+  const same = (a, b) => 100 - opposite(a, b);
   return [
     {
       question: 'Both magnets are set at 0°. Particle A gives +. What does particle B give?',
@@ -29,49 +30,76 @@ export function bellQuestions() {
       explain: 'All four joint results have probability ¼ at Δφ = 90°, and the correlation −cos Δφ is zero.',
     },
     {
+      question: 'Magnet A stays at 0°. Magnet B is first at 0°, then turned to 90°. What happens to the fraction of + results on side A?',
+      answer: 'same', caption: 'Magnet A at 0°. Magnet B is turned from 0° to 90°.',
+      answers: [{ id: 'same', label: 'Nothing: it stays at one half' }, { id: 'up', label: 'It goes up' }, { id: 'down', label: 'It goes down' }, { id: 'flip', label: 'Every + on side A becomes a −' }],
+      // Watch: 100 pairs at 0°/0° and 100 at 0°/90°, so that "A alone gave +" can be compared
+      settings: setup({ phiA: 0, phiB: 90, addPairsAt: [[0, 0], [0, 90]] }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90, turning: true }),
+      plain: 'Nothing. Side A gives + half the time whatever is done on side B.',
+      explain: 'P(A = +) = P(+,+) + P(+,−) = ½ for every Δφ. The setting of one magnet cannot be read from the results on the other side, so the pair cannot carry a signal. The correlation shows only when the two lists of results are compared. “Watch it” adds 100 pairs with B at 0° and 100 with B at 90°, and leaves B at 90°: “A alone gave +” is near one half. Set B back to 0° to see that it was near one half there too.',
+    },
+    {
       question: 'Magnet A is at 0°, magnet B at 60°. Out of 100 pairs, in about how many are the two results opposite?',
       answer: 'q75', caption: 'Magnet A at 0°, magnet B at 60°.',
+      hint: 'At 0° all 100 pairs give opposite results, at 90° half of them (questions 1 and 2), at 180° none. Between those angles the fraction does not fall along a straight line.',
       answers: [{ id: 'q100', label: 'About 100' }, { id: 'q75', label: 'About 75' }, { id: 'q67', label: 'About 67' }, { id: 'q50', label: 'About 50' }],
       settings: setup({ phiA: 0, phiB: 60 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 60 }),
       plain: `About ${opposite(0, 60)}. The fraction of opposite results is cos²(Δφ/2), not a straight line between 100 at 0° and 0 at 180°.`,
-      explain: 'P(+,−) + P(−,+) = cos²(30°) = 0.75. The straight line would give 67. The difference between 75 and 67 is where Bell\'s inequality comes from: see the next question.',
+      explain: 'P(+,−) + P(−,+) = cos²(30°) = 0.75. A straight line would give 67. The difference matters for Bell\'s inequality: see the next two questions.',
     },
     {
-      question: 'Suppose each particle left the source already carrying a fixed answer, + or −, for every angle, opposite to its partner\'s. With magnets 60° apart the results are the same in 25 of 100 pairs (previous question: 75 of 100 are opposite). Then with magnet A at 0° and magnet B at 120° the results could be the same in at most 25 + 25 = 50 of 100 pairs. In the real experiment, in about how many of 100 pairs are they the same?',
+      question: 'Magnet A is at 0°, magnet B at 120°. Out of 100 pairs, in about how many are the two results the same?',
       answer: 's75', caption: 'Magnet A at 0°, magnet B at 120°.',
       answers: [{ id: 's25', label: 'About 25' }, { id: 's50', label: 'About 50' }, { id: 's75', label: 'About 75' }, { id: 's100', label: 'About 100' }],
       settings: setup({ phiA: 0, phiB: 120 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 120 }),
-      plain: `About ${100 - opposite(0, 120)}: more than the 50 that carried answers allow.`,
-      explain: 'P(same) = sin²(60°) = 0.75. Why carried answers allow at most 50: call a, b, c the answers particle A carries for 0°, 60° and 120°; its partner carries the opposite ones. The results at 0° and 120° are the same when a and c differ. Then b, which can only be + or −, differs from a or from c, so that pair would also give the same results at 0° and 60° or at 60° and 120°: at most 25 + 25. Quantum mechanics and the experiments exceed the limit. This is Bell\'s inequality in its simplest form; the argument assumes that the magnet angles are chosen freely, independently of what the pair carries. The inequality in the Physics tab (CHSH) is the same idea with four angles.',
+      plain: `About ${same(0, 120)}. The fraction of equal results is sin²(Δφ/2) = sin²(60°) = ¾.`,
+      explain: 'With the axes 120° apart, opposite results occur in cos²(60°) = ¼ of the pairs, so the results are the same in ¾. Keep the 75 in mind for the next question.',
     },
     {
-      question: 'While the pairs are in flight, magnet B is turned from 0° to 90°. Magnet A stays at 0°. What happens to the fraction of + results on side A?',
-      answer: 'same', caption: 'Magnet A at 0°. Magnet B is turned to 90°.',
-      answers: [{ id: 'same', label: 'Nothing: it stays at one half' }, { id: 'up', label: 'It goes up' }, { id: 'down', label: 'It goes down' }, { id: 'flip', label: 'Every + on side A becomes a −' }],
-      settings: setup({ phiA: 0, phiB: 0 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 90, turning: true }),
-      plain: 'Nothing. Side A gives + half the time whatever is done on side B.',
-      explain: 'P(A = +) = P(+,+) + P(+,−) = ½ for every Δφ. The setting of one magnet cannot be read from the results on the other side, so the pair cannot carry a signal. The correlation shows only when the two lists of results are compared. In the simulation: press “Add 100 pairs” at 0°, turn magnet B to 90° and add pairs again; “A alone gave +” stays near one half.',
+      tag: 'Challenge',
+      question: 'Suppose each particle left the source carrying a fixed answer, + or −, for every angle, opposite to its partner\'s. With magnets at 0° and 60°, and also at 60° and 120°, the results are the same in 25 of 100 pairs. What is the most that the results at 0° and 120° could then be the same?',
+      answer: 'b50', caption: 'Three angles: 0°, 60° and 120°.',
+      hint: 'Call a, b, c the answers particle A carries for 0°, 60° and 120°; its partner carries the opposite ones. The results at 0° and 120° are the same when a and c differ. Can b differ from neither of them?',
+      answers: [{ id: 'b25', label: 'At most 25' }, { id: 'b50', label: 'At most 50' }, { id: 'b75', label: 'At most 75' }, { id: 'b100', label: 'Up to 100' }],
+      settings: setup({ phiA: 0, phiB: 120 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 120 }),
+      plain: 'At most 25 + 25 = 50. The real experiment gives 75 (previous question), so the particles cannot be carrying fixed answers.',
+      explain: 'When a and c differ, b, which can only be + or −, differs from a or from c, so that pair also gives the same results at 0° and 60° or at 60° and 120°. Hence same(0°,120°) ≤ same(0°,60°) + same(60°,120°) = 50. Quantum mechanics and the experiments give 75. This is Bell\'s inequality in its simplest form. It assumes that the magnet angles are chosen freely, independently of what the pair carries. The inequality in the Physics tab (CHSH) is the same idea with four angles.',
     },
     {
+      tag: 'Challenge',
       question: 'Orthodox view. Screen A fires first and gives + with magnet A at 0°. Particle B has not reached its magnet, which is at 60°. What does the orthodox account say about particle B now?',
       answer: 'reduced', caption: 'Screen A has fired: A gave +. B is still in flight.',
       answers: [
-        { id: 'reduced', label: 'B is now spin down along 0°: + with probability ¼ at 60°' },
-        { id: 'unchanged', label: 'Nothing changes until B reaches its magnet: + with probability ½' },
-        { id: 'fixed', label: 'B is now certain to give − at its 60° magnet' },
-        { id: 'signal', label: 'A signal is now on its way from A to B' },
+        { id: 'reduced', label: 'Spin down along 0°: + with probability ¼ at 60°' },
+        { id: 'unchanged', label: 'Unchanged until it meets its magnet: + with probability ½' },
+        { id: 'fixed', label: 'Spin down along 60°: certain to give − at its magnet' },
+        { id: 'signal', label: 'Waiting for a signal from A, which is on its way' },
       ],
       settings: setup({ phiA: 0, phiB: 60 }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 60, firedA: true }),
       plain: 'The wave function of the pair is reduced at once: B is now spin down along 0°, and at 60° that gives + with probability ¼.',
       explain: 'In the orthodox account the state (|↑↓⟩ − |↓↑⟩)/√2, with A written first and spin measured along 0°, becomes |↑↓⟩ when A gives +. Along an axis 60° away, spin down gives + with probability sin²(30°) = ¼. The reduction is instantaneous and does not depend on the distance, so it is not local either. Nothing travels: B\'s own results stay half + and half − when A\'s results are not known.',
     },
     {
-      question: 'Pilot Wave view. Particle A reaches its magnet, at 0°, first and goes up (+). Magnet B is at 60°, so B now goes up with probability ¼. B is guided by its packet given where A is, and for a given position of A the paths of B cannot cross. Particle B arrives just above the centre of that packet. Which way does it go?',
+      tag: 'Challenge',
+      question: 'Pilot Wave view. Particle A reaches its magnet, at 0°, first and goes up (+). Magnet B is at 60°, so B now goes up with probability ¼. B is guided by its packet given where A is: the particles of B that go up are those in the top quarter of that packet. Particle B arrives just above the centre of the packet. Which way does it go?',
       answer: 'down', caption: 'Particle B at its magnet, in its packet given where A is. The dashed line marks the top quarter of that packet.',
       answers: [{ id: 'up', label: 'Up: it is above the centre' }, { id: 'down', label: 'Down' }, { id: 'half', label: 'Up or down at random, half the time each' }, { id: 'three', label: 'Up or down at random, down three times out of four' }],
       settings: setup({ phiA: 0, phiB: 60, view: 'pilot-wave' }), draw: (c) => drawPacket(c),
-      plain: 'Down. The particles that go up are those in the top quarter of the packet, and B is below that line.',
-      explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. B goes up only if it lies in the upper ¼ of its packet given where A is, which starts 0.67 widths above the centre of that packet. Nothing is random at the magnet: the result follows from where B is, where A is, and what happened on side A. Had B reached its magnet well before A, the same particle could have gone up.',
+      plain: 'Down. Only the top quarter of the packet goes up, and B is below that line.',
+      explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. For a given position of A the paths of B cannot cross, so the top quarter of the packet goes up and the rest goes down. The top quarter starts 0.67 widths (standard deviations) above the centre, and B is below that. Nothing is random at the magnet: the result follows from where B is, where A is, and what happened on side A. Had B reached its magnet first, it would have been the first particle, which goes up if it is above the centre: the same particle could then have gone up.',
+    },
+    {
+      question: 'Many Worlds view. Magnet A is at 0°, magnet B at 60°, and both screens have fired. How many branches are there for this pair, and with what weights?',
+      answer: 'four', caption: 'Magnet A at 0°, magnet B at 60°. Both screens have fired.',
+      answers: [
+        { id: 'one', label: 'One: the results that were seen' },
+        { id: 'two', label: 'Two, one for each result of A, 50% each' },
+        { id: 'equal', label: 'Four, 25% each' },
+        { id: 'four', label: 'Four: 37.5%, 37.5%, 12.5%, 12.5%' },
+      ],
+      settings: setup({ phiA: 0, phiB: 60, view: 'many-worlds' }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 60 }),
+      plain: 'Four branches, one for each pair of results, with weights equal to the quantum probabilities: 37.5% for (+,−) and (−,+), 12.5% for (+,+) and (−,−).',
+      explain: 'In Many Worlds the wave never collapses. Each screen becomes entangled with its particle, so the state divides when the first screen fires and divides again when the second fires. The weights are |c_ab|² = P(a,b). Every branch has an observer who sees definite results; the weights are read as the probabilities that observer should use, a point that is still debated. The app shows all branches and then follows one, chosen with its weight, to keep a record of counts.',
     },
   ];
 }

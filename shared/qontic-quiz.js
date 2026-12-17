@@ -29,6 +29,8 @@
 // })
 // Per question, optionally: drawAfterAnswer: true (the picture appears only after an answer,
 // for questions the picture would answer) and watch: false (no "Watch it in the simulation").
+// hint: 'text' adds a "Show a hint" button before the answer; tag: 'Challenge' (or any short
+// word) is shown after the question number.
 // prepare() sets the app state for the question (paused); draw(canvas) paints the still
 // picture onto a 360 × 360 canvas. Returns { show(index), get index() }.
 
@@ -47,6 +49,7 @@ export function mountQonticQuiz({ panel, tab, simulationTab, title = 'Quiz · pr
         <p class="qontic-quiz-intro" hidden></p>
         <p class="qontic-quiz-step"></p>
         <p class="qontic-quiz-question" tabindex="-1"></p>
+        <div class="qontic-quiz-hint" hidden><button type="button" class="qontic-app-toggle" data-quiz="hint" aria-expanded="false">Show a hint</button><p class="qontic-quiz-hint-text" hidden></p></div>
         <div class="qontic-app-toggle-group qontic-quiz-answers"></div>
         <div class="qontic-quiz-feedback" role="status" tabindex="-1"></div>
         <div class="qontic-quiz-actions">
@@ -75,7 +78,11 @@ export function mountQonticQuiz({ panel, tab, simulationTab, title = 'Quiz · pr
   }
   let index = 0, answered = false;
   const results = new Map(); // question index → answered correctly (first answer only)
-  const stepText = () => `Question ${index + 1} of ${questions.length}` + (score && results.size ? ` · score ${[...results.values()].filter(Boolean).length} / ${results.size}` : '');
+  const stepText = () => `Question ${index + 1} of ${questions.length}` + (questions[index]?.tag ? ` · ${questions[index].tag}` : '') + (score && results.size ? ` · score ${[...results.values()].filter(Boolean).length} / ${results.size}` : '');
+  const hintBox = $('.qontic-quiz-hint'), hintButton = $('[data-quiz="hint"]'), hintText = $('.qontic-quiz-hint-text');
+  hintButton.addEventListener('click', () => {
+    hintText.hidden = false; hintButton.hidden = true; hintButton.setAttribute('aria-expanded', 'true');
+  });
 
   function show(i) {
     index = ((i % questions.length) + questions.length) % questions.length;
@@ -84,6 +91,8 @@ export function mountQonticQuiz({ panel, tab, simulationTab, title = 'Quiz · pr
     q.prepare?.();
     $('.qontic-quiz-step').textContent = stepText();
     $('.qontic-quiz-question').textContent = q.question;
+    hintBox.hidden = !q.hint; hintText.hidden = true; hintText.textContent = q.hint || '';
+    hintButton.hidden = false; hintButton.setAttribute('aria-expanded', 'false');
     $('figcaption').textContent = q.caption || '';
     feedback.textContent = '';
     watch.hidden = true;

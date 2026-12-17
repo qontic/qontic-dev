@@ -4,11 +4,11 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
-import { APP_RELEASE } from './release.js?v=2.15.2';
-import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.15.2';
-import { createBellScene, axisColors } from './scene.js?v=2.15.2';
-import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=13';
-import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.15.2';
+import { APP_RELEASE } from './release.js?v=2.16.0';
+import { Z_DET, Z_DET_FAR, DIST_MIN, DIST_MAX, clamp, singletProbs, correlationQM, correlationObserved, correlationError, chshFromRecords, sampleRun, firstSide } from './bell-engine.js?v=2.16.0';
+import { createBellScene, axisColors } from './scene.js?v=2.16.0';
+import { mountQonticQuiz } from '../../../../shared/qontic-quiz.js?v=14';
+import { bellQuestions, QUIZ_INTRO } from './quiz.js?v=2.16.0';
 
 mountQonticShell({
   title: 'Bell Experiment',
@@ -335,14 +335,15 @@ function reset() {
   renderResults(); renderStory();
 }
 // Statistics only: pairs sampled by the same model, added to the counts without being drawn.
-$('#addPairs').addEventListener('click', () => {
+// 100 pairs added to the counts of the present angles without being shown
+function addPairs() {
   lastOutcome = null; // the last pair shown is no longer the last pair counted
   for (let i = 0; i < 100; i++) {
     state.counts[sampleRun({ phiA: state.phiA, phiB: state.phiB, detDistA: state.detDistA, detDistB: state.detDistB, dz: 0.02 }).key]++;
   }
   introDone = true;
-  renderResults(); renderStory();
-});
+}
+$('#addPairs').addEventListener('click', () => { addPairs(); renderResults(); renderStory(); });
 controlsEl.addEventListener('qontic:start', start);
 controlsEl.addEventListener('qontic:stop', stop);
 controlsEl.addEventListener('qontic:reset', reset);
@@ -397,12 +398,16 @@ function shareUrl() {
 // ---------------------------------------------------------------- quiz
 // "Watch it in the simulation" opens the simulation with the question's settings and an empty
 // record. Reading a question does not change the simulation.
-function applySettings({ phiA, phiB, detDistA, detDistB, view }) {
+function applySettings({ phiA, phiB, detDistA, detDistB, view, addPairsAt = [] }) {
   stop();
-  state.phiA = phiA; state.phiB = phiB; state.detDistA = detDistA; state.detDistB = detDistB; state.interp = view;
+  state.detDistA = detDistA; state.detDistB = detDistB; state.interp = view;
+  state.phiA = phiA; state.phiB = phiB;
   useRecord(); // the question starts from empty counts at its own angles; other angles keep theirs
   scene.resetCamera();
   scene.reset();
+  // a question may ask for counts at several settings to compare (e.g. B at 0° and at 90°)
+  for (const [a, b] of addPairsAt) { state.phiA = a; state.phiB = b; useRecord(); addPairs(); }
+  state.phiA = phiA; state.phiB = phiB; useRecord();
   lastOutcome = null;
   syncControls(); renderResults();
 }
@@ -410,7 +415,7 @@ mountQonticQuiz({
   panel: $('#quiz'), tab: $('.tabs [data-view="quiz"]'), simulationTab: $('.tabs [data-view="sim"]'),
   intro: QUIZ_INTRO, score: true, shareLink: true, shuffle: true,
   questions: bellQuestions(),
-  onWatch: (q) => { applySettings(q.settings); start(); },
+  onWatch: (q) => { applySettings(q.settings); if (!q.settings.addPairsAt) start(); else renderStory(); },
 });
 
 mountQonticMedia({

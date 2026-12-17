@@ -1,5 +1,26 @@
 # Bell Experiment — changelog
 
+## 2.16.0 · 2026-12-16
+Quiz revised after the second ten-student review (mean difficulty: Q4 4.2, Q7 4.7 of 5; both misses on Q7).
+- Nine questions instead of seven, in this order:
+  1. same axis
+  2. 90°
+  3. no signal
+  4. 60° (with a hint)
+  5. 120°: the real count
+  6. the limit for carried answers (Challenge, with a hint)
+  7. Orthodox reduction (Challenge)
+  8. Pilot Wave quarter rule (Challenge)
+  9. Many Worlds branches and weights (new)
+- The old Q4 asked for the real count and gave the 25 + 25 argument in the question. It is now two questions:
+  - Q5 asks the real count at 120°.
+  - Q6 asks for the limit that carried answers allow, and offers the a, b, c argument as a hint.
+- Q3 (no signal): "Watch it" adds 100 pairs with B at 0° and 100 with B at 90°, leaves B at 90° and stops, so "A alone gave +" can be compared.
+- Q7: the answer options have similar lengths; the right one was the longest.
+- Q8: the question states the rule (the top quarter of B's packet, given A, goes up). The explanation defines 0.67 widths and explains the order sentence.
+- Shared quiz module (shared/qontic-quiz.js and .css, v14): optional `hint` (a "Show a hint" button) and `tag` (e.g. "Challenge" after the question number). Apps that do not use them are unchanged. Documented in shared/QONTIC_TEMPLATE.md.
+- Checks: quiz suite (34 checks: each right answer accepted, hints and tags where planned, Watch for Q3 and Q9, phone) and all other suites pass; 30 engine tests.
+
 ## 2.15.2 · 2026-12-16
 The nine bugs found by the second ten-student review (context/2026-12-16-bell-experiment-2.15.1-second-ten-student-review.md).
 1. S could use a set that repeats an axis (A at 0° and 180°): with angles tried in the order 180°, 0°, 90° it printed S = 1.41. Such sets are skipped, and ties go to the larger quantum value. New engine test (fails on 2.15.1, passes now).
