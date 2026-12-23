@@ -36,9 +36,9 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script src="js/palette.js?cache=te488"></script>
+    <script src="js/palette.js?cache=te489"></script>
     <script>window.qonticTemplateLayout = true;</script>
-    <script src="js/double-slit.js?cache=te488"></script>
+    <script src="js/double-slit.js?cache=te489"></script>
     <link rel="stylesheet" href="css/qsf-style.css?v=20260908-layout3">
     <script defer src="../../../shared/back-home.js"></script>
     <style>
@@ -61,11 +61,11 @@
     </style>
     <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
     <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.6">
-    <link rel="stylesheet" href="css/qontic-template.css?cache=te488">
+    <link rel="stylesheet" href="css/qontic-template.css?cache=te489">
     <script type="importmap">
       {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
     </script>
-    <script type="module" src="js/qontic-template.js?cache=te488"></script>
+    <script type="module" src="js/qontic-template.js?cache=te489"></script>
 </head>
 <body>
   <!-- Loading overlay — visible until JS init completes -->
@@ -215,7 +215,7 @@
         <div id="particle-parameter-container">
           <div id="manyBranchesInfo" style="margin-bottom: 6px;">
             <button id="resampleHitsButton" class="branch-button" style="font-size: 12px; padding: 5px 10px;">Sample another branch</button>
-            <button id="resetBranches" title="Restart the branch count only" class="branch-button" style="font-size: 12px; padding: 5px 10px;">Reset branches</button>
+            <button id="resetBranches" title="Restart the number of worlds only" class="branch-button" style="font-size: 12px; padding: 5px 10px;">Reset worlds</button>
           </div>
           <div class="wave-range-box">
             <div class="input-group">
@@ -347,10 +347,11 @@
                <td class="label">Particles:</td>
                <td align=right class="value"><span id="shownParticles">0</span> active<span id="maxParticlesDisplay" hidden>100</span></td> 
            </tr>
-           <tr class="info-box manyworlds-only info-highlight" data-tip="Each hit splits every existing record over the N detector pixels, so after m hits there are N^m possible records, with unequal weights. The number depends on the chosen pixel size (Det. Pixels); it is a count of display records, not a physical count of worlds.">
-               <td class="label">Screen records:</td>
+           <tr class="info-box manyworlds-only info-highlight" data-tip="Each hit splits every world over the N detector pixels, so after m hits there are N^m worlds, with unequal weights |ψ|². Here a world means one possible list of hits, so the number depends on the chosen pixel size (Det. Pixels). Each of these worlds stands for many finer branches that agree on what the screen shows; the theory itself gives no exact number.">
+               <td class="label">Worlds:</td>
                <td align=right class="value"><span id="infoBranchCount">1</span></td> 
            </tr>
+           <tr class="info-box manyworlds-only worlds-note"><td colspan="2">Counted by what the screen shows: one world for each possible list of hits. Finer pixels would give more.</td></tr>
            </table>
      </div>
      <div class="info-controls">

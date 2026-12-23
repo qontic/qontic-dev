@@ -1,6 +1,6 @@
 // Bell Experiment: questions for the Quiz tab (shared/qontic-quiz.js) and their still pictures.
 // A picture shows the settings only, never a result.
-import { singletProbs, SIG } from './bell-engine.js?v=2.22.0';
+import { singletProbs, SIG } from './bell-engine.js?v=2.23.0';
 
 export const QUIZ_INTRO = 'A source sends out pairs of spin-½ particles in the singlet state. Each particle passes a magnet set at an angle and gives one of two results, + or −.';
 
@@ -89,7 +89,7 @@ export function bellQuestions() {
       explain: 'Given A = +, the up branch on side B has weight sin²(30°) = ¼. For a given position of A the paths of B cannot cross, so the top quarter of the packet goes up and the rest goes down. The top quarter starts 0.67 widths (standard deviations) above the centre, and B is below that. Nothing is random at the magnet: the result follows from where B is, where A is, and what happened on side A. Had B reached its magnet first, it would have been the first particle, which goes up if it is above the centre: the same particle could then have gone up.',
     },
     {
-      question: 'Many Worlds view. Magnet A is at 0°, magnet B at 60°, and both screens have fired. How many branches are there for this pair, and with what weights?',
+      question: 'Many Worlds view. Magnet A is at 0°, magnet B at 60°, and both screens have fired. How many worlds are there for this pair, counted by the results, and with what weights?',
       answer: 'four', caption: 'Magnet A at 0°, magnet B at 60°. Both screens have fired.',
       answers: [
         { id: 'one', label: 'One: the results that were seen' },
@@ -98,7 +98,7 @@ export function bellQuestions() {
         { id: 'four', label: 'Four: 37.5%, 37.5%, 12.5%, 12.5%' },
       ],
       settings: setup({ phiA: 0, phiB: 60, view: 'many-worlds' }), draw: (c) => drawSetup(c, { phiA: 0, phiB: 60 }),
-      plain: 'Four branches, one for each pair of results, with weights equal to the quantum probabilities: 37.5% for (+,−) and (−,+), 12.5% for (+,+) and (−,−).',
+      plain: 'Four worlds, one for each pair of results, with weights equal to the quantum probabilities: 37.5% for (+,−) and (−,+), 12.5% for (+,+) and (−,−).',
       explain: 'In Many Worlds the wave never collapses. Each screen becomes entangled with its particle, so the state divides when the first screen fires and divides again when the second fires. The weights are |c_ab|² = P(a,b). Every branch has an observer who sees definite results; the weights are read as the probabilities that observer should use, a point that is still debated. The app shows all branches and then follows one, chosen with its weight, to keep a record of counts.',
     },
   ];

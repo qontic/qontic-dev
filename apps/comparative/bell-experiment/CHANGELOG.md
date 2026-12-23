@@ -1,5 +1,10 @@
 # Bell Experiment — changelog
 
+## 2.23.0 — 2026-12-23
+Pablo: the Many Worlds view should speak of the number of worlds; other names are confusing. 
+- Results: "Worlds per pair" and "Worlds so far" (were "Branches…"), with one visible line: one world for each possible list of results. "World" added to the glossary; Physics says this is a definition; quiz question on Many Worlds reworded. "Branch" stays for parts of the wave and for the picture followed.
+- No change to the model or the numbers.
+
 ## 2.22.0 — 2026-12-16
 - Brief text by default (Pablo: "build A"). Each view caption, the no-signal note and the S sentence show one short line, with "more" to open the full text in place ("less" to close). The results notes and the Bell-table note open under "about these counts"; the control hints under "about these controls". The warning about hand-picked branches always shows. An open block stays open while the text is redrawn. The Physics tab is unchanged.
 - Brief lines: Orthodox "The wave only. The first hit collapses it on both sides."; Pilot Wave "Each dot is a particle, guided by the wave of the pair."; Many Worlds "Nothing collapses. Each hit splits the world."; no signal "Each side alone gives + half the time, whatever the other side does."; S "S is above 2: no local account can explain these counts." (or "not yet clearly above 2; add more pairs" when it is within two errors).

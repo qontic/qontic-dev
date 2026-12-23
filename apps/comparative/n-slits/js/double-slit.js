@@ -1328,7 +1328,7 @@ function updateModeExplanation() {
 }
 
 function updateBranchCountDisplay() {
-   // Each detection multiplies the branch count by the number of detector pixels N,
+   // Each detection multiplies the number of worlds (possible lists of hits) by the number of detector pixels N,
    // so after m detections it is N^m. Show that exactly rather than rounding to 10^k.
    const $count = $('#infoBranchCount');
    if (!(logNBranches > 0)) { $count.text('1').attr('aria-label', '1'); return; }
@@ -1559,6 +1559,7 @@ function buildUrlHash() {
    };
    var parts = [];
    for (var k in p) parts.push(k + '=' + encodeURIComponent(p[k]));
+   if (interpretation === 'manyworlds' && document.getElementById('mw-branch-tour')?.checked) parts.push('split=1');
    return '#' + parts.join('&') + (window.qonticPacketEngine?.hash() || '');
 }
 

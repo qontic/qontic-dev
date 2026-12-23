@@ -1,15 +1,15 @@
-import {mountFlowOverlay} from './flow-overlay.js?cache=te488';
-import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te488';
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te488';
-import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te488';
-import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te488';
-import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te488';
-import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te488';
-import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te488';
-import {createNumericalEngine} from './numerical-engine.js?cache=te488';
-import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te488';
-import {paintPhaseLegend} from './phase-legend-classic.js?cache=te488';
-import {classifySlitSide} from './source-packet-model.js?cache=te488';
+import {mountFlowOverlay} from './flow-overlay.js?cache=te489';
+import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te489';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te489';
+import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te489';
+import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te489';
+import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te489';
+import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te489';
+import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te489';
+import {createNumericalEngine} from './numerical-engine.js?cache=te489';
+import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te489';
+import {paintPhaseLegend} from './phase-legend-classic.js?cache=te489';
+import {classifySlitSide} from './source-packet-model.js?cache=te489';
 export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  physicsEquations.mask='\\phi(y,L^+)=T(y)\\phi(y,L^-),\\qquad T(y)=\\frac1C\\sum_{j\\,\\mathrm{open}}a_j e^{-(y-y_j)^2/(4\\sigma_a^2)},\\quad 0\\le a_j\\le1';
  const panel=document.createElement('div');panel.className='packet-settings';
@@ -843,7 +843,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function drawWave(){ensure();drawSourceWave();}
  async function ensureSurface3D(){
   if(surface3D)return surface3D;
-  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te488').then(({mountPacketSurface3D})=>{
+  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te489').then(({mountPacketSurface3D})=>{
    surface3D=mountPacketSurface3D({host:document.getElementById('canvas-container')});configureSurfaceEditor();surface3D.configureHeight(surfaceHeightMode,mode=>{surfaceHeightMode=mode;localStorage.setItem('qontic-double-slit-surface-height',mode);draw();});surface3D.setVisible(surfaceView);surface3D.setEditing(geometryEditing);draw();return surface3D;
   }).catch(error=>{surface3DLoad=null;surfaceView=false;syncSurfaceView();console.error('Unable to start the 3D renderer',error);});
   return surface3DLoad;
@@ -1425,7 +1425,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   if(!host){const container=document.getElementById('canvas-container');if(!container)return;host=document.createElement('div');host.id='view-caption';host.className='view-caption';host.setAttribute('aria-live','polite');container.after(host);}
   const view={copenhagen:'Orthodox: the wave gives the probability of each detection; each hit on the screen is one detection. No path is drawn between source and screen.',
    bohmian:'Pilot Wave: each dot is a particle with a position at all times, guided by the wave; its line is its recent path. '+(numericalActive()?(directed.checked&&num.directState?.conditioned?(level==='expert'?'Direct PW: o':'O')+'nly particles that get through the wall are shown: trial particles of the previous packet that got through, started again from the same place (same wave, same motion).':(numSlitModel==='reflecting'?'The wave reflected by the wall carries some particles back; the guidance law keeps them out of the wall.':'Particles whose wave is absorbed in the wall are removed there (effective rule, probability from the local absorption).')+(directed.checked?' From the next packet on, only particles that get through the wall are shown.':'')):(directed.checked?(level==='basic'?'Particles that hit the wall stop there and are not drawn, so hits arrive as fast as in the other views.':(level==='expert'?'Direct PW: o':'O')+'nly particles that pass a slit are drawn; the others, absorbed at the wall in this model, are left out, as in the other views.'):(level==='basic'?'Most particles hit the wall and stop there, so hits arrive more slowly than in the other views.':'Particles that hit the wall are absorbed.'))),
-   manyworlds:level==='basic'?'Many Worlds: the wave never collapses. Every possible result happens, each in its own branch of the world; the screen shows the results in one branch.':'Many Worlds: the wave never collapses. The hits shown are the record of one branch, chosen with weights |ψ|². “Screen records” counts possible screen records, not worlds.'}[interpretation]||'';
+   manyworlds:level==='basic'?'Many Worlds: the wave never collapses. Every possible result happens, each in its own branch of the world; the screen shows the results in one branch.':'Many Worlds: the wave never collapses. The hits shown are the record of one branch, chosen with weights |ψ|². “Worlds” counts one for each possible list of hits on the screen.'}[interpretation]||'';
   const engineLine=numericalActive()?`Numerical engine (Schrödinger equation on a grid, ${numSlitModel==='mask'?'analytical Gaussian mask':numSlitModel+' wall'}): ${interpretation==='bohmian'?'particles are guided by the computed wave.':'the hits are drawn from the computed flux through the screen.'}${numSlitModel!=='mask'?' Its slits have sharp edges, unlike the analytical engine’s soft (Gaussian) ones, so the patterns differ'+(level==='expert'?' (choose Wall: Mask to compare like with like).':'.'):''} `:engineWanted()?'Numerical engine not available here; showing the analytical engine. ':'';
   const swatch=(color,label)=>`<span class="cap-swatch" style="background:${color}"></span>${label}`;
   const lines=[];

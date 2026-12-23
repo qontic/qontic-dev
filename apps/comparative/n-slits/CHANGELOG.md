@@ -3,6 +3,12 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.14.0 — 2026-12-23
+Pablo: the Many Worlds view should speak of the number of worlds; other names are confusing. 
+- "Screen records" is now "Worlds" (readout, number on the picture, captions, texts), with one visible line on how it is counted: one world for each possible list of hits; finer pixels would give more. Physics/Views state that this is a definition. Replaces the 4.13.3 name.
+- Links: `split=1` with the Many Worlds view (`#view=mw&split=1`) opens with the splitting on and one particle per packet; add `run=1` to start. Share links carry it when the splitting is on.
+- No change to the model or the number.
+
 ## 4.13.4 — 2026-12-06
 Pablo: Views paragraphs must not start with a parenthesis. The authors of each view (added in 4.13.3) now close the view's first paragraph as a plain sentence; the Expert arrows paragraph starts "At Expert level, in the analytical engine, …"; the Pilot Wave assumption and nonlocality sentences shortened.
 

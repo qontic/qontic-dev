@@ -1,13 +1,13 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
-import { mountCanvasResize } from './canvas-resize.js?cache=te488';
+import { mountCanvasResize } from './canvas-resize.js?cache=te489';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te488';
-import { mountMWBranching } from './mw-branching.js?cache=te488';
-import { APP_RELEASE } from './release.js?cache=te488';
-import { mountNSlitQuiz } from './quiz.js?cache=te488';
-import { mountClassicalMode } from './classical-mode.js?cache=te488';
+import { mountPacketEngine } from './packet-engine.js?cache=te489';
+import { mountMWBranching } from './mw-branching.js?cache=te489';
+import { APP_RELEASE } from './release.js?cache=te489';
+import { mountNSlitQuiz } from './quiz.js?cache=te489';
+import { mountClassicalMode } from './classical-mode.js?cache=te489';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te488';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te489';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -521,10 +521,10 @@ $(function () {
   const syncWorldCount = () => {
     worldCount.hidden = interpretation !== 'manyworlds';
     const exponent = logNBranches.toFixed(0);
-    // 4.3: same number as the Branch records readout (exact powers of N while short).
-    const html = 'Screen records: ' + (logNBranches > 0 ? (document.getElementById('infoBranchCount')?.innerHTML || `10<sup>${exponent}</sup>`) : '1');
+    // 4.3: same number as the Worlds readout (exact powers of N while short).
+    const html = 'Worlds: ' + (logNBranches > 0 ? (document.getElementById('infoBranchCount')?.innerHTML || `10<sup>${exponent}</sup>`) : '1');
     if (worldCount.innerHTML !== html) worldCount.innerHTML = html;
-    worldCount.setAttribute('aria-label', logNBranches > 0 ? `Screen records: 10 to the power of ${exponent}` : 'Screen records: 1');
+    worldCount.setAttribute('aria-label', logNBranches > 0 ? `Worlds: 10 to the power of ${exponent}` : 'Worlds: 1');
   };
   container.append(worldCount);
   const worldCountObserver = new MutationObserver(syncWorldCount);
@@ -589,12 +589,12 @@ $(function () {
   for (const id of ['flow-arrows', 'flow-lines']) { const el = document.getElementById(id); const box = el?.closest('.flow-overlay-controls, .input-group, div'); if (box) box.dataset.levelMin = 'expert'; }
   for (const id of ['paletteRangeSlider', 'waveRangeLabel']) { const el = document.getElementById(id); if (el) el.dataset.levelMin = 'standard'; }
   // Basic: no power tools in the toolbar, no range panel over the source, no flow or
-  // slow-motion branching boxes, no Branch records row.
+  // slow-motion branching boxes, no Worlds row.
   const levelTag = (sel, level) => document.querySelectorAll(sel).forEach(el => { el.dataset.levelMin = level; });
   levelTag('.qontic-range-panel', 'standard');
   levelTag('.flow-settings', 'expert');
   for (const label of ['Wave range', 'Grid', 'Coordinates and measure', '3D wave surface', 'Edit geometry']) levelTag(`.qontic-media-toolbar button[aria-label="${label}"]`, 'standard');
-  // 4.2: Branch records shown at every level in Many Worlds (with more than one particle per packet the split is not drawn; the count is the record).
+  // 4.2: Worlds shown at every level in Many Worlds (with more than one particle per packet the split is not drawn; the count is the record).
   // The Pilot Wave field button only in the Pilot Wave view.
   const pwFieldButton = document.querySelector('.qontic-media-toolbar button[aria-label="Pilot Wave field"]');
   const syncPwField = () => { if (pwFieldButton) { pwFieldButton.hidden = interpretation !== 'bohmian'; pwFieldButton.style.setProperty('display', interpretation !== 'bohmian' ? 'none' : '', interpretation !== 'bohmian' ? 'important' : ''); } };
@@ -695,6 +695,14 @@ $(function () {
     setTimeout(again, 0);
     // run=1 in the link: start the run once the page is ready (used by the notebook's set-ups).
     { const sp = +new URLSearchParams(location.hash.slice(1)).get('speed'); if (sp > 0) document.getElementById('animationStep-group')?.setValueInFirstUnit(sp); }
+    // 4.14: split=1 in a Many Worlds link opens with the splitting on (one particle per packet, as when it is ticked).
+    const wantSplit = new URLSearchParams(location.hash.slice(1)).get('split') === '1' && interpretation === 'manyworlds';
+    if (wantSplit) setTimeout(() => {
+      const tour = document.getElementById('mw-branch-tour'), group = document.getElementById('MaxPart-group'), count = document.getElementById('MaxPart-input');
+      if (!tour || tour.checked || interpretation !== 'manyworlds') return;
+      if (group && count && +count.value !== 1) { group.setValueInFirstUnit(1); count.dispatchEvent(new Event('change', { bubbles: true })); }
+      tour.checked = true; tour.dispatchEvent(new Event('change', { bubbles: true }));
+    }, 600);
     if (new URLSearchParams(location.hash.slice(1)).get('run') === '1') setTimeout(() => { if (!isAnimating) $('#startButton').trigger('click'); }, 900);
   }
   // Switching view while paused: redraw the picture (the legacy redraw left the wave blank).

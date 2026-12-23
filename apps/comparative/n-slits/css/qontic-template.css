@@ -597,3 +597,6 @@ body:has(.qcl-chip){padding-bottom:64px}
 }
 /* light theme: the view name sits in the dark header; keep it readable */
 .qontic-light .qontic-header-tools > #view-label,.qontic-light header #view-label{color:#e6eef3!important}
+/* 4.14: how the number of worlds is counted (Many Worlds readout) */
+.analytical-template .worlds-note td { white-space:normal; padding-top:4px; font-size:12px; line-height:1.4; color:var(--text-secondary, #a9b8c6); }
+body.qontic-light.analytical-template .worlds-note td { color:#46535f; }

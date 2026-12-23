@@ -739,7 +739,7 @@ try { if (localStorage.getItem('qontic-theme') === 'light') { document.documentE
   </style>
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.7">
-  <link rel="stylesheet" href="template-adapter.css?v=16">
+  <link rel="stylesheet" href="template-adapter.css?v=17">
 </head>
 <body>
 
@@ -968,8 +968,9 @@ try { if (localStorage.getItem('qontic-theme') === 'light') { document.documentE
           <span title="One run = one wave packet sent to the detector; it ends in one click in one pixel. The three views add to the same count and histogram.">Runs (all views): <b id="fp-ntrials">0</b></span>
         </div>
         <div class="info-top fp-mw-counts" id="fp-mw-counts" hidden>
-          <span title="Many Worlds: each detection splits the world into one branch per detector pixel">Branches: <b id="fp-mwbranches">&mdash;</b></span>
-          <span title="Many Worlds only: worlds after the detections followed in a row in this view, one branch chosen each time">Worlds: <b id="fp-mwworlds">&mdash;</b></span>
+          <span title="Many Worlds: each detection splits the world into one world per detector pixel">Worlds per detection: <b id="fp-mwbranches">&mdash;</b></span>
+          <span title="Many Worlds only: worlds after the detections followed in a row in this view, one branch chosen each time. Each world counted here stands for many finer branches that agree on the hits.">Worlds: <b id="fp-mwworlds">&mdash;</b></span>
+          <small class="fp-mw-note">Counted by what the detector shows: one world for each possible list of hits. Finer pixels would give more.</small>
         </div>
         <div class="info-grid">
           <span class="ig-l">Time</span><span class="ig-v" id="fp-time">0.0 fs</span>
@@ -1137,6 +1138,9 @@ try { if (localStorage.getItem('qontic-theme') === 'light') { document.documentE
         views. Each pixel&rsquo;s branch has the weight of |&psi;|&sup2; inside the window in
         that pixel at that moment. In a real detector the branching is gradual, as the
         wave passes; one moment is chosen here to draw it.
+        The app counts one world for each possible list of hits. This is a definition: finer
+        pixels give a larger number, and each world counted here stands for many finer
+        branches that agree on the hits. The theory gives weights, but no exact number of worlds.
         In all three, the expected share of hits in each pixel is very nearly the same. Which moment counts as the arrival time is in general a subtle question in quantum mechanics [5]; the current is the standard answer when it does not change sign.
       </p>
 
@@ -1222,7 +1226,7 @@ try { if (localStorage.getItem('qontic-theme') === 'light') { document.documentE
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=1.26"></script>
+<script src="js/free-particle.js?v=1.27"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1430,6 +1434,6 @@ try { if (localStorage.getItem('qontic-theme') === 'light') { document.documentE
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=1.26"></script>
+<script type="module" src="js/template-adapter.js?v=1.27"></script>
 </body>
 </html>

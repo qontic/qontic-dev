@@ -1583,7 +1583,7 @@ function fpUpdateMWStatus() {
       + (path.length ? '<br><span style="color:#94a3b8">Followed so far: ' + trail
         + ' → <b>?</b></span>' : '')
       + '<br><span style="color:#64748b">This detection split the world into ' + nS
-      + ' branches, one per pixel. ' + fpWorldsText(depthNow) + '</span>';
+      + ', one world per pixel. ' + fpWorldsText(depthNow) + '</span>';
   } else if (path.length) {
     el.innerHTML = '<span style="color:#34d399">Entered world: ' + trail + '</span>'
       + ' <span style="color:#64748b">- measurement complete; clock paused.</span>'
@@ -1905,10 +1905,10 @@ function fpUpdateInfoPanel() {
     if (el) el.style.display = isPilot ? '' : 'none';
   });
 
-  // Many Worlds: number of branches per detection, and worlds after the detections followed so far.
+  // Many Worlds: worlds per detection, and worlds after the detections followed so far.
   const isMW = fp.interpMode === 'manyworlds';
   const depth = (fp.mwBranchPath?.length || 0) + (fp.mwFired && fp.mwWaitingForChoice && !fp.mwZoom ? 1 : 0);
-  setTxt('fp-mwbranches', `${fp.nSections} per detection`);
+  setTxt('fp-mwbranches', `${fp.nSections}`);
   setTxt('fp-mwworlds', fpWorldsCount(depth) + (depth > 0 ? ` after ${depth} detection${depth === 1 ? '' : 's'}` : ''));
   const counts = document.getElementById('fp-mw-counts');
   if (counts) counts.hidden = !isMW;

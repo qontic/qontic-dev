@@ -1,5 +1,10 @@
 # Free Particle — changelog
 
+## 1.27 · 2026-12-23
+Pablo: the Many Worlds view should speak of the number of worlds; other names are confusing. 
+- Results: "Worlds per detection" (was "Branches: N per detection") and "Worlds", with one visible line on how they are counted. The Physics text says this is a definition.
+- No change to the model or the numbers.
+
 ## 1.26 · 2026-12-15
 Smaller items from the second student review.
 - Detector pixels are numbered 1…N in the detector column, matching "pixel 4" and "Branch 4 of 6".

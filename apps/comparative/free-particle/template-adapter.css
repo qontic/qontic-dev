@@ -104,3 +104,6 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 .fp-template .fp-results:focus-visible, .fp-template .fp-results :focus-visible { outline-offset: -3px; }
 /* Phones: a taller picture, so each detector pixel has room for its number and its count below the headers. */
 @media (max-width: 560px) { .fp-template #fp-canvas-wrap { min-height: 300px; } }
+/* 1.27: how the number of worlds is counted */
+.info-top.fp-mw-counts { flex-wrap:wrap; }
+.fp-mw-note { flex:0 0 100%; font-size:12px; line-height:1.4; font-weight:400; }
