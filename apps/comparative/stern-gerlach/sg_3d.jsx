@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
+import { createWorlds, tileRect } from "./worlds.js";
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Coordinate system:
@@ -30,6 +31,8 @@ const STEPS  = 130;
 const PERIOD = 230;
 const BG_N   = 55;
 const MAX_P  = 20;
+const MAX_WORLDS_SHOWN = 16;   // the count goes on doubling; the canvas stops here so hits stay readable
+const SPLIT_MS = 550;          // duration of the split animation
 
 // ── Finite-field + free-spreading model constants ─────────────────────────────
 // Rayleigh length z_R: packet doubles in width at z = ±z_R from waist
@@ -212,7 +215,7 @@ const VIEW_COLORS = {collapse:'#ff9966', pilot:'#44ddff', manyworlds:'#bb88ff'};
 const VIEW_DESC = {
   collapse:  'Copenhagen: wave collapses to one outcome on detection.',
   pilot:     'de Broglie-Bohm: particles follow definite trajectories guided by the wave.',
-  manyworlds:'Everett: all outcomes occur in branching parallel worlds. Wave only.',
+  manyworlds:'Everett: the wave never collapses. At each detection the world splits: up in one copy, down in the other.',
 };
 
 function fmtWorlds(exp) {
@@ -404,7 +407,7 @@ const SimPanel = React.memo(({
           borderRadius:7, padding:'8px 10px'}}>
           <div style={{fontSize:12, color:'#d0b8ff', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:4}}>Parallel worlds</div>
           <div style={{fontSize:22, fontWeight:700, color:'#e0c8ff'}}>{fmtWorlds(worlds)}</div>
-          <div style={{fontSize:11, color:'#c0a8ee', marginTop:3}}>{Math.round(worlds / Math.max(nPart, 1))} cycles × {nPart} particles</div>
+          <div style={{fontSize:11, color:'#c0a8ee', marginTop:3}}>{worlds === 1 ? '1 split' : worlds + ' splits'}{2 ** Math.min(worlds, 30) > MAX_WORLDS_SHOWN ? ' · ' + MAX_WORLDS_SHOWN + ' worlds shown' : ''}</div>
         </div>
       )}
 
@@ -433,15 +436,15 @@ const SimPanel = React.memo(({
 />
       </SL>
 
-      <SL label={'Particles N = ' + nPart} tip={'Number of particles per simulation cycle\nEach particle follows a Bohmian trajectory\ndetermined by its initial position in |\u03c8|²'}>
+      <SL label={'Particles N = ' + nPart} tip={'Number of particles carried by each packet drawn\nWith 1, each arrival leaves one hit\nEach particle follows a Bohmian trajectory\ndetermined by its initial position in |\u03c8|²'}>
         <input type="range" min={1} max={20} step={1} defaultValue={nPart}
           ref={nPartRef}
           onInput={e => setNPart(+e.target.value)}
           style={{width:'100%', accentColor:'#44ffaa'}}/>
         <div style={{fontSize:12, color:'#e0eeff', marginTop:2}}>
           {interp==='pilot' ? 'trajectories shown'
-            : interp==='manyworlds' ? '2^'+nPart+' branches/cycle'
-            : nPart+' hits per cycle'}
+            : interp==='manyworlds' ? (nPart===1 ? '1 split per packet' : nPart+' splits per packet')
+            : nPart===1 ? '1 hit per packet' : nPart+' hits per packet'}
         </div>
       </SL>
 
@@ -630,7 +633,7 @@ export default function App() {
   const speedRef    = useRef(null);
   const T        = useRef(null);   // Three.js objects
   const S        = useRef({        // mutable simulation state (no re-render)
-    theta: 90, phi: 0, nPart: 6, wSig: 0.55, wMode: 'old', wBright: 0.45, wAlpha: 0.20,
+    theta: 90, phi: 0, nPart: 1, wSig: 0.55, wMode: 'old', wBright: 0.45, wAlpha: 0.20,
     fieldModel: 'delta', magL: 1.0, speed: 1,
     showWave: true, showParticles: true, running: true,
     interp: 'pilot',  // 'collapse' | 'pilot' | 'manyworlds'
@@ -645,7 +648,7 @@ export default function App() {
 
   const [theta,       setThetaUI]   = useState(90);
   const [phi,         setPhiUI]     = useState(0);
-  const [nPart,       setNPartUI]   = useState(6);
+  const [nPart,       setNPartUI]   = useState(1);
   const [showWave,    setWaveUI]    = useState(true);
   const [showParticles, setShowPartUI] = useState(true);
   const [interp,      setInterpUI]  = useState('pilot');
@@ -723,6 +726,15 @@ export default function App() {
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;';
     el.appendChild(renderer.domElement);
 
+    // Many Worlds is drawn on this 2D canvas: one picture of the scene per world, each with
+    // its own hits. It ignores the pointer, so orbit and zoom still act on the scene below.
+    const mwCanvas = document.createElement('canvas');
+    mwCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;';
+    mwCanvas.setAttribute('role', 'img');
+    el.style.position = 'relative';
+    el.appendChild(mwCanvas);
+    const mwCtx = mwCanvas.getContext('2d');
+
     const scene  = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 200);
 
@@ -737,6 +749,7 @@ export default function App() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      mwCanvas.width = renderer.domElement.width; mwCanvas.height = renderer.domElement.height;
     }
     resize();
     const ro = new ResizeObserver(resize); ro.observe(el);
@@ -822,6 +835,8 @@ export default function App() {
       detGrp.add(m); return m;
     });
     let hitCount = 0;
+    const worldsRef = createWorlds(MAX_WORLDS_SHOWN);
+    let splitAt = -Infinity;   // time of the last split, for its animation
 
     function addHit(x, y, color) {
       const idx = hitCount % HIT_POOL;
@@ -837,6 +852,8 @@ export default function App() {
       hitMeshes.forEach(m => m.material.opacity = 0);
       hitDots.forEach(m => m.material.opacity = 0);
       hitCount = 0;
+      worldsRef.reset(); splitAt = -Infinity;
+      S.current.worlds = 0; setWorldsUI(0);
       S.current.hitStats = { up: 0, down: 0 };
       setHitCountsUI({ up: 0, down: 0 });
     }
@@ -1236,6 +1253,79 @@ export default function App() {
       setHitCounts: uc => setHitCountsUI({ ...uc }),
     };
 
+    // A hit position for a given result, from the same model as the followed particle:
+    // a start on the matching side of the dividing plane, carried to the screen.
+    function sampleEnd(up) {
+      const s = S.current, p = s.phi * Math.PI / 180, nx = Math.sin(p), ny = Math.cos(p);
+      const f = (x, y) => s.fieldModel === 'finite'
+        ? integrateFinite(x, y, s.theta, s.phi, s.magL || MAG_L_DEFAULT)
+        : integrate(x, y, s.theta, s.phi);
+      const crit = findCritNInitial(s.theta, s.phi, f);
+      let x = 0, y = 0, ok = false;
+      for (let i = 0; i < 20000 && !ok; i++) {
+        const a = SIG * 0.7 * Math.sqrt(-2 * Math.log(Math.max(Math.random(), 1e-10))), b = 2 * Math.PI * Math.random();
+        x = a * Math.cos(b); y = a * Math.sin(b);
+        const n = x * nx + y * ny;
+        ok = up ? n >= crit + 0.04 : n <= crit - 0.04;
+      }
+      if (!ok) { const n = crit + (up ? 0.05 : -0.05); x = n * nx; y = n * ny; }
+      const e = f(x, y)[STEPS];
+      return { x: e.x, y: e.y };
+    }
+
+    const proj = new THREE.Vector3();
+    function drawWorlds(now) {
+      const gl = renderer.domElement, W = gl.width, H = gl.height, c = mwCtx;
+      const k = W / Math.max(1, el.clientWidth);          // device pixels per CSS pixel
+      const px = (x, y, z) => { proj.set(x, y, z).project(camera); return [(proj.x + 1) / 2 * W, (1 - proj.y) / 2 * H]; };
+      const { worlds: list, level, parentLevel, splits } = worldsRef;
+      const t0 = clamp((now - splitAt) / SPLIT_MS, 0, 1), t = t0 * t0 * (3 - 2 * t0);
+      // Room for the count above and, on wide screens, for the detector panel on the right.
+      const wide = el.clientWidth > 760;
+      const area = (lv) => lv === 0 ? { x: 0, y: 0, w: W, h: H }
+        : { x: 8 * k, y: 46 * k, w: W - (wide ? 226 : 16) * k, h: H - (46 + (wide ? 8 : 150)) * k };
+      // Part of the scene every picture must show: the magnet and the screen.
+      const xs = [[0, 0, Z_MAG], [-2.5, 0, Z_DET], [2.5, 0, Z_DET]].map(p => px(...p)[0]);
+      const m = 0.04 * W, x0 = clamp(Math.min(...xs) - m, 0, W * 0.7), x1 = clamp(Math.max(...xs) + m, x0 + W * 0.3, W);
+      const sc = { w: W, h: H, x0, x1 };
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = '#0b1725'; c.fillRect(0, 0, W, H);
+      const R = 0.2;                                       // hit radius on the screen, scene units
+      for (const w of list) {
+        const b = tileRect(area(level), level, w.col, w.row, sc);
+        if (t < 1 && w.from) {
+          const a = tileRect(area(parentLevel), parentLevel, w.from.col, w.from.row, sc);
+          for (const q of ['x', 'y', 'w', 'h', 'sx', 'crop']) b[q] = a[q] + (b[q] - a[q]) * t;
+        }
+        c.save();
+        c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip();
+        c.drawImage(gl, b.sx, 0, b.crop, H, b.x, b.y, b.w, b.h);
+        const s = b.w / b.crop, big = clamp(0.42 / s, 1, 1.9);   // keep hits visible in small pictures
+        c.translate(b.x - b.sx * s, b.y); c.scale(s, s);
+        for (const h of w.record) {
+          const o = px(h.x, h.y, Z_DET), u = px(h.x + R * big, h.y, Z_DET), v = px(h.x, h.y + R * big, Z_DET);
+          for (const [f, col] of [[1, h.up ? 'rgba(34,205,92,0.85)' : 'rgba(255,72,40,0.85)'], [0.36, h.up ? '#c8ffd8' : '#ffd8cc']]) {
+            c.save();
+            c.transform((u[0] - o[0]) * f, (u[1] - o[1]) * f, (v[0] - o[0]) * f, (v[1] - o[1]) * f, o[0], o[1]);
+            c.beginPath(); c.arc(0, 0, 1, 0, 2 * Math.PI); c.restore();
+            c.fillStyle = col; c.fill();
+          }
+        }
+        c.restore();
+        if (level) {
+          c.lineWidth = (w.actual ? 2.5 : 1) * k;
+          c.strokeStyle = w.actual ? '#bb88ff' : 'rgba(120,150,210,0.45)';
+          c.strokeRect(b.x, b.y, b.w, b.h);
+        }
+      }
+      c.fillStyle = '#e0c8ff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `700 ${22 * k}px Inter, Arial, sans-serif`;
+      const label = 'Worlds: ' + fmtWorlds(splits) + (2 ** Math.min(splits, 40) > list.length ? `  (${list.length} shown)` : '');
+      const mid = wide ? (W - 210 * k) / 2 : W / 2;
+      c.fillText(label, mid, (wide ? 25 : 56) * k);
+      if (mwCanvas.getAttribute('aria-label') !== label) mwCanvas.setAttribute('aria-label', label);
+    }
+
     // ── Render loop ───────────────────────────────────────────────────────────
     let raf;
     function animate() {
@@ -1388,15 +1478,23 @@ export default function App() {
           Tr.addHit(endPt.x, endPt.y, armC);
           if (oc > 0) s.hitStats.up++; else s.hitStats.down++;
           Tr.setHitCounts(s.hitStats);
-          // Many-worlds: each particle measurement adds 1 to the branching exponent (worlds = 2^exp)
+          // Many Worlds: a detection with two possible results splits every world (worlds = 2^splits)
           if (s.interp === 'manyworlds') {
-            s.worlds += 1;
+            if (worldsRef.detect({ pP, pM, hit: { x: endPt.x, y: endPt.y, up: oc > 0 }, sampleHit: sampleEnd }))
+              splitAt = performance.now();
+            s.worlds = worldsRef.splits;
             setWorldsUI(s.worlds);
           }
         }
       });
 
+      // In Many Worlds the hits belong to one world each, so they are drawn per world, not in the scene.
+      const mw = s.interp === 'manyworlds';
+      hitMeshes.forEach(m => { m.visible = !mw; }); hitDots.forEach(m => { m.visible = !mw; });
       Tr.renderer.render(Tr.scene, Tr.camera);
+      if (mw) drawWorlds(performance.now());
+      const show = mw ? 'block' : 'none';
+      if (mwCanvas.style.display !== show) mwCanvas.style.display = show;
     }
     animate();
 
@@ -1413,6 +1511,7 @@ export default function App() {
       window.removeEventListener("touchend",  onTE);
       renderer.dispose();
       if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);
+      mwCanvas.remove();
     };
   }, []);
 
@@ -1591,8 +1690,10 @@ but not its probability.</p>
 <p><b class="pilot">Pilot Wave (de Broglie&ndash;Bohm):</b> Both arms evolve; the particle
 follows one trajectory. In the finite model the trajectory curves gradually through the
 magnet rather than kinking sharply at $z=0$.</p>
-<p><b class="manyworlds">Many Worlds (Everett):</b> Both branches are real. Each particle splits every branch in two, with weights $P_+$ and $P_-$;
-the Born rule appears as the weight of branches whose records show each frequency.</p>
+<p><b class="manyworlds">Many Worlds (Everett):</b> Both branches are real. Each detection splits every world in two, one recording &ldquo;up&rdquo; and
+one &ldquo;down&rdquo;, with weights $P_+$ and $P_-$; the Born rule appears as the weight of the worlds whose records show each frequency.
+The canvas draws every world up to 16. After that the count goes on doubling, but each picture follows only one of its two copies,
+drawn with those weights. All pictures have the same size, whatever their weight. If one result is certain ($P_+=1$ or $0$), the world does not split.</p>
 
 <p style="font-size:12px; color:#445566; border-top:1px solid rgba(40,70,140,0.25);
   padding-top:12px; margin-top:16px;">
@@ -1693,6 +1794,8 @@ the Born rule appears as the weight of branches whose records show each frequenc
               borderRadius:7, padding:'8px 12px',
               backdropFilter:'blur(10px)', boxShadow:'0 4px 18px rgba(0,0,20,0.65)' }}>
               <Histogram up={hitCounts.up} down={hitCounts.down} pP={probs.pP} pM={probs.pM} />
+              {interp==='manyworlds' && worlds > 0 && (
+                <div style={{fontSize:11, color:'#bb88ff', marginTop:5}}>Record of the outlined world</div>)}
             </div>
           )}
           {activeTab==='theory' && (

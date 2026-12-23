@@ -15,6 +15,7 @@ stern-gerlach/
 ├── sg_3d.jsx          ← single source file (React + Three.js). Self-mounting:
 │                         has createRoot(...).render(<App />) at the bottom.
 │                         NO export default — it IS the app entry point.
+├── worlds.js          ← Many Worlds bookkeeping, no DOM (tests/worlds.test.mjs)
 ├── theme.css          ← global CSS variables / shared styles (referenced in index.html)
 ├── index.html         ← Vite entry HTML. Points to sg_3d.jsx directly via
 │                         <script type="module" src="/sg_3d.jsx">
