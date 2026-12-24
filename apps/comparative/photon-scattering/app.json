@@ -1,0 +1,31 @@
+{
+  "id": "photon-scattering",
+  "title": "Photon Scattering: One Photon Against the Fringes",
+  "type": "app",
+  "category": "comparative",
+  "module": "measurement",
+  "topics": [
+    "decoherence",
+    "interference",
+    "measurement",
+    "which-path information",
+    "entanglement"
+  ],
+  "interpretations": [
+    "orthodox",
+    "pilot-wave",
+    "many-worlds"
+  ],
+  "level": "intermediate",
+  "description": "Sodium atoms cross three gratings while a laser makes each atom scatter one photon between its two paths. See the fringes fade, and partly come back, as the paths move apart compared with the wavelength of the light, with Orthodox, Pilot Wave and Many Worlds drawn on the same clicks.",
+  "tags": [
+    "Multiview",
+    "Decoherence",
+    "Atom interferometer",
+    "Which-path information",
+    "Born rule"
+  ],
+  "paper": "M. S. Chapman et al., Phys. Rev. Lett. 75, 3783 (1995), doi:10.1103/PhysRevLett.75.3783",
+  "entry": "index.html",
+  "status": "draft"
+}

@@ -1,0 +1,289 @@
+# Photon Scattering 0.14.1: recorded browser test
+
+Run 2026-12-12 01:00 UTC, headless Chromium, the app served from the work folder. 256 checks, 0 failed.
+Every line is a measurement on the running page: the atoms are the app's own records, the visibility is recomputed by the test from their landing points, "changed pixels" compares two screenshots.
+
+- pass: laser off, 1,000 atoms: full fringes on the screen: V = 0.971 ± 0.045
+- pass: d = 0.1 λ: visibility of 1,000 atoms against the model: atoms 91.6 ± 4.5 %, model 92.3 %
+- pass:    the model visibility falls as d grows to the first zero (0.1 λ): 92.3 %
+- pass: d = 0.25 λ: visibility of 1,000 atoms against the model: atoms 58.1 ± 4.5 %, model 56.7 %
+- pass:    the model visibility falls as d grows to the first zero (0.25 λ): 56.7 %
+- pass: d = 0.44 λ: visibility of 1,000 atoms against the model: atoms 2.7 ± 4.5 %, model 0.9 %
+- pass:    the model visibility falls as d grows to the first zero (0.44 λ): 0.9 %
+- pass: d = 0.5 λ: visibility of 1,000 atoms against the model: atoms 18.1 ± 4.5 %, model 15.2 %
+- pass: d = 0.67 λ: visibility of 1,000 atoms against the model: atoms 39.0 ± 4.5 %, model 33.3 %
+- pass: d = 1 λ: visibility of 1,000 atoms against the model: atoms 3.5 ± 4.5 %, model 3.8 %
+- pass: d = 1.5 λ: visibility of 1,000 atoms against the model: atoms 0.7 ± 4.5 %, model 1.7 %
+- pass:    V stands on the plot of the overlaid fringes and says so; no V beside the fringes of the screen (0.9.4): "Fringes overlaid: V = 2 %", 145 of 402 px
+- pass:    the visibility comes back after the zero (revival near 0.67 λ)
+- pass: d = 0.5 λ sorted by photon record and lined up: the fringes are back: V = 101 % (ideal for 6 groups 95.5 %), from 18 % unsorted
+- pass: photons per atom = 0: atoms 102.3 %, model 100.0 %, photons per record 0
+- pass: photons per atom = 1: atoms 12.7 %, model 15.2 %, photons per record 1
+- pass: photons per atom = 2: atoms 2.1 %, model 2.3 %, photons per record 2
+- pass: photons per atom = 3: atoms 3.7 %, model 0.4 %, photons per record 3
+- pass: two slits, atom speed 800 m/s: fringes 4.74 µm apart, laser 21.9 cm behind the slits (screen at 28.4 cm), atoms 14.1 %, model 15.2 %
+- pass: two slits, atom speed 3000 m/s: fringes 1.27 µm apart, laser 21.9 cm behind the slits (screen at 28.4 cm), atoms 10.1 %, model 15.2 %
+- pass: two slits, speed spread 0 % at d = 0.67 λ, 5,000 atoms: atoms 34.9 ± 2.1 %, model 33.5 %
+- pass: two slits, speed spread 6 % at d = 0.67 λ, 5,000 atoms: atoms 32.7 ± 2.2 %, model 31.9 %
+- pass: two slits: d is the distance between the two straight lines from the slits to a screen point, at the laser; the oven is on the axis: d = 0.2945 µm both ways; stage from -8.8 to 8.8 µm
+- pass: layout "three gratings": 1,000 atoms against the model: atoms 17.2 %, model 15.0 %
+- pass: slit distance 100 nm: fringes of that period on the screen, none at another period: V at 100 nm: 101 %, at 140 nm: 10 %; paths 5.33 µm apart at G2
+- pass: slit distance 200 nm: fringes of that period on the screen, none at another period: V at 200 nm: 102 %, at 270 nm: 7 %; paths 3.20 µm apart at G2
+- pass: slit distance 400 nm: fringes of that period on the screen, none at another period: V at 400 nm: 104 %, at 550 nm: 10 %; paths 2.13 µm apart at G2
+- pass: atom speed 800 m/s (de Broglie wavelength 21.7 pm): paths 5.60 µm apart at G2, laser 2.71 mm behind G1, atoms 19.5 %, model 15.0 %
+- pass: atom speed 1400 m/s (de Broglie wavelength 12.4 pm): paths 3.20 µm apart at G2, laser 4.75 mm behind G1, atoms 17.2 %, model 15.0 %
+- pass: atom speed 3000 m/s (de Broglie wavelength 5.8 pm): paths 1.49 µm apart at G2, laser 10.18 mm behind G1, atoms 19.6 %, model 15.0 %
+- pass:    path separation at G2 is proportional to the de Broglie wavelength
+- pass: photon wavelength 400 nm: mean kick 0.97 ħk₀, atoms 18.8 %, model 15.0 %
+- pass: photon wavelength 800 nm: mean kick 0.97 ħk₀, atoms 19.6 %, model 15.0 %
+- pass: speed spread 0 % at d = 1.5 λ, 5,000 atoms: speeds of the atoms: rms 0.0 %; atoms 1.0 ± 2.0 %, model 1.7 %
+- pass: speed spread 10 % at d = 1.5 λ, 5,000 atoms: speeds of the atoms: rms 9.6 %; atoms 6.9 ± 2.0 %, model 6.2 %
+- pass: beam width 0 µm: the atoms start across that width: range of starting cells 0.00 µm, spread of landings 1.39 µm, V 19 %
+- pass: beam width 3 µm: the atoms start across that width: range of starting cells 3.00 µm, spread of landings 1.61 µm, V 15 %
+- pass:    a wider beam lands over a wider part of the screen
+- pass: lab scale (0.65 m between gratings): atoms 11.7 %, model 15.0 %
+- pass: photon number poisson: mean per atom: records 2.00, model 2.00; atoms 15.7 %, model 18.3 %
+- pass: photon number gaussian: mean per atom: records 2.01, model 2.01; atoms 8.5 %, model 10.1 %
+- pass: seed: the same seed gives the same atoms, another seed gives others
+- pass: particles slider: more dots on the stage: white pixels 8.7, 13.9, 17.5 per 10,000
+- pass: paths slider: the travelled paths appear: pixels changed 5.2 %
+- pass: crests checkbox: the crests along the beam go away: pixels changed 10.1 %
+- pass: brightness slider: the wave gets brighter: mean level 27.3 to 37.7
+- pass: Many Worlds, record resolution 3: 3 branches counted, weights add to 1: 3 branches after the laser at this resolution, widths = Born weights (
+- pass: Many Worlds, record resolution 9: 9 branches counted, weights add to 1: 9 branches after the laser at this resolution, widths = Born weights (
+- pass: Many Worlds, record resolution 15: 15 branches counted, weights add to 1: 15 branches after the laser at this resolution, widths = Born weights 
+- pass: Many Worlds: the widths drawn in the bar equal the Born weights: read from the pixels of the bar: largest difference 0.26 % of the bar
+- pass: fringe plot bins: 36 and 60 drawn
+- pass: orthodox, 2d: nothing moves before Start; the wave moves in every second of the flight; one click at the end: changed pixels idle 0.00 %, in flight 8, 13, 20, 21, 20, 14 %; flight 8.7 s; 61 frames/s
+- pass:    orthodox, 2d: the flight goes through split, laser, second grating, screen: toG1 → laser → toG2 → toG3 → click
+- pass: pilot, 2d: nothing moves before Start; the wave moves in every second of the flight; one click at the end: changed pixels idle 0.00 %, in flight 8, 11, 15, 15, 12, 8 %; flight 8.7 s; 61 frames/s
+- pass:    pilot, 2d: the flight goes through split, laser, second grating, screen: toG1 → laser → toG2 → toG3 → click
+- pass:    Stop in mid flight: the picture stands still: changed 0.00 %
+- pass:    Reset: the screen is empty
+- pass:    speed slider: at 0.5× a flight takes four times as long as at 2×: 14.0 s and 3.5 s (corrected for each atom's own speed)
+- pass:    Pilot Wave: the atom drawn half way to the screen is where the engine trajectory puts it: difference 0.00 nm
+- pass: mw, 2d: nothing moves before Start; the wave moves in every second of the flight; one click at the end: changed pixels idle 0.00 %, in flight 8, 13, 19, 20, 19, 13 %; flight 8.7 s; 61 frames/s
+- pass:    mw, 2d: the flight goes through split, laser, second grating, screen: toG1 → laser → toG2 → toG3 → click
+- pass: orthodox, 3d: nothing moves before Start; the wave moves in every second of the flight; one click at the end: changed pixels idle 0.00 %, in flight 4, 5, 10, 10, 6, 4 %; flight 8.7 s; 61 frames/s
+- pass:    orthodox, 3d: the flight goes through split, laser, second grating, screen: toG1 → laser → toG2 → toG3 → click
+- pass: pilot, 3d: nothing moves before Start; the wave moves in every second of the flight; one click at the end: changed pixels idle 0.00 %, in flight 4, 5, 9, 9, 4, 3 %; flight 8.7 s; 61 frames/s
+- pass:    pilot, 3d: the flight goes through split, laser, second grating, screen: toG1 → laser → toG2 → toG3 → click
+- pass: mw, 3d: nothing moves before Start; the wave moves in every second of the flight; one click at the end: changed pixels idle 0.00 %, in flight 3, 5, 10, 9, 6, 4 %; flight 8.7 s; 61 frames/s
+- pass:    mw, 3d: the flight goes through split, laser, second grating, screen: toG1 → laser → toG2 → toG3 → click
+- pass: orthodox, 2d: Send 1,000 atoms runs to the end: in flight at once up to 900; landed 0, 0, 0, 100, 367, 642, 902, 1000, 1000; V 18.1 ± 4.5 %, model 15.2 %; "1,000 atoms on the screen."
+- pass:    orthodox, 2d: the stage and the screen change all through the run: 11, 23, 31, 30, 29, 28, 27, 0 % of pixels per 0.6 s
+- pass: pilot, 2d: Send 1,000 atoms runs to the end: in flight at once up to 883; landed 0, 0, 0, 117, 383, 658, 924, 1000, 1000; V 18.1 ± 4.5 %, model 15.2 %; "1,000 atoms on the screen."
+- pass:    pilot, 2d: the stage and the screen change all through the run: 12, 23, 31, 30, 28, 27, 30, 0 % of pixels per 0.6 s
+- pass:    the photons leave in all directions (dipole pattern), the atoms start at different points and speeds: photons along the laser 394, sideways 246, against it 360; starting cells -0.60 to 0.60 µm; speeds 1332 to 1470 m/s
+- pass: mw, 2d: Send 1,000 atoms runs to the end: in flight at once up to 881; landed 0, 0, 0, 119, 380, 658, 921, 1000, 1000; V 18.1 ± 4.5 %, model 15.2 %; "1,000 atoms on the screen."
+- pass:    mw, 2d: the stage and the screen change all through the run: 11, 22, 32, 32, 28, 29, 22, 0 % of pixels per 0.6 s
+- pass: orthodox, 3d: Send 1,000 atoms runs to the end: in flight at once up to 896; landed 0, 0, 0, 104, 369, 642, 906, 1000, 1000; V 18.1 ± 4.5 %, model 15.2 %; "1,000 atoms on the screen."
+- pass:    orthodox, 3d: the stage and the screen change all through the run: 5, 8, 13, 12, 11, 9, 8, 0 % of pixels per 0.6 s
+- pass: pilot, 3d: Send 1,000 atoms runs to the end: in flight at once up to 901; landed 0, 0, 0, 99, 374, 645, 913, 1000, 1000; V 18.1 ± 4.5 %, model 15.2 %; "1,000 atoms on the screen."
+- pass:    pilot, 3d: the stage and the screen change all through the run: 5, 8, 12, 11, 10, 9, 6, 0 % of pixels per 0.6 s
+- pass:    the photons leave in all directions (dipole pattern), the atoms start at different points and speeds: photons along the laser 394, sideways 246, against it 360; starting cells -0.60 to 0.60 µm; speeds 1332 to 1470 m/s
+- pass: mw, 3d: Send 1,000 atoms runs to the end: in flight at once up to 883; landed 0, 0, 0, 117, 389, 661, 935, 1000, 1000; V 18.1 ± 4.5 %, model 15.2 %; "1,000 atoms on the screen."
+- pass:    mw, 3d: the stage and the screen change all through the run: 6, 9, 14, 13, 11, 10, 7, 0 % of pixels per 0.6 s
+- pass: 2d: Start keeps sending atoms and the screen keeps collecting them: atoms on the screen every 2 s: 0, 177, 435, 689, 946, 1201; pixels changed between frames 41, 28, 28, 37, 37 %
+- pass:    2d: Stop holds the run: 1213 atoms before and after 1.5 s
+- pass:    2d: Start goes on from where it stopped: 1213 to 1517 atoms in 2.5 s
+- pass:    2d: moving the laser during the run starts the screen again and the run goes on: 407 atoms at d = 0.1 λ, V 97 %, model 92 %
+- pass:    the source is on the middle line of the two paths, which meet on it at the third grating; the stage window is fitted to the pushed beam: stage from -4.61 to 4.61 µm
+- pass: 3d: Start keeps sending atoms and the screen keeps collecting them: atoms on the screen every 2 s: 0, 178, 435, 691, 944, 1201; pixels changed between frames 14, 10, 12, 9, 8 %
+- pass:    3d: Stop holds the run: 1218 atoms before and after 1.5 s
+- pass:    3d: Start goes on from where it stopped: 1218 to 1519 atoms in 2.5 s
+- pass:    3d: moving the laser during the run starts the screen again and the run goes on: 408 atoms at d = 0.1 λ, V 97 %, model 92 %
+- pass:    3d: the screen at the end of the stage shows every atom as a dot and the counts as columns: 408 dots for 408 atoms on a panel 3.1 units high; 96 columns, the tallest 2.79 units
+- pass: switching Orthodox, Pilot Wave, Many Worlds leaves every recorded landing unchanged
+- pass: level Basic: 9 controls: Core 5, Display 4
+- pass: level Standard: 19 controls: Core 12, Advanced 3, Display 4
+- pass: level Expert: 31 controls: Core 13, Advanced 13, Display 5
+- pass:    each level adds controls to the one before: 9 < 19 < 31
+- pass: dark theme, 2D: drawn without error
+- pass: dark theme: the view name in the header is readable on the dark header: luminance of the label 215, of the title 247 (0 to 255)
+- pass: light theme, 2D: drawn without error
+- pass: light theme: the view name in the header is readable on the dark header: luminance of the label 215, of the title 247 (0 to 255)
+- pass: dark theme, 3D: drawn without error
+- pass: light theme, 3D: drawn without error
+- pass: 3D cameras: wide, from above, laser, screen, follow each give a different, non-empty picture
+- pass: 390 × 844: no sideways scroll, the stage is 376 px wide
+- pass: 1280 × 720: no sideways scroll, the stage is 670 px wide
+- pass: Physics tab: formulas typeset: 146 formulas, 0 errors
+- pass: Rationale tab: formulas typeset: 146 formulas, 0 errors
+- pass: Quiz: all nine questions can be answered in turn: 9 answered; score 2 / 9
+- pass: laser on: 98 % of 1,000 clicks span the screen, no empty half (0.7.0: the window is symmetric and the view follows the pushed beam): empty below 18 %, above 18 % of the stage height (window -4.53 to 4.53 µm)
+- pass: paths of a run: the laser plane and the second grating are nodes, and the stored path equals an independent integration there: 98 nodes; differences 1.9e-8, 1.7e-7, 1.6e-6 µm (fringe period 0.2 µm)
+- pass: detector slit at 20 % of the screen, a fifth of it wide: atoms inside against the model density inside: 691 of 6000 atoms, V = 98 ± 5 %, model 97 %; whole screen 16 %
+- pass: detector slit at 50 % of the screen, a fifth of it wide: atoms inside against the model density inside: 2281 of 6000 atoms, V = 40 ± 3 %, model 39 %; whole screen 16 %
+- pass: detector slit at 80 % of the screen, a fifth of it wide: atoms inside against the model density inside: 685 of 6000 atoms, V = 83 ± 5 %, model 89 %; whole screen 16 %
+- pass:    a narrow slit away from the middle regains visibility (the landing place records the push): 16 % to 83 %
+- pass:    slit off: every atom counts again: 6000 atoms
+- pass: Basic level: six controls under the shared ones, laser presets and Scan are not shown, the V and D plot is folded with its title in view: d, laser, guideBtn, send, sortBtn, Restore default sett
+- pass:    one click opens the plot of V and D against d, with the D curve drawn: 241 pixels in the colour of D
+- pass: Standard level: the plot of V and D is open, folds away and opens again: card 241 px open, 33 px folded
+- pass: preset "0.44 λ" moves the laser to the first zero: d = 0.44 λ, model V = 0.9 %
+- pass: Scan the laser: twelve positions, 400 atoms at each, every point on the model curve: 0.1: 97/92, 0.2: 76/71, 0.3: 40/41, 0.44: 8/1, 0.55: 29/24, 0.67: 47/33, 0.85: 17/19, 1: 7/4, 1.25: 22/18, 1.5: 0/2, 1.75: 13/13, 2: 6/1 % (atoms/model; one standard error 7 %; largest deviation 1.9 standard errors)
+- pass: Pilot Wave, one atom: the velocity arrows are drawn, and the velocity they show is the slope of the guided paths: 1.1 % of stage pixels are arrows; guidance velocity against path slope at 12 points: largest difference 0.43 % of the path-splitting speed 86.8 µm/ms
+- pass:    at the laser the line under the stage gives the absorbed push, the recoil and their sum, equal to the record: The atom takes a photon from the laser (push ħk₀ along the beam of light) and sends one out (recoil -0.25 ħk₀): net push 0.75 ħk₀. The guiding wave ti
+- pass: Many Worlds, weights of one atom's branches: the widths add to 1 at every stage, each photon branch has full fringes among its landing branches, the collected column has the visibility of the screen: sum 1.000000000; fringe visibility inside a branch at least 90 %; collected 14 % (|β| = 15 %); 44 % of the tree canvas coloured
+- pass:    folding the tree leaves the stage as it is (0.8.0: one height in every view): stage 800 px with the tree, 800 px without
+- pass: "1995 fit": P(0, 1, 2) = 5, 77, 18 %; the fringes never vanish and the first return is lower than for one photon, as in Fig. 2 of the paper: P = 5.00, 76.95, 17.99, 0.06 %; minimum 2.5 % at 0.417 λ; return 29.8 % at 0.641 λ (one photon 33.5 % at 0.674 λ)
+- pass:    5,000 atoms at 0.64 λ: the shares that scattered 0, 1, 2 photons and the fringes on the screen: 5.0, 77.1, 17.8 % (and 3 atoms with three); V = 28.9 ± 2.0 %, model 29.6 %
+- pass: Fringe shift: the pattern of 1,000 atoms moves by 2π d/λ, with a jump of π past the first zero (five laser positions): 0.1: 0.60 ± 0.05 / 0.63, 0.25: 1.48 ± 0.08 / 1.57, 0.35: 1.97 ± 0.16 / 2.20, 0.6: 0.74 ± 0.14 / 0.63, 0.85: 1.92 ± 0.21 / 2.19 rad (atoms / model); largest deviation 1.4 standard errors; model against 2π d/λ (+π): 0.011 rad, the effect of the 2 % speed spread
+- pass:    the plot "Fringe shift against path separation" is drawn in the plots column: 453 pixels of the model curve
+- pass: 0.7.0 frame: the oven is on the middle line of the stage and the incoming beam is centred on it: oven at 50.0 % of the stage height, incoming wave centred at 50.0 % (pixels)
+- pass:    the wave on the screen is centred on the same line: the view follows the mean push: wave at the screen centred at 49.9 % (pixels); frame offset at the screen 5.27 µm, of which 2.07 µm is the mean push
+- pass:    the note under the stage names the incoming wave, the beams drawn and the frame: Teaching scale: gratings 5.2 cm apart, coherent cell 0.4 µm. The atom enters as a collimated Gaussian beam (flat wavefronts). Each grating makes several beams; the two that meet at grating 3 are drawn
+- pass: 0.7.0 Orthodox wave: built at the size of the canvas in device pixels: 748 columns for a canvas 748 px wide
+- pass:    a steady beam: the brightness of each twelfth of the beam stays the same from one moment to the next, while the crests move: largest change of a band 4.9 % over 0.4 and 0.8 s; 32.3 % of the pixels changed
+- pass: 0.7.0 Pilot Wave run: every atom in flight is drawn with its whole guided path: 313 paths of 98 nodes (the laser plane is one), each ending on its recorded click to 3.1e-4 µm; the paths change 10.0 % of the stage pixels against the same moment without them
+- pass:    Sort by photon record colours the paths behind the laser by their range of fringe shift: 9.0 % of the stage pixels change colour
+- pass:    laser off: the line under the stage says the atoms share one wave: nt points and speeds. With the laser off all atoms share one wave, and the paths gather in the bright fringes.
+- pass:    3D: the same paths lie on the floor of the stage: 12959 path segments drawn
+- pass: 0.7.0 Many Worlds: before any atom the live tree is one line and the count is 1 branch: No atom has passed the laser yet. Each one will divide every branch into 9, the ranges of the photon record told apart h
+- pass:    one atom followed adds one generation when it passes the laser: 9, 81, 729 branches: 9 branches / depth 1; 81 branches / depth 2; 729 branches / depth 3
+- pass:    continuous run: the count is M to the number of atoms past the laser, and the weight shown is the product of the Born weights of their recorded ranges: 362 atoms past the laser (362 counted from the records), "3 × 10³⁴⁵ branches", log10 weight -342.4 against -342.4 from the records
+- pass:    the tree moves on about four generations a second and stays at its depth by moving into the recorded branch: 7 steps in 2.0 s; 50.6 % of the tree pixels change in 0.12 s; depth 3 of 3
+- pass:    the tree folds away and the stage keeps its size: stage 800 px with the tree, 800 px without
+- pass:    Reset clears the tree and the count: 1 branch
+- pass:    laser off: one branch however many atoms pass: With the laser off no photon leaves, so nothing records the path and the atom stays in one branch.
+- pass:    the resolution M of the photon record sets the number of children; the picture keeps at most 6,000 tips: 3 ranges: 7 generations (2187 tips); 9 ranges: 3 generations (729 tips); 15 ranges: 3 generations (3375 tips)
+- pass:    phone (390 px): the tree and its count fit the width: page 390 px wide, tree 370 px
+- pass: 0.7.1 gratings: wavefronts stand out from the oven to the screen (crest against trough, pixels of the stage): incoming 3.3; behind grating 1 3.3; behind the laser 3.7; at the screen 3.4
+- pass:    gratings: the crests are about as bright at the oven as at the screen: crest brightness above the background at the four places: 421, 421, 370, 413 (of 510)
+- pass:    gratings: the incoming wavefronts are evenly spaced, one every 14.3 px: 6 crests counted on 90 px, 6.3 expected
+- pass:    the note under the stage says what the bright lines are behind the laser and that the brightness is evened along the beam: the beam is brightened so that the spreading wave stays visible. Crests along the beam are drawn 2 × 10⁸ times farther apart than the real 12.4 pm and travel at the drawn speed of the atoms.
+- pass:    gratings: the wavefronts travel: 41.6 % of the stage pixels change in 0.09 s
+- pass: 0.7.1 two slits: wavefronts stand out from the oven to the screen (crest against trough, pixels of the stage): incoming 3.4; behind grating 1 18.1; behind the laser 3.3; at the screen 3.3
+- pass:    two slits: the crests are about as bright at the oven as at the screen: crest brightness above the background at the four places: 416, 290, 427, 426 (of 510)
+- pass:    two slits: the incoming wavefronts are evenly spaced, one every 10.4 px: 8 crests counted on 90 px, 8.7 expected
+- pass:    two slits: the wavefronts travel: 24.2 % of the stage pixels change in 0.09 s
+- pass: 0.7.2 curved fronts: arcs are drawn behind grating 1 and grating 2 and nowhere else: pixels changed by the wavelets: 6.6 % of the 91 px behind grating 1, 15.1 % behind grating 2, 0 in a million beyond; 17 centres, every 3. opening
+- pass:    the arcs are circles about an opening, one a wavelength, at the radii the crest phase gives: strongest opening of grating 2, 120 points on five directions out to +-52 deg: change of the pixel 56 on the predicted circles, 0 half a wavelength further out (of 255; 40 points clear of the neighbouring arcs); wavenumber 1.086 k_disp
+- pass:    the bars of gratings 1 and 2 stand between the openings of the engine (laboratory x = m dg): 12 of 12 bar centres are bar-coloured, 12 of 12 opening centres are not
+- pass:    two colours: the crest is near white, the trough blue and brighter than the ground: crest rgb 195, 233, 245; trough rgb 20, 54, 121; ground rgb 7, 19, 29
+- pass:    the note on the Display tab says the arcs are a construction and not part of the model: speed of the atoms. The thin arcs behind gratings 1 and 2 are Huygens wavelets from every third opening: a construction, not part of the model, which keeps only the two beams.
+- pass:    the crests travel at the drawn speed of a followed atom (twice the speed of 0.7.1): 113 px/s measured over 0.5 s, 107 px/s for a 7 s flight; 7.9 crests a second pass a point
+- pass:    close to grating 2 every frame differs from the one 0.15 s before: pixels changed between neighbours: 94 %, 94 %, 94 %
+- pass:    Display, "Huygens construction" off: no arcs, and the note no longer speaks of them
+- pass: 0.7.2 a run sets out: the wave is bright at the oven first and reaches the screen later: brightest pixel (of 765) at the oven and at the screen: 668/152 (edge at 18 %), 673/152 (edge at 34 %), 670/152 (edge at 49 %), 672/152 (edge at 66 %), 673/152 (edge at 82 %), 670/539 (edge at 98 %), 673/564 (edge at 100 %), 671/562 (edge at 100 %)
+- pass: 0.7.2 3D: the wavelets lie on the sheet behind the two gratings: 1736 line segments drawn; 14884 pixels of the 3D picture change with the wavelets on
+- pass:    two slits: no arcs are added (the wave of the engine is already curved there)
+- pass: first visit: level Basic, view Orthodox: d = 0.5, n = 1
+- pass:    Expert, 30 controls moved, Many Worlds, sorted, speed 3: 60 entries of the state differ from the first visit
+- pass: "Restore default settings" gives the first-visit state: every parameter, control, the view and the level Basic: 76 entries equal, level basic
+- pass:    the next visit in the same browser also opens in that state
+- pass: share link, Basic, Orthodox, d = 0.67: ?view=orthodox&d=0.67&level=basic
+- pass: share link, Basic, Orthodox, d = 0.67, opened where expert is remembered: ?view=orthodox&d=0.67&level=basic
+- pass: share link, Basic, laser off, Pilot Wave: ?view=pilot&d=0.50&laser=0&level=basic
+- pass: share link, Basic, laser off, Pilot Wave, opened where expert is remembered: ?view=pilot&d=0.50&laser=0&level=basic
+- pass: share link, Standard, every Standard parameter, Pilot Wave: ?view=pilot&d=0.80&n=3&v=2000&dg=0.25&level=standard
+- pass: share link, Standard, every Standard parameter, Pilot Wave, opened where expert is remembered: ?view=pilot&d=0.80&n=3&v=2000&dg=0.25&level=standard
+- pass: share link, Standard, two slits, 3D, Many Worlds: ?view=mw&d=0.44&dim=3d&geom=slits&v=1000&level=standard
+- pass: share link, Standard, two slits, 3D, Many Worlds, opened where expert is remembered: ?view=mw&d=0.44&dim=3d&geom=slits&v=1000&level=standard
+- pass: share link, Expert, every control of the Core and Advanced tabs moved, Many Worlds: ?view=mw&d=1.21&laser=0&n=5&seed=77&dg=0.23&dv=6&photons=fit1995&nbar=4.8&sigma=1.8&lam=0.64&beam=1.8&M=10&scale=lab&kd=6.4&slitpos=60&slitwidth=62&level=expert
+- pass: share link, Expert, every control of the Core and Advanced tabs moved, Many Worlds, opened where basic is remembered: ?view=mw&d=1.21&laser=0&n=5&seed=77&dg=0.23&dv=6&photons=fit1995&nbar=4.8&sigma=1.8&lam=0.64&beam=1.8&M=10&scale=lab&kd=6.4&slitpos=60&slitwidth=62&level=expert
+- pass: share link, Expert, Gaussian photon number, detector slit: ?view=pilot&d=0.50&photons=gaussian&nbar=2.3&sigma=1.4&slit=1&slitpos=70&slitwidth=12&level=expert
+- pass: share link, Expert, Gaussian photon number, detector slit, opened where basic is remembered: ?view=pilot&d=0.50&photons=gaussian&nbar=2.3&sigma=1.4&slit=1&slitpos=70&slitwidth=12&level=expert
+- pass: share link, Expert, 1995 detector slit, case III: ?view=orthodox&d=0.50&v=3200&photons=fit1995&scale=lab&case=III&kd=3.3&slit=1&level=expert
+- pass: share link, Expert, 1995 detector slit, case III, opened where basic is remembered: ?view=orthodox&d=0.50&v=3200&photons=fit1995&scale=lab&case=III&kd=3.3&slit=1&level=expert
+- pass: share link, Expert, 1995 fit, lab scale, wide beam: ?view=orthodox&d=0.50&seed=42&dv=5&photons=fit1995&lam=0.7&beam=2.5&M=5&scale=lab&level=expert
+- pass: share link, Expert, 1995 fit, lab scale, wide beam, opened where basic is remembered: ?view=orthodox&d=0.50&seed=42&dv=5&photons=fit1995&lam=0.7&beam=2.5&M=5&scale=lab&level=expert
+- pass: path separation moved during a Pilot Wave run: the next frame is drawn before any atom has left: no error
+- pass: path separation moved during a Pilot Wave run, 3D: the next frame is drawn before any atom has left: no error
+- pass: 0.8.0 on load the wave moves and no atom leaves the oven: 29 % of the stage changes in 0.5 s, 0 atoms
+- pass:    the Huygens construction is off by default
+- pass:    Stop freezes the picture: wave, atoms and photons stay where they are: 316 atoms in flight, 0 changed in 0.7 s
+- pass:    orthodox: when 1,000 atoms have landed the wave keeps its crests and stands still: crest and trough of the incoming beam 667/195 during the run, 670/195 after it (of 765)
+- pass:    pilot: when 1,000 atoms have landed the wave keeps its crests and stands still: crest and trough of the incoming beam 668/195 during the run, 670/195 after it (of 765)
+- pass:    mw: when 1,000 atoms have landed the wave keeps its crests and stands still: crest and trough of the incoming beam 667/195 during the run, 670/195 after it (of 765)
+- pass:    1440 x 1000: the stage has one size in the three views; Start and the view switch are on the first screen, uncut: 832 x 773 px; lowest of the four buttons ends at 187 px of 1000
+- pass:    1280 x 720: the stage has one size in the three views; Start and the view switch are on the first screen, uncut: 672 x 493 px; lowest of the four buttons ends at 187 px of 720
+- pass:    390 x 844: the stage has one size in the three views; Start and the view switch are on the first screen, uncut: 378 x 330 px; lowest of the four buttons ends at 767 px of 844
+- pass:    phone, every view at every level: no sideways scroll, the count of branches under the tree (0.9.2): 9 of 9
+- pass: 0.9.0 1995 detector slit, case I: visibility of the atoms in the slit against the model: 688 of 5000 atoms, V = 69.2 ± 5.4 %, model 70.1 %, curve of the plot 70.1 %
+- pass: 0.9.0 1995 detector slit, case II: visibility of the atoms in the slit against the model: 716 of 5000 atoms, V = 66.5 ± 5.3 %, model 61.0 %, curve of the plot 61.0 %
+- pass: 0.9.0 1995 detector slit, case III: visibility of the atoms in the slit against the model: 771 of 5000 atoms, V = 46.0 ± 5.1 %, model 41.0 %, curve of the plot 41.0 %
+- pass:    "Off" puts back the apparatus that was there before
+- pass:    changing the beam speed by hand leaves the case
+- pass:    detector acceptance 3.3: the many-photon curve levels off: d = 0.16: V from 4 to 8 photons falls by 9.7 with every atom counted, by 2.7 with the acceptance (3.3 ħk₀)
+- pass: 0.10.0 first screen 1440x1000: no more words than 122, the stage as large as in 0.9.4: 121 words, stage 832 x 773
+- pass:    the plot of the overlaid fringes is the wide one, the caption has one line: plot 468 px (240 before), caption 18 px
+- pass: 0.10.0 first screen 1280x720: no more words than 122, the stage as large as in 0.9.4: 121 words, stage 672 x 493
+- pass:    the plot of the overlaid fringes is the wide one, the caption has one line: plot 308 px (240 before), caption 18 px
+- pass: 0.10.0 first screen 390x844: no more words than 89, the stage as large as in 0.9.4: 84 words, stage 378 x 330
+- pass:    phone: the plot of the overlaid fringes is as wide as the page: plot 378 px (378 before), caption 36 px
+- pass:    orthodox: overlaid, 1,000 atoms are nearly flat with the laser on and full fringes with it off: V = 18 % and 97 %
+- pass:    pilot: overlaid, 1,000 atoms are nearly flat with the laser on and full fringes with it off: V = 18 % and 97 %
+- pass:    mw: overlaid, 1,000 atoms are nearly flat with the laser on and full fringes with it off: V = 18 % and 97 %
+- pass:    the laser-off curve stands above the model curve at a bright fringe: its crest is 6 % below the top of the plot; the model curve alone would start near 45 %
+- pass:    the density curve beside the screen reaches every peak of the model (it was drawn with one point per 3 px): 23 peaks, largest error 1.2 px of 103
+- pass:    Many Worlds tree, 1440x1000: no branch touches the top or bottom edge of its strip during a move: 0 of 216 pictures (about two thirds of them in 0.9.4)
+- pass:    Many Worlds tree, 390x844: no branch touches the top or bottom edge of its strip during a move: 0 of 216 pictures (about two thirds of them in 0.9.4)
+- pass: 0.11.0 dark theme: the points of Fig. 2 of the 1995 paper stand on the plot of V, the caption names the source: 84 of 84 found at their places
+- pass: 0.11.0 light theme: the points of Fig. 2 of the 1995 paper stand on the plot of V, the caption names the source: 84 of 84 found at their places
+- pass:    lab scale: the note says why no wavefronts are drawn: Lab scale: gratings 65 cm apart; one fringe (200 nm) is 1.8 pixels here, too small to draw wavefronts at their true angle, so the 
+- pass:    3D, camera "wide": the label of grating 1 is clear of the laser line and whole: 8 px apart (0 before in "wide" and "top")
+- pass:    3D, camera "top": the label of grating 1 is clear of the laser line and whole: 27 px apart (0 before in "wide" and "top")
+- pass:    3D, camera "laser": the label of grating 1 is clear of the laser line and whole: 99 px apart (0 before in "wide" and "top")
+- pass:    3D, camera "follow": the label of grating 1 is clear of the laser line and whole: 8 px apart (0 before in "wide" and "top")
+- pass: 0.12.0 guided run, 2D: five steps to the end; every V in a line is the V of the atoms on the screen: 97/97, 18/18, 92/92, 22/22, 22/22 %
+- pass:    2D: the same 500 landing points in the three views
+- pass:    2D: "Leave" puts back every setting, the view, the sorting and the atoms on the screen
+- pass: 0.12.0 guided run, 3D: five steps to the end; every V in a line is the V of the atoms on the screen: 97/97, 18/18, 92/92, 22/22, 22/22 %
+- pass:    3D: the same 500 landing points in the three views
+- pass:    3D: "Leave" puts back every setting, the view, the sorting and the atoms on the screen
+- pass: 0.12.0 guided run, phone: five steps to the end; every V in a line is the V of the atoms on the screen: 97/97, 18/18, 92/92, 22/22, 22/22 %
+- pass:    phone: the same 500 landing points in the three views
+- pass:    phone: "Leave" puts back every setting, the view, the sorting and the atoms on the screen
+- pass:    Expert: the run uses the apparatus of the first visit; pressing another control ends it, the own settings are back and the control acts on them: {"on":false,"v":1800,"beam":2,"kind":"poisson","sort":true,"d":1.1,"box":"1800"}
+- pass:    Stop pauses the guided run, Start goes on with it: [[0,3.3649000000953664,true],[0,3.3649000000953664,true],[true,false,1000]]
+- pass:    left alone it goes on by itself to the last step: 44 s at speed 4
+- pass:    0.12.1: a continuous run goes on after "Leave", with its atoms and no atom counted twice: [[1069,true,true,0.8],[1408,1408]]
+- pass:    0.12.1: the link copied during the guided run carries the own setting: view=orthodox&d=0.80&level=basic
+- pass:    with "reduce motion" the next step waits for Next
+- pass:    quiz: after "Watch it" the explanation gives the V of the own run, and for the sorted question the V of the groups lined up
+- pass: 0.13.0 1440x1000, laser on: the dashed curve is labelled "laser off" on the plot, clear of the atoms' V: at 176, 34 px
+- pass: 0.13.0 1280x720, laser on: the dashed curve is labelled "laser off" on the plot, clear of the atoms' V: at 122, 44 px
+- pass: 0.13.0 1000x800, laser on: the dashed curve is labelled "laser off" on the plot, clear of the atoms' V: at 86, 44 px
+- pass: 0.13.0 1440x1000, laser off: no dashed curve and no label: none
+- pass:    dragging the path separation: frames a second in the three views (Chromium with its graphics path; 10 to 11 in 0.12.1 on the same machine): 58, 58, 50
+- pass: 0.14.0 quiz: opening it saves the student's setting and atoms; "Back to your setting before the quiz" puts them back and goes away: {"was":{"d":0.8,"laser":true,"N":100,"bar":true},"mid":{"d":0.5,"laser":false,"N":0,"bar":false},"back":{"d":0.8,"laser":true,"N":100,"bar":true,"ctl":"0.8"}}
+- pass:    Reset drops the offer
+- pass: 0.14.0 lab scale: the reason for the plain band stands under the stage (hidden at teaching scale): Lab scale: one fringe is 0.7 pixels here, too fine to draw, 
+- pass:    the detector acceptance label shows κ with a subscript d, no raw underscore: Detector acceptance κ<sub>d</sub>
+- pass: 0.14.0 the plot of Fig. 2 draws the one-photon model dashed and the paper's fit solid, as the paper does
+- pass:    quiz 5 speaks of the overlaid fringes, not the screen
+- pass: 0.14.1 Pilot Wave 390x844: whole paths drawn for 39 of 315 atoms in flight (at most about one per 2,400 square pixels of stage, 41); every atom keeps its dot: {"whole":39,"fly":315,"area":41}
+- pass: 0.14.1 Pilot Wave 1440x1000: whole paths drawn for 157 of 314 atoms in flight (at most about one per 2,400 square pixels of stage, 236); every atom keeps its dot: {"whole":157,"fly":314,"area":236}
+- pass: 0.14.1 3D: the model curve along the screen has 384 points and no step larger than a third of its height (0.14.0: 96 points, the fringes drawn as spikes): {"n":384,"rel":0.309}
+- pass: 0.14.1 Basic 1440x1000: the caption stands level with the middle of the strip, the space split above and below it (0.14.0: about 100 px empty under it): {"above":49,"below":52}
+- pass: no error in the browser console in any of the runs above
+
+## Sheets (checks/shots/)
+- sheet_1_visibility_against_d.png
+- sheet_2_physics_controls.png
+- sheet_3_display_controls.png
+- sheet_4_one_atom_live_2d.png
+- sheet_4_one_atom_live_3d.png
+- sheet_5_send_1000_2d.png
+- sheet_5_send_1000_3d.png
+- sheet_5b_continuous_2d.png
+- sheet_5b_continuous_3d.png
+- sheet_6_levels.png
+- sheet_7_themes.png
+- sheet_8_cameras.png
+- sheet_9_sizes.png
+- sheet_10_new_in_0_5_0.png
+- sheet_11_new_in_0_6_0.png
+- sheet_12_new_in_0_7_0.png
+- sheet_13_new_in_0_7_1.png
+- sheet_14_new_in_0_7_2.png
+- sheet_15_new_in_0_8_0.png
+- sheet_16_new_in_0_9_0.png
+- sheet_17_new_in_0_10_0.png
+- sheet_18_new_in_0_11_0.png
+- sheet_19_new_in_0_12_0.png
+- sheet_20_new_in_0_13_0.png
+- sheet_21_new_in_0_14_0.png
+- sheet_22_new_in_0_14_1.png
