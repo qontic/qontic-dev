@@ -53,11 +53,13 @@ const step = (W, pP, up = rnd() < pP) => W.detect({ pP, pM: 1 - pP, hit: { x: .1
 }
 // 7. Pictures stay inside their area and show the magnet and the screen.
 for (const [aw, ah] of [[1200, 760], [380, 560]]) for (let k = 0; k <= 4; k++) {
-  const { cols, rows } = gridFor(k), scene = { w: 1300, h: 800, x0: 380, x1: 1000 };
+  const { cols, rows } = gridFor(k), scene = { w: 1300, h: 800, x0: 380, x1: 1000, y0: 90, y1: 700 };
   for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
     const t = tileRect({ x: 10, y: 40, w: aw, h: ah }, k, c, r, scene);
     assert.ok(t.x >= 9.99 && t.y >= 39.99 && t.x + t.w <= 10.01 + aw && t.y + t.h <= 40.01 + ah);
     assert.ok(t.sx <= scene.x0 + 1e-6 && t.sx + t.crop >= scene.x1 - 1e-6);
+    assert.ok(t.sy <= scene.y0 + 1e-6 && t.sy + t.cropH >= scene.y1 - 1e-6);
+    assert.ok(Math.abs(t.w / t.crop - t.h / t.cropH) < 1e-9);   // not stretched
   }
 }
 console.log('worlds: all checks pass');

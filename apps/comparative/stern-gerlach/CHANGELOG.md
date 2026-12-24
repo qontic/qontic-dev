@@ -1,5 +1,10 @@
 # Stern–Gerlach Experiment — changelog
 
+## 1.1.1 — 2026-12-23
+
+- In Many Worlds each picture zooms in on the magnet and the screen, so the hits are easier to see.
+- The number of worlds is written in full up to 8,192 (128, not 1.28 × 10²).
+
 ## 1.1.0 — 2026-12-23
 
 - **Many Worlds: the canvas splits.** At each detection every world divides in two pictures, one with an "up" hit and one with a "down" hit. Before, the app counted worlds but showed both packets in one scene with a single record. Every world is drawn up to 16; after that the count goes on doubling and each picture follows one of its two copies, drawn with the Born weights. The outlined world is the one counted in the Detector panel.

@@ -62,18 +62,21 @@ export function createWorlds(maxShown = 16) {
   };
 }
 
-// Rectangle of a picture inside `area`, and the horizontal slice of the scene it shows.
-// scene: {w, h, x0, x1}, x0…x1 being the part that must stay visible (magnet to screen).
+// Rectangle of a picture inside `area`, and the part of the scene it shows: the box
+// x0…x1, y0…y1 (magnet and screen) is enlarged to fill the picture. At level 0 the
+// whole scene is shown. scene: {w, h, x0, x1, y0, y1}.
 export function tileRect(area, level, col, row, scene) {
   const { cols, rows } = gridFor(level);
   const pad = level ? Math.max(1.5, 5 - level) : 0;
   const cw = area.w / cols, ch = area.h / rows;
   const w = cw - 2 * pad, h = ch - 2 * pad;
-  const need = Math.min(scene.w, scene.x1 - scene.x0);
-  const crop = Math.min(scene.w, Math.max(need, scene.h * w / h));
-  const s = Math.min(w / crop, h / scene.h);
-  const tw = crop * s, th = scene.h * s;
-  const mid = (scene.x0 + scene.x1) / 2;
-  const sx = Math.min(scene.w - crop, Math.max(0, mid - crop / 2));
-  return { x: area.x + col * cw + (cw - tw) / 2, y: area.y + row * ch + (ch - th) / 2, w: tw, h: th, sx, crop };
+  const box = level ? scene : { x0: 0, x1: scene.w, y0: 0, y1: scene.h };
+  const s = Math.max(Math.min(w / (box.x1 - box.x0), h / (box.y1 - box.y0)), 1e-6);
+  const crop = Math.min(scene.w, w / s), cropH = Math.min(scene.h, h / s);
+  const tw = crop * s, th = cropH * s;
+  const place = (a, b, size, full) => Math.min(full - size, Math.max(0, (a + b) / 2 - size / 2));
+  return {
+    x: area.x + col * cw + (cw - tw) / 2, y: area.y + row * ch + (ch - th) / 2, w: tw, h: th,
+    sx: place(box.x0, box.x1, crop, scene.w), sy: place(box.y0, box.y1, cropH, scene.h), crop, cropH,
+  };
 }

@@ -220,7 +220,7 @@ const VIEW_DESC = {
 
 function fmtWorlds(exp) {
   // worlds = 2^exp — display as 10^y where y = exp * log10(2)
-  if (exp === 0) return '1';
+  if (exp < 14) return (2 ** exp).toLocaleString('en-US');
   const log10 = exp * Math.log10(2);          // exact base-10 exponent
   const floorExp = Math.floor(log10);
   const mantissa = Math.pow(10, log10 - floorExp); // 1.0 – 9.999…
@@ -1275,6 +1275,7 @@ export default function App() {
 
     const proj = new THREE.Vector3();
     function drawWorlds(now) {
+      const s0 = S.current;
       const gl = renderer.domElement, W = gl.width, H = gl.height, c = mwCtx;
       const k = W / Math.max(1, el.clientWidth);          // device pixels per CSS pixel
       const px = (x, y, z) => { proj.set(x, y, z).project(camera); return [(proj.x + 1) / 2 * W, (1 - proj.y) / 2 * H]; };
@@ -1285,9 +1286,16 @@ export default function App() {
       const area = (lv) => lv === 0 ? { x: 0, y: 0, w: W, h: H }
         : { x: 8 * k, y: 46 * k, w: W - (wide ? 226 : 16) * k, h: H - (46 + (wide ? 8 : 150)) * k };
       // Part of the scene every picture must show: the magnet and the screen.
-      const xs = [[0, 0, Z_MAG], [-2.5, 0, Z_DET], [2.5, 0, Z_DET]].map(p => px(...p)[0]);
-      const m = 0.04 * W, x0 = clamp(Math.min(...xs) - m, 0, W * 0.7), x1 = clamp(Math.max(...xs) + m, x0 + W * 0.3, W);
-      const sc = { w: W, h: H, x0, x1 };
+      const nn = nHat(s0.phi), box = [];
+      for (const q of [-1, 1]) for (const e of [-1, 1]) {
+        box.push(px(2.7 * q, 2.7 * e, Z_DET));
+        box.push(px(nn.x * 3.7 * q + nn.y * 1.1 * e, nn.y * 3.7 * q - nn.x * 1.1 * e, Z_MAG));
+      }
+      const xs = box.map(b => b[0]), ys = box.map(b => b[1]);
+      let x0 = clamp(Math.min(...xs), 0, W), x1 = clamp(Math.max(...xs), 0, W);
+      let y0 = clamp(Math.min(...ys), 0, H), y1 = clamp(Math.max(...ys), 0, H);
+      if (x1 - x0 < 0.15 * W || y1 - y0 < 0.15 * H) { x0 = 0; x1 = W; y0 = 0; y1 = H; }   // zoomed or panned away
+      const sc = { w: W, h: H, x0, x1, y0, y1 };
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.fillStyle = '#0b1725'; c.fillRect(0, 0, W, H);
       const R = 0.2;                                       // hit radius on the screen, scene units
@@ -1295,13 +1303,13 @@ export default function App() {
         const b = tileRect(area(level), level, w.col, w.row, sc);
         if (t < 1 && w.from) {
           const a = tileRect(area(parentLevel), parentLevel, w.from.col, w.from.row, sc);
-          for (const q of ['x', 'y', 'w', 'h', 'sx', 'crop']) b[q] = a[q] + (b[q] - a[q]) * t;
+          for (const q of ['x', 'y', 'w', 'h', 'sx', 'sy', 'crop', 'cropH']) b[q] = a[q] + (b[q] - a[q]) * t;
         }
         c.save();
         c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip();
-        c.drawImage(gl, b.sx, 0, b.crop, H, b.x, b.y, b.w, b.h);
-        const s = b.w / b.crop, big = clamp(0.42 / s, 1, 1.9);   // keep hits visible in small pictures
-        c.translate(b.x - b.sx * s, b.y); c.scale(s, s);
+        c.drawImage(gl, b.sx, b.sy, b.crop, b.cropH, b.x, b.y, b.w, b.h);
+        const s = b.w / b.crop, big = clamp(0.5 / s, 1, 1.7);   // keep hits visible in small pictures
+        c.translate(b.x - b.sx * s, b.y - b.sy * b.h / b.cropH); c.scale(s, b.h / b.cropH);
         for (const h of w.record) {
           const o = px(h.x, h.y, Z_DET), u = px(h.x + R * big, h.y, Z_DET), v = px(h.x, h.y + R * big, Z_DET);
           for (const [f, col] of [[1, h.up ? 'rgba(34,205,92,0.85)' : 'rgba(255,72,40,0.85)'], [0.36, h.up ? '#c8ffd8' : '#ffd8cc']]) {
