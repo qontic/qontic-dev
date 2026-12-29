@@ -1,15 +1,15 @@
-import {mountFlowOverlay} from './flow-overlay.js?cache=te489';
-import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te489';
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te489';
-import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te489';
-import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te489';
-import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te489';
-import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te489';
-import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te489';
-import {createNumericalEngine} from './numerical-engine.js?cache=te489';
-import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te489';
-import {paintPhaseLegend} from './phase-legend-classic.js?cache=te489';
-import {classifySlitSide} from './source-packet-model.js?cache=te489';
+import {mountFlowOverlay} from './flow-overlay.js?cache=te490';
+import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te490';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te490';
+import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te490';
+import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te490';
+import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation,DEFAULT_PACKET_SEPARATION,packetPeriod,separationFromPeriod} from './source-packet-model.js?cache=te490';
+import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te490';
+import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te490';
+import {createNumericalEngine} from './numerical-engine.js?cache=te490';
+import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te490';
+import {paintPhaseLegend} from './phase-legend-classic.js?cache=te490';
+import {classifySlitSide} from './source-packet-model.js?cache=te490';
 export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  physicsEquations.mask='\\phi(y,L^+)=T(y)\\phi(y,L^-),\\qquad T(y)=\\frac1C\\sum_{j\\,\\mathrm{open}}a_j e^{-(y-y_j)^2/(4\\sigma_a^2)},\\quad 0\\le a_j\\le1';
  const panel=document.createElement('div');panel.className='packet-settings';
@@ -24,7 +24,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function slitWidthHelp(){const selected=Number(extent.value),span=2*selected*Number(width.value);width.title='Analytical engine: Gaussian transmission σ = '+width.value+' nm; the drawn opening spans ±'+selected+'σ ('+span.toFixed(0)+' nm) and the wave keeps its Gaussian tails. Numerical engine (Reflecting/Absorbing wall): a sharp-edged opening of the drawn width ('+span.toFixed(0)+' nm).';width.parentElement.querySelector('label').title=width.title;width.parentElement.querySelector('input[type=number]').title=width.title;extent.title='Half-width of each drawn slit opening, in units of σ ('+(2*selected*Number(width.value)).toFixed(0)+' nm in all). Analytical engine: display only. Numerical engine, Reflecting/Absorbing wall: the actual half-width of the hard-edged opening (changes the computed pattern).';extent.parentElement.querySelector('input[type=number]').title=extent.title;}
  length.title='Packet length is at least 50 nm, so kσₓ ≥ 4.5 (Δk/k ≤ 0.11) for every wavelength the app allows (λ ≤ 70 nm).';length.parentElement.querySelector('input[type=number]').title=length.title;
  const tailRow=document.createElement('div');tailRow.innerHTML="<div class=\"input-group packet-inline\"><label for=\"packet-tail-length\">Tail length</label><input id=\"packet-tail-length\" aria-label=\"Trajectory tail length\" type=\"range\" min=\"0\" max=\"2000\" step=\"25\" value=\"250\"><input aria-label=\"Trajectory tail length value\" type=\"number\" min=\"0\" max=\"2000\" step=\"25\" value=\"250\"><output>nm</output></div>";panel.append(tailRow);const tailLength=tailRow.querySelector('input[type=range]');
- const intervalRow=document.createElement('div');intervalRow.innerHTML='<div class="input-group packet-inline"><label for="packet-interval">Packet interval</label><input id="packet-interval" aria-label="Packet interval" title="Time between source launches, in picoseconds of simulation time. Independent of packet speed and width." type="range" min="0" max="300" step="5" value="0"><input aria-label="Packet interval value" type="number" min="0" max="300" step="5" value="0"><output>ps</output></div>';panel.append(intervalRow);const interval=intervalRow.querySelector('input[type=range]');
+ const spacingRow=document.createElement('div');spacingRow.innerHTML='<div class="input-group packet-inline"><label for="packet-separation">Packet separation</label><input id="packet-separation" aria-label="Packet separation" type="range" min="2" max="40" step="1" value="'+DEFAULT_PACKET_SEPARATION+'"><input aria-label="Packet separation value" type="number" min="2" max="40" step="1" value="'+DEFAULT_PACKET_SEPARATION+'"><output>σ</output></div>';length.closest('.packet-inline').after(spacingRow);const spacing=spacingRow.querySelector('input[type=range]');
  function maxTailSafeSeparation(limit,n){
   const base={sy:+width.value/100,k:2*Math.PI*100/Math.max(1,+document.getElementById('wavelength').value),wall:+document.getElementById('source-position').value/100,sourceSigma:+sourceWidth.value/100};
   const signs=openSlitIds().map(slitCenterSign);
@@ -107,7 +107,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  }
  const directedRow=document.createElement('label');directedRow.className='bohmian-only packet-directed-inline';directedRow.title='Direct PW: draw only the particles that get through a slit (the others stop at the wall); the screen fills faster. PW postselection uses a fixed ±3σ window around each Gaussian slit, independently of the displayed Slit extent. It does not add a steering force.';directedRow.innerHTML='Direct PW <input id="packet-directed-slits" type="checkbox">';const directed=directedRow.querySelector('input');directed.checked=localStorage.getItem('qontic-pw-directed-slits')==='true'; // 4.5.1: off by default (Pablo)
  const slitColorRow=document.createElement('label');slitColorRow.className='bohmian-only packet-slit-colors';slitColorRow.dataset.levelMin='standard';slitColorRow.title='Pilot Wave particle and hit color. Uniform uses the selected particle color. By slit colours each particle by the slit it went through (sky blue and orange for two slits, one fixed colour per slit for more) and marks on the screen the band reached by the particles of each slit. Spectrum maps each exact wall-crossing position continuously from blue (top) to yellow (bottom), with each histogram bin using the mean hue of its particles. Start up/down, ahead/behind, quadrant, radial: colour by where the particle started in the packet (shows that paths keep their order). This changes only the display.';slitColorRow.innerHTML='<span>Color</span><select id="packet-particle-color" aria-label="Pilot Wave particle color"><option value="uniform">Uniform</option><option value="slit">By slit</option><option value="spectrum">Spectrum</option><option value="updown">Start up/down</option><option value="rightleft">Start ahead/behind</option><option value="quadrant">Start quadrant</option><option value="radial">Start radial</option></select>';const particleColorMode=slitColorRow.querySelector('select');let particleColorEngine='ana';particleColorMode.value=localStorage.getItem('qontic-pw-particle-color')||(localStorage.getItem('qontic-pw-color-by-slit')==='true'?'slit':'uniform');
- function syncPacketInput(control){const number=control.parentElement.querySelector('input[type=number]');number.value=control.value;number.max=control.max;number.min=control.min;control.parentElement.querySelector('output').textContent=control===interval?(+interval.value===0?'Auto':particleType==='neutron'?'ns':'ps'):control===extent?'σ':'nm';if(control===interval)interval.title='0 = Auto: the next packet arrives about 0.5 s after the previous one has passed. Positive values set time between source launches in '+(particleType==='neutron'?'nanoseconds':'picoseconds')+' of simulation time; independent of packet speed and width.';}
+ function syncPacketInput(control){const number=control.parentElement.querySelector('input[type=number]');number.value=control.value;number.max=control.max;number.min=control.min;control.parentElement.querySelector('output').textContent=control===extent||control===spacing?'σ':'nm';if(control===spacing){const tip='Distance between the centres of one packet and the next, in packet lengths σ: now '+spacing.value+'σ = '+(+spacing.value*+length.value)+' nm. Below about 6σ the packets touch or overlap on the picture; they never interfere with each other.'+(slowPacketMode?' Off while the branching is shown: one packet at a time.':'');for(const el of [spacing,number])if(el.dataset.tipSaved!==undefined)el.dataset.tipSaved=tip;else el.title=tip;control.parentElement.querySelector('label').title=spacing.title;}}
  for(const number of panel.querySelectorAll('input[type=number]')){const commitNumber=()=>{const range=number.parentElement.querySelector('input[type=range]'),value=Number(number.value);if(Number.isFinite(value))range.value=Math.max(+range.min,Math.min(+range.max,value));range.dispatchEvent(new Event('input',{bubbles:true}));};number.addEventListener('change',commitNumber);number.addEventListener('blur',commitNumber);number.addEventListener('keydown',event=>{if(event.key==='Enter'){commitNumber();number.blur();}});}
  tailLength.addEventListener('input',()=>{syncPacketInput(tailLength);for(const a of particles)trimTail(a.path,+tailLength.value/100);draw();});
  let geometryEditing=false,resumeAfterEditing=false;
@@ -479,11 +479,11 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  let availState=null;
  function syncAvailability(){
   const n=numericalActive(),mask=numSlitModel==='mask',lines=numOpt.trails==='lines';
-  const set=(el,off,why)=>{if(!el||(el.disabled===off&&el.classList.contains('te-av')===off))return;el.classList.toggle('te-av',off);el.disabled=off||(el===interval||el===interval.parentElement?.querySelector('input[type=number]'))&&!!window.qonticMWBranches?.enabled&&interpretation==='manyworlds'||(el===balance||el===balanceEqual)&&p&&p.centers.length!==2;const row=el.closest('.input-group,label,.engine-slits-row,.flow-row')||el;row.classList.toggle('te-unavailable',off);if(off){if(!el.dataset.tipSaved)el.dataset.tipSaved=el.title||'';el.title=why;}else if(el.dataset.tipSaved!==undefined){el.title=el.dataset.tipSaved;delete el.dataset.tipSaved;}};
+  const set=(el,off,why)=>{if(!el||(el.disabled===off&&el.classList.contains('te-av')===off))return;el.classList.toggle('te-av',off);el.disabled=off||(el===spacing||el===spacing.parentElement?.querySelector('input[type=number]'))&&!!window.qonticMWBranches?.enabled&&interpretation==='manyworlds'||(el===balance||el===balanceEqual)&&p&&p.centers.length!==2;const row=el.closest('.input-group,label,.engine-slits-row,.flow-row')||el;row.classList.toggle('te-unavailable',off);if(off){if(!el.dataset.tipSaved)el.dataset.tipSaved=el.title||'';el.title=why;}else if(el.dataset.tipSaved!==undefined){el.title=el.dataset.tipSaved;delete el.dataset.tipSaved;}};
   const flowWhy='Flow overlay: analytical engine only (it is computed from the analytical wave).';
   for(const id of ['flow-arrows','flow-lines','flow-length','flow-spacing'])set(document.getElementById(id),n,flowWhy);
-  const intervalWhy='Numerical engine: one packet at a time.';
-  set(interval,n,intervalWhy);set(interval.parentElement?.querySelector('input[type=number]'),n,intervalWhy);
+  const spacingWhy='Numerical engine: one packet at a time.';
+  set(spacing,n,spacingWhy);set(spacing.parentElement?.querySelector('input[type=number]'),n,spacingWhy);
   const balWhy='Numerical engine: slit balance acts only with the Mask wall.';
   set(balance,n&&!mask,balWhy);set(balanceEqual,n&&!mask,balWhy);
   const bladeWhy='No blade with the Mask wall: the Mask changes at once.';
@@ -544,7 +544,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   // Display cap (the transverse pattern does not depend on σx): half the shorter of
   // source–wall and wall–screen, at most 200 nm (was a quarter; 2.128 and earlier).
   length.max=Math.max(50,Math.min(200,Math.floor(Math.min(sourcePos,detectorDistance)/2)));if(+length.value>+length.max)length.value=length.max;
-  syncPacketInput(length);syncPacketInput(interval);
+  syncPacketInput(length);syncPacketInput(spacing);
   // The slit geometry: one plain object (slit-geometry.js), the single source for
   // both engines. The analytical model's slit fields below are read from it.
   const slitBalance=+balance.value/100,openCount=openSlitIds().length;
@@ -567,14 +567,15 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
    next.branchOf=detectorBranches(next.slitIds,detectorSlits);
   }next.initialRight=-worldCanvasDx/1000-.03;next.initialCenter=next.initialRight-6*next.sx;next.duration=(next.screen-next.initialCenter+8*next.sx)/next.k;return next;
  }
- // 4.5.6: Auto (interval 0): the next packet starts so that its first hits come about 0.5 s (real
- // time, at the chosen speed) after the last hits of the previous one: period = time for the core of the packet
- // (±2σₓ, where nearly all hits fall) to pass a point + 0.5 s. Before, it waited until the previous packet was finished and then
- // crossed the whole picture again (8–9 s between packets at 1×). Many Worlds slow motion still waits.
- function emissionPeriod(){
-  if(slowPacketMode)return Infinity;
-  if(+interval.value===0){const speed=+$('#animationStep-group')[0].getValueInFirstUnit()||1;return 4*p.sx/p.k+.5*speed*p.screen/p.k/6;}
-  return (+interval.value)*(particleType==='neutron'?1:.001)/timeUnit;}
+ // 4.15: distance between the centres of successive packets, in packet lengths σₓ. Replaces the
+ // packet interval in ps (0 = Auto: ±2σₓ + 0.5 s of playback, about 6σₓ at the default speed,
+ // where the packets nearly touched). Many Worlds slow motion still sends one at a time.
+ function emissionPeriod(){return slowPacketMode?Infinity:packetPeriod(+spacing.value,p);}
+ // Links and settings saved before 4.15 carry the interval: converted with the packet speed in
+ // force until the person first uses the page (the wavelength of a link may be applied after it).
+ let oldInterval=0;
+ function applyOldInterval(){if(oldInterval>0){spacing.value=Math.round(separationFromPeriod(oldInterval*(particleType==='neutron'?1:.001)/timeUnit,p));syncPacketInput(spacing);}}
+ for(const type of ['pointerdown','keydown'])document.addEventListener(type,()=>{oldInterval=0;},{capture:true,once:true});
  function prepare(){
   pulse++;const cohort={born:t,count:p.particles,active:p.particles,pending:0,absorbed:0,surfacePhase:0};pulses.push(cohort);
   for(let i=0;i<p.particles;i++){const isDirected=interpretation==='bohmian'&&directed.checked,a=isDirected?sampleTransmittedSource(p,Math.random,null,3):sampleSource(p);if(slowPacketMode)a.x0=a.x=p.initialCenter;a.cohort=cohort;a.schedule=interpretation==='bohmian'?quantumSchedule(a,p,law):{at:(p.screen-a.x0)/p.k,type:'hit',index:samplePixel(law.weights)};particles.push(a);}
@@ -665,7 +666,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function resetEngine(){transition=null;basicSlowMotionRestart();if(atWallQueue.length){atWallQueue=[];atWallPrev=null;window.dispatchEvent(new Event('qontic-atwall-cancel'));}
   window.qonticMWBranches?.cancel();detectorFlashes.clear();pending=[];particles=[];pulses=[];nextEmission=0;visualPhase=0;flash=null;hold=0;lastMode=interpretation;p=config();fingerprint=configFingerprint(p);yOffset=screenHeight/200;
   coeff=sourceCoefficients(p);sourceGrid=null;epochs=[{p,coeff,start:-Infinity,grid:null}];profile=sourceProfile(p,-yOffset,screenHeight/100-yOffset,2049);law=detectorLaw(p,profile,-yOffset,screenHeight/100-yOffset);
-  timeUnit=(particleType==='neutron'?mNeutron:mElectron)*10000/hbar;
+  timeUnit=(particleType==='neutron'?mNeutron:mElectron)*10000/hbar;applyOldInterval();
   hits=Array(p.bins).fill(0);slitHits=emptySlitHits(p.bins);screenBands=computeSlitBands();spectrumHitCounts=Array(p.bins).fill(0);spectrumHitSums=Array(p.bins).fill(0);nHits=0;hitMax=0;logNBranches=0;clearTrails();nParticles=0;trajectories.length=0;absorbed=0;missed=0;t=0;totalTime=0;pulse=0;nSteps=0;last=null;realElapsed=0;prepare();numReset();updateBranchCountDisplay();setWaveRangeAuto(0,1);updateMath();stats();if(typeof syncEngineControls==='function')syncEngineControls();
  }
  function configFingerprint(value){const {particles:count,...preparation}=value;return JSON.stringify([preparation,screenHeight,particleType]);}
@@ -674,7 +675,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   // the count to 1); with more, every hit just multiplies the branch count.
   const next=!!window.qonticMWBranches?.enabled;if(next===slowPacketMode)return;
   slowPacketMode=next;
-  interval.disabled=next;interval.parentElement.querySelector('input[type=number]').disabled=next;
+  spacing.disabled=next;spacing.parentElement.querySelector('input[type=number]').disabled=next;
   window.qonticMWBranches?.cancel();pending=[];particles=[];pulses=[];detectorFlashes.clear();flash=null;last=null;lastMode=interpretation;
   if(p){p.particles=+document.getElementById('MaxPart-input').value;prepare();}
  }
@@ -843,7 +844,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function drawWave(){ensure();drawSourceWave();}
  async function ensureSurface3D(){
   if(surface3D)return surface3D;
-  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te489').then(({mountPacketSurface3D})=>{
+  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te490').then(({mountPacketSurface3D})=>{
    surface3D=mountPacketSurface3D({host:document.getElementById('canvas-container')});configureSurfaceEditor();surface3D.configureHeight(surfaceHeightMode,mode=>{surfaceHeightMode=mode;localStorage.setItem('qontic-double-slit-surface-height',mode);draw();});surface3D.setVisible(surfaceView);surface3D.setEditing(geometryEditing);draw();return surface3D;
   }).catch(error=>{surface3DLoad=null;surfaceView=false;syncSurfaceView();console.error('Unable to start the 3D renderer',error);});
   return surface3DLoad;
@@ -1484,7 +1485,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
   drawWave();flowOverlay.draw({ctx:setupCtx,p,coeff:epochs.length>1?coeffAt:coeff,pulses,t,X,Y,width:canvas.width,height:canvas.height,yOffset,surfaceView});drawParticles();histogram();drawDetection();try{drawArrowsOnCanvas();}catch(_){}updateSurface3D();window.qonticScaleOverlay?.update();geometryControls?.update();slitControls?.update();separationControls?.update();stats();
  }
 
- function hash(){return '&engine=packet&packetOrigin=source&sourceWidth='+sourceWidth.value+'&packetLength='+length.value+'&packetWidth='+width.value+'&slitExtent='+extent.value+'&slitBalance='+balance.value+'&packetCount='+p.particles+'&tailLength='+tailLength.value+'&packetInterval='+interval.value+(surfaceView?'&surface3d=1&surfaceHeight='+surfaceHeightMode:'')+(engine==='numerical'?'&numeng=1':'')+'&wall='+numSlitModel+'&cur='+(expertSaved?.guide??numOpt.guide)+'&blade='+(expertSaved?.blade??numOpt.blade)+'&tau='+(expertSaved?.tau??numOpt.tau)+'&bw='+(expertSaved?.bladeW??numOpt.bladeW)+'&repl='+((expertSaved?.replay??numOpt.replay)?1:0)+'&chg='+((expertSaved?.showChange??numOpt.showChange)?1:0)+'&gain='+(expertSaved?.changeGain??numOpt.changeGain)+'&level='+level+viewHash()+(window.qonticArrows?.hash()||'');}
+ function hash(){return '&engine=packet&packetOrigin=source&sourceWidth='+sourceWidth.value+'&packetLength='+length.value+'&packetWidth='+width.value+'&slitExtent='+extent.value+'&slitBalance='+balance.value+'&packetCount='+p.particles+'&tailLength='+tailLength.value+'&packetSeparation='+spacing.value+(surfaceView?'&surface3d=1&surfaceHeight='+surfaceHeightMode:'')+(engine==='numerical'?'&numeng=1':'')+'&wall='+numSlitModel+'&cur='+(expertSaved?.guide??numOpt.guide)+'&blade='+(expertSaved?.blade??numOpt.blade)+'&tau='+(expertSaved?.tau??numOpt.tau)+'&bw='+(expertSaved?.bladeW??numOpt.bladeW)+'&repl='+((expertSaved?.replay??numOpt.replay)?1:0)+'&chg='+((expertSaved?.showChange??numOpt.showChange)?1:0)+'&gain='+(expertSaved?.changeGain??numOpt.changeGain)+'&level='+level+viewHash()+(window.qonticArrows?.hash()||'');}
  // Settings that live outside the packet model but define what a shared link shows.
  function viewHash(){
   const v=id=>document.getElementById(id);
@@ -1517,14 +1518,15 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function savePacketSettings(){
   try{const v=id=>document.getElementById(id),old=new URLSearchParams(localStorage.getItem(PACKET_KEY)||'');
    const q=[['sourceWidth',sourceWidth.value],['packetLength',length.value],['packetWidth',width.value],['slitExtent',extent.value],['slitBalance',balance.value],
-    ['packetCount',v('MaxPart-input')?.value],['tailLength',tailLength.value],['packetInterval',interval.value],
+    ['packetCount',v('MaxPart-input')?.value],['tailLength',tailLength.value],['packetSeparation',spacing.value],
     ['flowArrows',v('flow-arrows')?.checked?1:0],['flowLines',v('flow-lines')?.checked?1:0],['flowLength',v('flow-length')?.value],['flowSpacing',v('flow-spacing')?.value],['numeng',(engineBeforeBasic||engine)==='numerical'?1:0],['atWall',v('slit-at-wall')?.checked?1:0]];
    localStorage.setItem(PACKET_KEY,q.filter(([,x])=>x!==undefined&&x!==null&&x!=='').map(([k,x])=>k+'='+encodeURIComponent(x)).join('&'));}catch(_){}
  }
  document.addEventListener('change',()=>setTimeout(savePacketSettings,0),true);
  if(params.has('surface3d'))surfaceView=params.get('surface3d')==='1';
  if(['psi2','phase','real','imag'].includes(params.get('surfaceHeight')))surfaceHeightMode=params.get('surfaceHeight');
- for(const [key,el] of [['packetLength',length],['packetWidth',width],['slitExtent',extent],['sourceWidth',sourceWidth],['tailLength',tailLength],['packetInterval',interval]]){const n=Number(params.get(key));if(params.has(key)&&n>=+el.min&&n<=+el.max){el.value=n;syncPacketInput(el);}}
+ for(const [key,el] of [['packetLength',length],['packetWidth',width],['slitExtent',extent],['sourceWidth',sourceWidth],['tailLength',tailLength],['packetSeparation',spacing]]){const n=Number(params.get(key));if(params.has(key)&&n>=+el.min&&n<=+el.max){el.value=n;syncPacketInput(el);}}
+ {const old=Number(params.get('packetInterval'));if(!params.has('packetSeparation')&&old>0&&old<=300)oldInterval=old;}
  // Numerical options from a share link (wall, current, blade, closing time, absorber, replay).
  {const w=params.get('wall');if(['reflecting','absorbing','mask'].includes(w))numSlitModel=w;
   const c=params.get('cur');if(['schrodinger','up','down'].includes(c))numOpt.guide=c;
@@ -1538,7 +1540,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  const savedBalance=Number(params.get('slitBalance'));if(params.has('slitBalance')&&savedBalance>=-100&&savedBalance<=100)balance.value=savedBalance;syncBalance();
  applyPacketLimits();
  const count=+params.get('packetCount');if(count>=+(document.getElementById('MaxPart')?.min??1)&&count<=+(document.getElementById('MaxPart')?.max??1000))$('#MaxPart-group')[0]?.setValueInFirstUnit(count);
- interval.addEventListener('input',()=>{syncPacketInput(interval);nextEmission=Math.max(t,(pulses.at(-1)?.born??t)+emissionPeriod());});
+ spacing.addEventListener('input',()=>{syncPacketInput(spacing);nextEmission=Math.max(t,(pulses.at(-1)?.born??t)+emissionPeriod());});
  directed.addEventListener('change',()=>{localStorage.setItem('qontic-pw-directed-slits',String(directed.checked));applyPacketLimits();syncMode();draw();});
  particleColorMode.addEventListener('change',()=>{localStorage.setItem('qontic-pw-particle-color',particleColorMode.value);localStorage.removeItem('qontic-te-num-particle-color');localStorage.removeItem('qontic-pw-color-by-slit');draw();});
  balance.addEventListener('input',()=>{syncBalance();resetEngine();draw();});

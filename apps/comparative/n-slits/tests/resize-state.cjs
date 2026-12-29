@@ -6,7 +6,7 @@ const config = source.slice(source.indexOf(' function config(){'), source.indexO
 const fingerprint = source.match(/ function configFingerprint\(value\)\{[^\n]+/)[0];
 const ensure = source.match(/ function ensure\(\)\{[^\n]+/)[0];
 const context = vm.createContext({
-  length: {value: 50}, width: {value: 30}, extent: {value: 1.5}, balance: {value: 0}, balanceRow: {}, sourceWidth: {value: 200}, interval: {},
+  length: {value: 50}, width: {value: 30}, extent: {value: 1.5}, balance: {value: 0}, balanceRow: {}, sourceWidth: {value: 200}, spacing: {},
   sourcePos: 200, detectorDistance: 400, wavelength: 10, nDetectorPixels: 64,
   screenHeight: 600, slitSeparation: 150, slit1Open: true, slit2Open: true,
   numSlits: 2, slitOpen: [true, true], slitDetector: [false, false], openSlitIds: () => [0, 1], slitCenterSign: k => 2 * k - 1,

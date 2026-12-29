@@ -3,6 +3,14 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.15.0 — 2026-12-29
+Pablo: the packets should be farther apart by default, with a control for their separation in Expert. Analytical engine; the numerical engine still runs one packet at a time.
+- Successive packets are 10σₓ apart (1000 nm between centres at the default length), with a clear gap between them; it was about 6σₓ (604 nm at the default speed), where they nearly touched. The separation no longer depends on the playback speed.
+- "Packet separation" (Expert, Advanced, below Packet length; 2–40σₓ, the tooltip gives nm) replaces "Packet interval" (ps, 0 = Auto). It can be changed during a run without resetting.
+- Hits come less often: a packet every 2.9 s or so at the default speed (1.5 s before). The pattern does not change.
+- Links carry `packetSeparation`; a positive `packetInterval` in old links and saved settings is converted to the same distance, within 2–40σₓ; 0 (Auto) takes the new default.
+- Physics text: one paragraph on the separation. New test packet-separation.mjs.
+
 ## 4.14.0 — 2026-12-23
 Pablo: the Many Worlds view should speak of the number of worlds; other names are confusing. 
 - "Screen records" is now "Worlds" (readout, number on the picture, captions, texts), with one visible line on how it is counted: one world for each possible list of hits; finer pixels would give more. Physics/Views state that this is a definition. Replaces the 4.13.3 name.

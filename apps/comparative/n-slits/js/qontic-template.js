@@ -1,13 +1,13 @@
 import { mountExpandedResize } from '../../../../shared/qontic-expanded-resize.js?v=1';
-import { mountCanvasResize } from './canvas-resize.js?cache=te489';
+import { mountCanvasResize } from './canvas-resize.js?cache=te490';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountPacketEngine } from './packet-engine.js?cache=te489';
-import { mountMWBranching } from './mw-branching.js?cache=te489';
-import { APP_RELEASE } from './release.js?cache=te489';
-import { mountNSlitQuiz } from './quiz.js?cache=te489';
-import { mountClassicalMode } from './classical-mode.js?cache=te489';
+import { mountPacketEngine } from './packet-engine.js?cache=te490';
+import { mountMWBranching } from './mw-branching.js?cache=te490';
+import { APP_RELEASE } from './release.js?cache=te490';
+import { mountNSlitQuiz } from './quiz.js?cache=te490';
+import { mountClassicalMode } from './classical-mode.js?cache=te490';
 import { mountCoordinateTools, mountDistanceScale, mountValueRange } from '../../../../shared/qontic-overlays.js?v=5';
-import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te489';
+import { mountQonticMedia } from '../../../../shared/qontic-media.js?cache=te490';
 import { enableResizableSidebar } from '../../../../shared/qontic-resize.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import '../../../../shared/qontic-controls.js?v=3.6';
@@ -585,7 +585,7 @@ $(function () {
   tag(['slit-at-wall', 'basicsWaveFunctionOption', 'detector-distance-group', 'screen-height-group', 'systemTime', 'realTime', 'waveSpeed', 'particleEnergy', 'noHitCount', 'waveFunctionOption', 'plot_palette-opacity', 'plot_sensor-opacity', 'plot_scales-opacity'], 'standard');
   for (const [id, lvl] of [['shownParticles', 'standard']]) { const el = document.getElementById(id); const row = el?.closest('label, tr'); if (row) row.dataset.levelMin = lvl; }
   { const c = document.getElementById('packet-particle-color'); const row = c?.closest('label'); if (row) row.dataset.levelMin = 'standard'; }
-  tag(['packet-slit-extent', 'packet-slit-balance', 'packet-tail-length', 'packet-interval', 'source-position-group', 'det-pixels-group', 'nSteps', 'flow-arrows', 'flow-lines'], 'expert');
+  tag(['packet-slit-extent', 'packet-slit-balance', 'packet-tail-length', 'packet-separation', 'source-position-group', 'det-pixels-group', 'nSteps', 'flow-arrows', 'flow-lines'], 'expert');
   for (const id of ['flow-arrows', 'flow-lines']) { const el = document.getElementById(id); const box = el?.closest('.flow-overlay-controls, .input-group, div'); if (box) box.dataset.levelMin = 'expert'; }
   for (const id of ['paletteRangeSlider', 'waveRangeLabel']) { const el = document.getElementById(id); if (el) el.dataset.levelMin = 'standard'; }
   // Basic: no power tools in the toolbar, no range panel over the source, no flow or
@@ -620,7 +620,6 @@ $(function () {
     ['packet-slit-extent', 'expert', 'range', 1.5],
     ['packet-slit-balance', 'expert', 'range', 0],
     ['packet-tail-length', 'expert', 'range', 250],
-    ['packet-interval', 'expert', 'range', 0],
     ['source-position-group', 'expert', 'group', 225],
     ['det-pixels-group', 'expert', 'group', 100],
     ['flow-arrows', 'expert', 'check', false],
