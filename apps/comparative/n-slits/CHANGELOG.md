@@ -3,6 +3,12 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.15.1 — 2026-12-29
+Pablo: default packet separation 20; no duplicated controls.
+- Packet separation opens at 20σₓ (2000 nm at the default length; 10σₓ in 4.15.0): about one packet on the picture at a time, one every 4.9 s at the default speed. The value 10 that 4.15.0 saved by itself in the browser is replaced by the new default; links keep theirs.
+- Every Expert tab checked in the three views: one control for the packet separation, none repeated. The flow overlay's "Separation" (distance between streamlines, Display) is now "Spacing", so it cannot be taken for a second packet or slit separation.
+- Physics text: a leftover sentence on the old "Auto packet interval" replaced.
+
 ## 4.15.0 — 2026-12-29
 Pablo: the packets should be farther apart by default, with a control for their separation in Expert. Analytical engine; the numerical engine still runs one packet at a time.
 - Successive packets are 10σₓ apart (1000 nm between centres at the default length), with a clear gap between them; it was about 6σₓ (604 nm at the default speed), where they nearly touched. The separation no longer depends on the playback speed.

@@ -1,15 +1,15 @@
-import {mountFlowOverlay} from './flow-overlay.js?cache=te490';
-import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te490';
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te490';
-import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te490';
-import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te490';
-import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation,DEFAULT_PACKET_SEPARATION,packetPeriod,separationFromPeriod} from './source-packet-model.js?cache=te490';
-import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te490';
-import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te490';
-import {createNumericalEngine} from './numerical-engine.js?cache=te490';
-import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te490';
-import {paintPhaseLegend} from './phase-legend-classic.js?cache=te490';
-import {classifySlitSide} from './source-packet-model.js?cache=te490';
+import {mountFlowOverlay} from './flow-overlay.js?cache=te491';
+import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,classicalPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te491';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te491';
+import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te491';
+import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te491';
+import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation,DEFAULT_PACKET_SEPARATION,packetPeriod,separationFromPeriod} from './source-packet-model.js?cache=te491';
+import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te491';
+import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te491';
+import {createNumericalEngine} from './numerical-engine.js?cache=te491';
+import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te491';
+import {paintPhaseLegend} from './phase-legend-classic.js?cache=te491';
+import {classifySlitSide} from './source-packet-model.js?cache=te491';
 export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  physicsEquations.mask='\\phi(y,L^+)=T(y)\\phi(y,L^-),\\qquad T(y)=\\frac1C\\sum_{j\\,\\mathrm{open}}a_j e^{-(y-y_j)^2/(4\\sigma_a^2)},\\quad 0\\le a_j\\le1';
  const panel=document.createElement('div');panel.className='packet-settings';
@@ -844,7 +844,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function drawWave(){ensure();drawSourceWave();}
  async function ensureSurface3D(){
   if(surface3D)return surface3D;
-  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te490').then(({mountPacketSurface3D})=>{
+  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te491').then(({mountPacketSurface3D})=>{
    surface3D=mountPacketSurface3D({host:document.getElementById('canvas-container')});configureSurfaceEditor();surface3D.configureHeight(surfaceHeightMode,mode=>{surfaceHeightMode=mode;localStorage.setItem('qontic-double-slit-surface-height',mode);draw();});surface3D.setVisible(surfaceView);surface3D.setEditing(geometryEditing);draw();return surface3D;
   }).catch(error=>{surface3DLoad=null;surfaceView=false;syncSurfaceView();console.error('Unable to start the 3D renderer',error);});
   return surface3DLoad;
@@ -1515,10 +1515,12 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  // Packet, flow and engine settings survive a reload (a share link in the URL wins).
  const PACKET_KEY='qontic-te-packet';
  const params=new URLSearchParams(location.hash.length>1?location.hash.slice(1):(()=>{try{return localStorage.getItem(PACKET_KEY)||'';}catch(_){return '';}})());
+ // 4.15.0 saved its default (10) on every visit; that is not a choice, so it takes the present default.
+ if(location.hash.length<=1&&!params.has('separationDefault')&&params.get('packetSeparation')==='10')params.delete('packetSeparation');
  function savePacketSettings(){
   try{const v=id=>document.getElementById(id),old=new URLSearchParams(localStorage.getItem(PACKET_KEY)||'');
    const q=[['sourceWidth',sourceWidth.value],['packetLength',length.value],['packetWidth',width.value],['slitExtent',extent.value],['slitBalance',balance.value],
-    ['packetCount',v('MaxPart-input')?.value],['tailLength',tailLength.value],['packetSeparation',spacing.value],
+    ['packetCount',v('MaxPart-input')?.value],['tailLength',tailLength.value],['packetSeparation',spacing.value],['separationDefault',DEFAULT_PACKET_SEPARATION],
     ['flowArrows',v('flow-arrows')?.checked?1:0],['flowLines',v('flow-lines')?.checked?1:0],['flowLength',v('flow-length')?.value],['flowSpacing',v('flow-spacing')?.value],['numeng',(engineBeforeBasic||engine)==='numerical'?1:0],['atWall',v('slit-at-wall')?.checked?1:0]];
    localStorage.setItem(PACKET_KEY,q.filter(([,x])=>x!==undefined&&x!==null&&x!=='').map(([k,x])=>k+'='+encodeURIComponent(x)).join('&'));}catch(_){}
  }

@@ -2,7 +2,7 @@
 // i (partial_t + k partial_x) u = -partial_y^2 u / 2.
 // The longitudinal envelope translates; longitudinal dispersion and reflection
 // are outside this approximation. No numerical wave-equation solver is used.
-import {gaussian} from './packet-model.js?cache=te490';
+import {gaussian} from './packet-model.js?cache=te491';
 
 function apertureWeights(p){
  if(p.geometry)return p.geometry.open.weights;
@@ -148,7 +148,7 @@ export function sourceDensity(y,x,p,coeff=sourceCoefficients(p)){
 }
 // Successive packets are independent copies of the same preparation. Their centres are
 // separation·σₓ apart; the packet moves at ħk/m (k in model units), which gives the launch period.
-export const DEFAULT_PACKET_SEPARATION=10;
+export const DEFAULT_PACKET_SEPARATION=20;
 export function packetPeriod(separation,p){return separation*p.sx/p.k;}
 export function separationFromPeriod(period,p){return period*p.k/p.sx;}
 export function sourceEnvelope(x,t,p){
