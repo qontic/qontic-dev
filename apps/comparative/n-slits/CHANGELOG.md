@@ -3,6 +3,10 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.15.2 — 2026-12-29
+Pablo: the Many Worlds "Weights" checkbox did not seem to do anything. It wrote the weights only during the split, and only if the small pictures were large enough (100 pixels at 1280 × 720: none, without saying so).
+- Checkbox removed: at each split every small picture shows its weight |ψ|², with the pixel number where it fits and the weight alone in smaller pictures. If they are too small for any text, the line above them says so. No change to the model or to which branch is followed.
+
 ## 4.15.1 — 2026-12-29
 Pablo: default packet separation 20; no duplicated controls.
 - Packet separation opens at 20σₓ (2000 nm at the default length; 10σₓ in 4.15.0): about one packet on the picture at a time, one every 4.9 s at the default speed. The value 10 that 4.15.0 saved by itself in the browser is replaced by the new default; links keep theirs.

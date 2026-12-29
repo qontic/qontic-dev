@@ -1,4 +1,4 @@
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te491';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te492';
 // Count active branch-view time only; pausing does not consume the interval.
 export function createBranchDwellClock(now=()=>performance.now()) {
   let elapsed=0,last=null;
@@ -8,13 +8,19 @@ export function createBranchDwellClock(now=()=>performance.now()) {
     tick(running){if(!running){last=null;return elapsed;}const current=now();if(last!==null)elapsed+=Math.max(0,current-last);last=current;return elapsed;}
   };
 }
+// Text under each small picture: pixel number and weight |ψ|², or the weight alone in small tiles.
+export function branchLabel(index,weight,short=false){
+  const v=100*weight;
+  if(short)return v<=0?'0%':v<.1?'<0.1%':(v<9.95?v.toPrecision(2):v.toFixed(0))+'%';
+  return `${index+1} · ${v<=0?'0':v<.001?'<0.001':v.toPrecision(3)}%`;
+}
 // A visual tour of detector records, not propagation of separate world wavefunctions.
 export function mountMWBranching({host,controls,isMW,isRunning}) {
   // 4.2: the split is shown only with one electron per packet; with more, the app only counts branches.
   const oneParticle=()=>{const v=+document.getElementById('MaxPart-input')?.value;return !(v>1);};
-  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./mw-branching.css?v=85',import.meta.url);document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./mw-branching.css?v=86',import.meta.url);document.head.append(style);
   const settings=document.createElement('div');settings.className='mw-branch-settings';
-  settings.innerHTML=`<label title="With one particle per packet: at each hit the picture splits into one small picture for each place on the screen where the dot could land, one branch for each. One branch is followed; the others continue. With more particles per packet the split is not drawn; the number of worlds still grows."><input type="checkbox" id="mw-branch-tour"> Slow motion: show the branching at each hit (one particle per packet)</label><small class="mw-one-note" hidden>Shown with one particle per packet. With more, each hit multiplies the number of worlds (Worlds in the readouts).</small><div class="mw-follow mw-choice-row" hidden><span class="mw-choice-label">Branch to follow</span><select aria-label="Branch to follow" title="Random: the app picks a branch with its weight |ψ|² (its probability). Manual: you pick by clicking a picture; the record is then no longer a fair sample."><option value="auto">Random</option><option value="manual">Manual</option></select><label class="mw-probability" title="Show each branch's weight |ψ|² (its probability) on its picture"><input type="checkbox" id="mw-show-probabilities"> Weights</label></div><label class="mw-follow mw-dwell-control" hidden><span>Time in branch</span><input id="mw-branch-dwell" type="range" min="1" max="5" step="0.1" value="1" aria-label="Time in branch"><output for="mw-branch-dwell">1.0 s</output></label><small class="mw-follow" hidden data-level-min="expert">One view per detector pixel. Try 10–20 pixels in Advanced for larger views.</small><small class="mw-follow" hidden data-level-max="standard">Each small picture is one branch: the dot landed at a different place in each. The app follows one of them; the others continue.</small>`;
+  settings.innerHTML=`<label title="With one particle per packet: at each hit the picture splits into one small picture for each place on the screen where the dot could land, one branch for each. One branch is followed; the others continue. With more particles per packet the split is not drawn; the number of worlds still grows."><input type="checkbox" id="mw-branch-tour"> Slow motion: show the branching at each hit (one particle per packet)</label><small class="mw-one-note" hidden>Shown with one particle per packet. With more, each hit multiplies the number of worlds (Worlds in the readouts).</small><div class="mw-follow mw-choice-row" hidden><span class="mw-choice-label">Branch to follow</span><select aria-label="Branch to follow" title="Random: the app picks a branch with its weight |ψ|² (its probability). Manual: you pick by clicking a picture; the record is then no longer a fair sample."><option value="auto">Random</option><option value="manual">Manual</option></select></div><label class="mw-follow mw-dwell-control" hidden><span>Time in branch</span><input id="mw-branch-dwell" type="range" min="1" max="5" step="0.1" value="1" aria-label="Time in branch"><output for="mw-branch-dwell">1.0 s</output></label><small class="mw-follow" hidden data-level-min="expert">One picture per detector pixel; the percentage is its weight |ψ|². Try 10–20 pixels in Advanced for larger views.</small><small class="mw-follow" hidden data-level-max="standard">Each small picture is one branch: the dot landed at a different place in each. The percentage is the weight of the branch, |ψ|². The app follows one of them; the others continue.</small>`;
   controls.append(settings);
   const enabled=settings.querySelector('input'),mode=settings.querySelector('select');
   const overlay=document.createElement('div');overlay.className='mw-branch-overlay';overlay.hidden=true;
@@ -25,8 +31,6 @@ export function mountMWBranching({host,controls,isMW,isRunning}) {
   const dwellClock=createBranchDwellClock();
   dwell.addEventListener('input',()=>{dwellOutput.textContent=Number(dwell.value).toFixed(1)+' s';dwell.setAttribute('aria-valuetext',dwellOutput.textContent);dwellClock.reset();});
   let active=null;
-  const showProbabilities=settings.querySelector("#mw-show-probabilities");
-  showProbabilities.addEventListener("change",()=>active?.layout?.());
   const cancel=()=>{dwellClock.reset();if(!active)return;cancelAnimationFrame(active.frame);active=null;overlay.hidden=true;grid.replaceChildren();zoom.hidden=true;};
   const sync=()=>{if(!isRunning())dwellClock.pause();{const n=settings.querySelector('.mw-one-note');if(n)n.hidden=!(enabled.checked&&!oneParticle());}settings.hidden=!isMW();settings.querySelectorAll('.mw-follow').forEach(el=>el.hidden=!enabled.checked);if(!isMW()||!enabled.checked)cancel();if(window.qonticPacketEngine?.enabled)settings.querySelector('.mw-dwell-control').hidden=true;};
   enabled.addEventListener('change',()=>{dwellClock.reset();sync();window.qonticPacketEngine?.syncBranching();});mode.addEventListener('change',cancel);
@@ -55,15 +59,19 @@ export function mountMWBranching({host,controls,isMW,isRunning}) {
     }
     const rows=Math.ceil(count/columns),gap=5;
     // Fill both dimensions; camera entry restores the full-view proportions.
-    const labelTexts=weights.map((weight,index)=>`${index+1} · ${(100*weight).toPrecision(3)}%`);
+    const fullTexts=weights.map((weight,index)=>branchLabel(index,weight)),shortTexts=weights.map((weight,index)=>branchLabel(index,weight,true));
     ctx.font='10px Inter,Arial,sans-serif';
-    const minimumLabelWidth=Math.max(80,...labelTexts.map(text=>ctx.measureText(text).width+12));
-    let displayLabels=false;
+    const widest=texts=>Math.max(...texts.map(text=>ctx.measureText(text).width));
+    const fullWidth=Math.max(80,widest(fullTexts)+12),shortWidth=widest(shortTexts)+4;
+    // The weights are always written; only tiles too small for any text go without (the status line says so).
+    let displayLabels=false,labelTexts=fullTexts,minimumLabelWidth=fullWidth;
     const sizeGrid=()=>{
       const width=Math.max(1,scroll.clientWidth-10),height=Math.max(1,scroll.clientHeight-10);
       const tileWidth=(width-gap*(columns-1))/columns-2;
       const tileHeight=(height-gap*(rows-1))/rows-2;
-      displayLabels=showProbabilities.checked && tileWidth>=minimumLabelWidth && tileHeight>=55;
+      const full=tileWidth>=fullWidth&&tileHeight>=55;
+      labelTexts=full?fullTexts:shortTexts;minimumLabelWidth=full?fullWidth:shortWidth;
+      displayLabels=tileWidth>=minimumLabelWidth&&tileHeight>=30;
       grid.style.width='calc(100% - 10px)';
       grid.style.height='calc(100% - 10px)';
       grid.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;
@@ -180,7 +188,7 @@ export function mountMWBranching({host,controls,isMW,isRunning}) {
     session.layout=()=>{
       if(session.selected!==null)return;
       sizeGrid();
-      session.buttons.forEach(button=>button.querySelector('span').hidden=!displayLabels);
+      session.buttons.forEach((button,index)=>{const span=button.querySelector('span');span.hidden=!displayLabels;span.textContent=labelTexts[index];});
       captureDestinations();
     };
     captureDestinations();
@@ -248,6 +256,7 @@ export function mountMWBranching({host,controls,isMW,isRunning}) {
         }else if(session.selected===null){
           session.elapsed+=dt;
           status.textContent=mode.value==='manual'?(document.body.dataset.qonticLevel==='basic'?`${count} worlds · click a picture to follow it`:`${count} worlds · choose a pixel to follow`):(document.body.dataset.qonticLevel==='basic'?`${count} worlds · following one, chosen by its probability…`:`${count} worlds · following one by Born weight…`);
+          if(!displayLabels)status.textContent+=' · pictures too small to show weights: '+(document.body.dataset.qonticLevel==='expert'?'widen the window or use fewer screen pixels':'use a larger window');
           if(mode.value==='auto'&&session.elapsed>=1000)choose(selected);
         }else{
           session.zoomTime+=dt;
