@@ -65,10 +65,6 @@ export function probabilities(setup) {
 // actual y the two parts of the atom's wave have amplitudes α = φ0(y) (lower arm) and β = φ0(y − d) (upper),
 // and the atom's place in the ordering of the conditional wave decides its detector, as in the other cases.
 // Averaging over y0 gives P(D1) = (1 + c)/2 with BS2 and 1/2 without. flagRow: 1 if the flag looks raised.
-// Many Worlds follows one copy: with a partial flag and BS2, the probability that the followed copy is
-// 'flag raised', given the detector that clicked: P(raised | D1) = (1 − c)/2, P(raised | D2) = (1 + c)/2.
-// Then P(raised and D1) = P(raised and D2) = (1 − c²)/4, the weights of the two raised copies.
-export function raisedGivenResult(setup, result) { const c = flagOverlap(setup); return result === 'd1' ? (1 - c) / 2 : (1 + c) / 2; }
 export function outcome(setup, u, w = .5) {
   const arm = u < .5 ? 'U' : 'L';
   const u2 = arm === 'U' ? 2 * u : 2 * u - 1;

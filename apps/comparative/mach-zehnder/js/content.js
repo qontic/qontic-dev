@@ -36,12 +36,14 @@ export const EXPLAIN = {
   'many-worlds': {
     'in-none': 'Nothing inside the interferometer makes a record, so nothing splits there. The two parts of the wave recombine at the second beam splitter and only D1 has any weight, so even at the detector the world does not split.',
     'out-none': 'When the detectors fire, the world splits into two copies of equal weight: one where D1 clicked and one where D2 clicked.',
-    'in-marker': 'The flag records the path, and the world splits into two copies: flag raised and flag down. While the record persists the copies do not interfere, so at the detectors each splits again. D1 and D2 each carry total weight one half.',
-    'out-marker': 'The flag splits the world into two copies; in each, the atom reaches one detector.',
+    'in-marker': 'The flag becomes entangled with the path, so the two parts of the wave no longer interfere. The flag is microscopic, so there is still one world. The world splits when a detector fires, into two copies of weight one half: D1 clicked and D2 clicked.',
+    'out-marker': 'The microscopic flag becomes entangled with the path, but there is still one world. It splits when a detector fires, into two copies of weight one half: D1 clicked and D2 clicked.',
+    'in-marker-macro': 'The macroscopic flag records the path, and the world splits there into two copies: flag raised and flag down. The copies do not interfere, so at the detectors each splits again. D1 and D2 each carry total weight one half.',
+    'out-marker-macro': 'The macroscopic flag splits the world into two copies; in each, the atom reaches one detector.',
     'in-bomb': 'The bomb splits the world. In one copy, of weight one half, it explodes. In the other nothing was absorbed and only the lower part of the wave reaches the second beam splitter, so the D1 and D2 copies each get weight one quarter.',
     'out-bomb': 'An explosion copy of weight one half, and an intact copy in which the atom reaches D1.',
-    'in-partial': 'A partial record splits the world only partly: one copy in which the flag is clearly raised (atom in the upper arm), and one in which the flag looks down. In the second copy both arms are still present and they interfere, favouring D1. The two copies carry weights (1 − c²)/2 and (1 + c²)/2.',
-    'out-partial': 'The flag partly splits the world, but without the second beam splitter nothing recombines: in total, D1 and D2 each carry weight one half, as without the flag.',
+    'in-partial': 'The microscopic flag is only partly entangled with the path, so part of the interference survives and favours D1. There is still one world until a detector fires. It then splits into a D1 copy of weight (1 + c)/2 and a D2 copy of weight (1 − c)/2.',
+    'out-partial': 'Without the second beam splitter nothing recombines, so the partial record changes nothing in the weights. The world splits when a detector fires, into D1 and D2 copies of weight one half.',
   },
   'spontaneous-collapse': {
     'in-none': 'A single atom almost never collapses on its own (about 3.6 million years on average). Nothing collapses inside the interferometer. When D1 registers the atom, about 10²³ of its nucleons move, and collapse follows within about 100 ns.',
@@ -102,28 +104,28 @@ const markerQ = 'Why is there no interference, although nobody reads the flag?';
 const markerAnswers = {
   orthodox: 'Decoherence: the path became entangled with the flag, and parts tied to completely different flag states cannot interfere. Nobody needs to read the flag, and nothing has collapsed yet.',
   'pilot-wave': 'The two parts of the wave go with different flag states (raised or down), so they cannot overlap and steer the atom together.',
-  'many-worlds': 'The record split the world into two copies, and the copies do not interfere.',
+  'many-worlds': ({ macro }) => macro ? 'The record split the world into two copies, and the copies do not interfere.' : 'The two parts of the wave are tied to different flag states, so they cannot interfere. The flag is microscopic: the world splits only when a detector fires.',
   'spontaneous-collapse': ({ done }) => done ? 'Entanglement removed the interference; collapse happened later, at the detector.' : 'Entanglement removes the interference without any collapse; a microscopic flag is far too small to collapse.',
 };
 const markerOutQ = 'Does the flag change which detector clicks?';
 const markerOutAnswers = {
   orthodox: 'No. Without the second beam splitter nothing recombines, so each part of the wave reaches its own detector, flag or not.',
   'pilot-wave': ({ arm }) => `Not the statistics, but this atom’s path: from the ${arm} arm it goes straight on to ${det(arm)}. Without the flag it would have turned back at the crossing.`,
-  'many-worlds': 'No. The flag splits the world into two copies, and in each the atom reaches one detector.',
+  'many-worlds': ({ macro }) => macro ? 'No. The flag splits the world into two copies, and in each the atom reaches one detector.' : 'No. Nothing recombines, with or without the flag, and the world splits into D1 and D2 copies when a detector fires.',
   'spontaneous-collapse': 'No. There is no interference to lose; collapse happens at the detector either way.',
 };
 const partialQ = 'Why does D2 click now, but less often than D1?';
 const partialAnswers = {
   orthodox: 'The flag’s two states overlap, so the flag records the path only partly. The overlapping part of the state still interferes and favours D1; the clearly marked part goes either way.',
   'pilot-wave': ({ arm, both }) => both ? `This atom took the ${arm} arm. At the flag’s actual position both parts of the wave were still present, with unequal weights, so they still steered the atom together, though less strongly than with no flag.` : `This atom took the ${arm} arm. At the flag’s actual position practically only one part of the wave was present, so for this atom the flag acted like a perfect record and it could reach either detector.`,
-  'many-worlds': 'The world split only partly. In the copy where the flag looks down, both arms are still present and interfere; in the copy where it is clearly raised, they do not.',
+  'many-worlds': 'The flag is only partly entangled with the path, so part of the interference survives. When a detector fires the world splits, and the D1 copy has the larger weight.',
   'spontaneous-collapse': 'No collapse at a microscopic flag. The partial entanglement removes only part of the interference.',
 };
 const partialOutQ = 'Does the partial flag change which detector clicks?';
 const partialOutAnswers = {
   orthodox: 'No. Without the second beam splitter nothing recombines.',
   'pilot-wave': ({ arm }) => `Not the statistics. This atom came from the ${arm} arm; whether it turned back at the crossing or went straight on depended on where the flag actually was.`,
-  'many-worlds': 'No. The copies differ in the flag, not in the detector counts.',
+  'many-worlds': 'No. Nothing recombines, and the D1 and D2 copies have equal weight.',
   'spontaneous-collapse': 'No. Nothing recombines; collapse happens at the detector.',
 };
 const bombQ = 'Did the atom touch the bomb?';
@@ -152,7 +154,7 @@ export const GLOSSARY = [
   ['Record', 'A lasting physical difference in some object that depends on which path the atom took, read or not.'],
   ['Decoherence', 'Loss of interference between two parts of the wave once each part is tied to a different state of another object (a flag, a bomb, a detector). It explains why the interference disappears, not which outcome occurs.'],
   ['Collapse', 'In the orthodox and spontaneous-collapse accounts, the sudden change of the wave to one outcome. Orthodox: at a measurement (a postulate). Spontaneous collapse: a physical process, fast only when many particles are involved.'],
-  ['Copy of the world', 'Many worlds: after a record, the wave splits into parts that no longer interfere; each part is a separate world. Its weight follows the Born rule; why the weight acts as a probability is debated.'],
+  ['Copy of the world', 'Many worlds: when large objects (a detector, the bomb, a macroscopic flag) end up in different states, each part of the wave is a separate world. A microscopic flag removes the interference without splitting the world. The weight of a copy follows the Born rule; why the weight acts as a probability is debated.'],
   ['Born rule', 'The probability of an outcome is the squared size of the wave for that outcome.'],
   ['Path × flag panel', 'The small panel beside the interferometer (Orthodox and Many Worlds call it the joint state; in Pilot Wave it shows positions, the configuration space). It has one axis for the atom’s path and one for the flag or bomb. Two parts of the wave interfere only if they overlap there; parts tied to completely different flag or bomb states do not (decoherence); with a partial flag they partly overlap. Pilot wave: they steer the atom together only if they overlap.'],
   ['Bright and dark port', 'With the interferometer tuned, every atom leaves toward D1 (bright port) and none toward D2 (dark port).'],

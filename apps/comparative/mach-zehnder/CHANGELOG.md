@@ -1,5 +1,14 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.26 — 2026-12-30
+Many Worlds: a microscopic flag no longer splits the world. Detector statistics and the other three accounts unchanged.
+- Worlds now differ in the state of large objects (Vaidman, Quantum Rep. 4, 264 (2022)). The default, microscopic flag becomes entangled with the path and removes the interference inside one world; the world splits when a detector fires. A macroscopic flag and the bomb still split it at once.
+- Picture: with the microscopic flag, one interferometer with the two parts of the wave in two colours and a legend, then two copies (D1, D2) instead of two and then four.
+- Partial flag: one world until the detectors, then D1 with weight (1 + c)/2 and D2 with weight (1 − c)/2.
+- Texts to match: explanations (separate ones for the macroscopic flag), captions, side-by-side answers, glossary, Physics tab with the reference and the note that other supporters define worlds by decoherence.
+- Legend of the two parts: shortened for the partial flag (it was cut off) and left out on phones, where its lines ran together.
+- Removed: the rule that chose between "raised" copies after a partial flag, and its test, since those copies no longer exist.
+
 ## 0.25.1 — 2026-12-13
 Fixes from a three-student review of 0.25 (Kofi, Leila, Priya).
 - Phones: the send buttons could not be tapped (the canvas lay on top of them). The phone stage is now stacked in normal flow: send buttons, counts, picture, caption.

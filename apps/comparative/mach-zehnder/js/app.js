@@ -3,10 +3,10 @@ import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1
 import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=resources-20260916';
 import { mountQonticControls } from './qontic-controls.js?v=0.3';
-import { APP_RELEASE } from './release.js?v=0.25.1';
-import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag, raisedGivenResult } from './physics.js?v=0.25.1';
-import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.25.1';
-import { waveBranches, computeField, paintField } from './waves.js?v=0.25.1';
+import { APP_RELEASE } from './release.js?v=0.26';
+import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag } from './physics.js?v=0.26';
+import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.26';
+import { waveBranches, computeField, paintField } from './waves.js?v=0.26';
 
 // Study arm (IUSE design). ?arm=orthodox gives the comparison arm: the same app,
 // setups, tasks and timing, but only the orthodox account with decoherence.
@@ -289,6 +289,8 @@ function syncPanel() {
   setText(document.getElementById('mz-explain-label'), ONE_ACCOUNT ? 'What happens:' : `${VIEW_LABEL[state.view]}:`);
   let text = (TEXTBOOK ? TEXTBOOK_EXPLAIN : EXPLAIN[state.view])[textKey()];
   const agreeLine = document.getElementById('mz-agree');
+  // A macroscopic flag, unlike the microscopic one, splits the world at the flag.
+  if (!TEXTBOOK && state.view === 'many-worlds' && state.setup.object === 'marker' && !microFlag()) text = EXPLAIN['many-worlds'][`${baseKey()}-macro`];
   if (agreeLine) { agreeLine.hidden = !AGREE_ON || isCalibration(); setText(agreeLine, agree(AGREE[textKey()])); }
   const selfBox = document.getElementById('mz-self');
   if (selfBox) selfBox.hidden = !EXPLAIN_ON || isCalibration();
@@ -388,12 +390,6 @@ function launch(uGiven = null, preCounted = false) {
   const u = uGiven ?? (state.display.fixedStart ? state.fixedU : Math.random());
   const wFlag = state.display.fixedStart ? .5 : Math.random(); // the flag's starting position (partial flag only)
   const o = outcome(state.setup, u, wFlag);
-  // Many Worlds follows one copy. With a partial flag, pick 'flag raised' with its branch probability given the
-  // detector that clicked: P(raised | D1) = (1 − c)/2, P(raised | D2) = (1 + c)/2, so the raised copies split D1/D2
-  // equally, as their weights do. (The pilot-wave row is the flag's actual position and is drawn separately.)
-  if (partialFlag(state.setup) && state.setup.object === 'marker' && state.setup.bs2) {
-    o.mwRaised = Math.random() < raisedGivenResult(state.setup, o.result) ? 1 : 0;
-  } else o.mwRaised = o.flagRow;
   const pw = pilotWavePath(state.setup, u, wFlag);
   let pathLen = 0;
   for (let i = 1; i < pw.pts.length; i++) pathLen += Math.hypot(pw.pts[i].x - pw.pts[i - 1].x, pw.pts[i].y - pw.pts[i - 1].y);
@@ -479,7 +475,7 @@ function drawApparatus(c, s, result) {
     const p = T(G.OBJ);
     ctx.strokeStyle = c.a; ctx.lineWidth = 2 * view.k;
     ctx.strokeRect(p.x - 14 * view.k, p.y - 14 * view.k, 28 * view.k, 28 * view.k);
-    if (state.display.labels && view.k > .3) label(partial() ? `Flag · path information ${Math.round(state.setup.flagD * 100)}%` : 'Flag', { x: G.OBJ.x - 22, y: G.OBJ.y - 4 }, c.a, 'right');
+    if (state.display.labels && view.k > .3) label(partial() && view.k > .45 ? `Flag · path information ${Math.round(state.setup.flagD * 100)}%` : 'Flag', { x: G.OBJ.x - 22, y: G.OBJ.y - 4 }, c.a, 'right');
   }
   if (state.setup.object === 'bomb') {
     const exploded = WORLD ? WORLD.exploded : state.atom && result === 'bomb' && s >= G.sObj;
@@ -562,15 +558,18 @@ function drawWave(c, s, result) {
   const img = paintField(fields, branchColor, V === 'pilot-wave' ? .55 : 1);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(img, view.ox, view.oy, 1000 * view.k, 600 * view.k);
-  if (fields.length > 1 && view.k > .3 && !state.compare) {
+  if (fields.length > 1 && !state.compare) partLegend(c, branchColor);
+  waveNotes(c, s);
+}
+function partLegend(c, branchColor) {
+  if (view.k > .45) { // unreadable on phones: the lines would run together and off the canvas
     const items = state.setup.object === 'marker' && partial()
-      ? [[branchColor('a'), 'part with the flag clearly raised (upper arm only)'], [branchColor('b'), 'part with the flag looking down (both arms: they still interfere)']]
+      ? [[branchColor('a'), 'part with the flag clearly raised (upper arm only)'], [branchColor('b'), 'part with the flag looking down (both arms)']]
       : state.setup.object === 'marker'
       ? [[branchColor('a'), 'part with the atom in the upper arm (flag raised)'], [branchColor('b'), 'part with the atom in the lower arm (flag down)']]
       : [[branchColor('b'), 'part with the bomb intact']];
     items.forEach(([col, text], i) => { blob({ x: 590, y: 548 + i * 22 }, 9, col, .95); label(text, { x: 606, y: 548 + i * 22 }, c.muted, 'left', 12); });
   }
-  waveNotes(c, s);
 }
 
 // Short on-diagram notes where the picture needs a word of explanation.
@@ -655,8 +654,8 @@ function mwText(s) {
     if (n === 1) return 'Only one detector outcome has any weight, so the world does not split.';
     return `The world has split into ${n} copies, weighted by the Born rule${exploded ? ' (one of them with the bomb exploded)' : ''}. You are in one of them.`;
   }
-  if (n > 1 && partial()) return 'The flag made a partial record: one copy with the flag clearly raised, and one in which it looks down, where both arms are still present and still interfere.';
-  if (n > 1) return `The ${state.setup.object === 'bomb' ? 'bomb' : 'flag'} made a record: the world has split into 2 copies that no longer interfere.`;
+  if (n > 1) return `The ${state.setup.object === 'bomb' ? 'bomb' : 'flag'} is a large object and made a record: the world has split into 2 copies that no longer interfere.`;
+  if (microFlag() && s >= G.sObj && s < G.sBS2) return partial() ? 'The microscopic flag is partly entangled with the path: part of the interference is lost, but there is still one world.' : 'The microscopic flag is entangled with the path: the two parts no longer interfere, but there is still one world.';
   return null;
 }
 function captionText(s, result) {
@@ -681,9 +680,9 @@ function answerFor(name, s, result) {
   const a = ANSWERS[textKey()];
   const atom = state.atom;
   if (!atom) return a.q;
-  if (name === 'many-worlds' && !partial()) { const t = mwText(s); if (t) return t; }
+  if (name === 'many-worlds' && !microFlag()) { const t = mwText(s); if (t) return t; }
   let text = a[name];
-  if (typeof text === 'function') text = text({ arm: atom.o.arm === 'U' ? 'upper' : 'lower', both: atom.o.wU == null || (atom.o.wU > .05 && atom.o.wU < .95), result, done: s >= G.total - 1 || (result === 'bomb' && s >= G.sObj), pastObject: s >= G.sObj });
+  if (typeof text === 'function') text = text({ arm: atom.o.arm === 'U' ? 'upper' : 'lower', both: atom.o.wU == null || (atom.o.wU > .05 && atom.o.wU < .95), result, macro: !microFlag(), done: s >= G.total - 1 || (result === 'bomb' && s >= G.sObj), pastObject: s >= G.sObj });
   return text;
 }
 
@@ -732,11 +731,13 @@ function drawCollapseClock(c, s, result) {
 }
 
 // ---------- many worlds: the world splits into copies ----------
+// Copies differ in the state of large objects (a detector, the bomb, a macroscopic flag). A microscopic flag only
+// becomes entangled with the path: interference is lost, and the world splits later, when a detector fires.
+function microFlag() { return state.setup.object === 'marker' && state.setup.markerSize !== 'macro'; }
 const fraction = w => Math.abs(w - 1) < 1e-6 ? '1' : Math.abs(w - .5) < 1e-6 ? '1/2' : Math.abs(w - .25) < 1e-6 ? '1/4' : `${Math.round(w * 100)}%`;
 function outcomeProbs(branch) {
   const bs2 = state.setup.bs2;
   if (branch === null) { if (!bs2) return { d1: .5, d2: .5 }; const p = probabilities(state.setup); return { d1: p.d1, d2: p.d2 }; }
-  if (partial() && branch === 'b') { const pw = branches(state.setup, G.total)[1].portWeights; return { d1: pw.p1, d2: pw.p2 }; }
   if (bs2) return { d1: .5, d2: .5 };
   return branch === 'a' ? { d2: 1 } : { d1: 1 };
 }
@@ -744,7 +745,7 @@ function mwStages() {
   const obj = state.setup.object;
   const s0 = [{ id: 'w', branch: null, w: 1 }];
   let s1 = null;
-  if (obj === 'marker') { const c = flagOverlap(state.setup); s1 = [{ id: 'a', parent: 'w', branch: 'a', w: (1 - c * c) / 2, record: 'flag raised' }, { id: 'b', parent: 'w', branch: 'b', w: (1 + c * c) / 2, record: c > 0 ? 'flag looks down' : 'flag down' }]; }
+  if (obj === 'marker' && !microFlag()) s1 = [{ id: 'a', parent: 'w', branch: 'a', w: .5, record: 'flag raised' }, { id: 'b', parent: 'w', branch: 'b', w: .5, record: 'flag down' }];
   if (obj === 'bomb') s1 = [{ id: 'x', parent: 'w', branch: 'x', exploded: true, w: .5, record: 'bomb exploded' }, { id: 'b', parent: 'w', branch: 'b', w: .5, record: 'bomb intact' }];
   const base = s1 || s0;
   const s2 = [];
@@ -777,7 +778,7 @@ function mwInfo(s) {
   let actual = null;
   if (atom) {
     const o = atom.o, obj = state.setup.object;
-    const first = obj === 'marker' ? (o.mwRaised === 1 ? 'a' : 'b') : obj === 'bomb' ? (o.result === 'bomb' ? 'x' : 'b') : 'w';
+    const first = obj === 'marker' && !microFlag() ? (o.flagRow === 1 ? 'a' : 'b') : obj === 'bomb' ? (o.result === 'bomb' ? 'x' : 'b') : 'w';
     actual = s >= G.total - 1 ? (first === 'x' ? 'x' : first + o.result) : first;
     if (!list.some(wd => wd.id === actual)) actual = list.find(wd => wd.outcome === o.result)?.id ?? actual;
   }
@@ -821,7 +822,10 @@ function drawMW(c, s, result, R, compact = false) {
       if (wd.outcome) blob(wd.outcome === 'd1' ? G.D1 : G.D2, 26, c.wave, .95);
       else {
         const fields = wd.branch === null ? f.all : f.all.filter(x => x.key === wd.branch);
-        ctx.drawImage(paintField(fields, () => c.wave, 1), view.ox, view.oy, 1000 * view.k, 600 * view.k);
+        // One world with an entangled flag: the two parts are coloured as in the other views.
+        const parts = wd.branch === null && fields.length > 1;
+        ctx.drawImage(paintField(fields, parts ? k => (k === 'a' ? c.a : c.b) : () => c.wave, 1), view.ox, view.oy, 1000 * view.k, 600 * view.k);
+        if (parts && !compact) partLegend(c, k => (k === 'a' ? c.a : c.b));
       }
     }
     WORLD = null; state.display.labels = savedLabels;
