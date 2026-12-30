@@ -6,5 +6,13 @@
     "url": "2d-measurement/",
     "tags": ["Measurement", "2D", "GPU simulation"],
     "description": "2D simulation of quantum measurement with detector coupling. GPU-accelerated real-time propagation. Preview — not yet publicly released."
+  },
+  {
+    "title": "Schrödinger's Cat",
+    "slug": "schrodingers-cat",
+    "status": "dev",
+    "url": "schrodingers-cat/",
+    "tags": ["Measurement", "Three views", "PHYS 100"],
+    "description": "Where does the wave collapse: at the detector, the cat, you, or never? Move the line along the chain and compare the counts. Classroom demo for the instructor's screen. Not reviewed."
   }
 ]

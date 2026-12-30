@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schrödinger’s cat (preview) · Q-Ontic Lab</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07192b;--panel:#0d263c;--ink:#f2f7fa;--soft:#b4c8d6;--rule:#2b4d66;--cyan:#55d8e6;--gold:#f0b83a;--live:#8fe0b0;--dead:#ff9d8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,Arial,sans-serif;overflow-x:clip}
+main{max-width:1280px;margin:auto;padding:20px max(16px,3vw) 32px}
+h1,h2,.name{font-family:'Space Grotesk',Arial,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,3.4vw,40px)}h2{font-size:22px}p{margin:0}
+button{font:600 17px Inter,Arial,sans-serif;min-height:46px;padding:8px 20px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between}
+.views{display:flex;gap:6px;flex-wrap:wrap}.views button[aria-pressed=true]{background:var(--cyan);color:#04202b;border-color:var(--cyan)}
+</style>
+<div class="top"><h1>Schrödinger’s cat</h1>
+<div class="views" role="group" aria-label="View"><button id="v-orth" data-v="orth">Orthodox</button><button id="v-pilot" data-v="pilot">Pilot Wave</button><button id="v-many" data-v="many">Many Worlds</button></div></div>
+<style>
+.stage{position:relative;margin-top:18px;padding-top:34px}
+.chain{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px clamp(6px,2vw,28px);margin-right:clamp(10px,2vw,26px)}
+.box{position:absolute;border:3px solid #6f8da1;border-radius:14px;background:#0b2135;transition:border-color .3s}
+.box.open{border-top-color:transparent;border-style:dashed}
+.box span{position:absolute;top:-30px;left:2px;font-size:15px;color:var(--soft);white-space:nowrap}
+.name{position:relative;text-align:center;font-weight:700;font-size:clamp(13px,1.8vw,22px);padding:10px 0 2px}
+.card{position:relative;text-align:center;border-radius:12px;padding:6px 4px 10px;min-height:clamp(112px,11vw,136px);border:2px dashed #24435a;transition:opacity .45s,background .3s}
+.card svg{display:block;margin:auto;width:min(100%,116px);height:auto;visibility:hidden}
+.card b{font-weight:600;font-size:clamp(13px,1.4vw,18px);visibility:hidden}
+.card.on,.card.ghost,.card.wave{border-style:solid;background:var(--panel)}.card.on svg,.card.on b,.card.ghost svg,.card.ghost b,.card.wave svg,.card.wave b{visibility:visible}
+.card.on{border-color:var(--c)}.card.on b{color:var(--c)}
+.card.ghost{opacity:.22}.card.wave{border-color:var(--cyan);background:repeating-linear-gradient(115deg,#0d263c 0 9px,#12324c 9px 18px)}.card.wave svg,.card.wave b{opacity:.3}
+.dot{position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;background:var(--gold)}
+.card.follow{outline:4px solid var(--gold);outline-offset:2px}
+.line{position:absolute;top:-34px;bottom:-10px;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none;background:none;border:0;padding:0;min-height:0;border-radius:4px}
+.line::before{content:"";position:absolute;left:19px;width:6px;top:26px;bottom:0;background:var(--gold);border-radius:3px}
+.line span{position:absolute;left:50%;transform:translateX(-50%);top:-2px;background:var(--gold);color:#2a1c00;font-size:14px;padding:2px 9px;border-radius:7px;white-space:nowrap}
+.line.end span{transform:none;left:auto;right:8px}
+[hidden]{display:none!important}
+</style>
+<div class="stage"><div class="chain" id="chain"><div class="box" id="box"><span id="boxt">Closed box</span></div></div></div>
+<style>
+.say{min-height:3.1em;margin:20px 0 14px;font-size:clamp(18px,1.9vw,23px);line-height:1.35;max-width:62ch}
+.do{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.do [aria-pressed=true]{background:#3a3010;border-color:var(--gold);color:var(--gold)}.do .go{background:var(--gold);border-color:var(--gold);color:#2a1c00;min-width:170px}
+</style>
+<div class="low"><div><p class="say" id="say" aria-live="polite"></p>
+<div class="do"><button class="go" id="go">Start the hour</button><button id="many">Run 1,000 boxes</button><button id="dot" aria-pressed="false">Add the gold dot</button><button id="clear">Clear the counts</button></div></div>
+<style>
+.counts{margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.counts>p{color:var(--soft);margin:4px 0 12px}
+.r{font-size:16px;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:14px;align-items:center;padding:5px 0}
+.r.now>:first-child{color:var(--gold);font-weight:600}
+.bar{display:flex;height:30px;border-radius:7px;overflow:hidden;background:#0d263c;font-size:14px;font-weight:600;color:#06202e}
+.bar i{font-style:normal;padding:4px 9px;white-space:nowrap;overflow:hidden}.bar .d{background:var(--dead)}.bar .a{background:var(--live);text-align:right}
+.r span:last-child{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+#verdict{margin-top:12px;color:var(--ink);font-size:19px;min-height:1.5em}
+details{margin-top:20px;color:var(--soft);max-width:75ch}summary{cursor:pointer;color:var(--ink);padding:8px 0}details p{margin:6px 0}
+@media(max-width:600px){.r{grid-template-columns:1fr 4.5em}.r .bar{grid-row:2;grid-column:1/-1}}
+@media(min-width:1000px){.low{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;margin-top:14px}.counts{margin-top:14px;border:0;padding:0}.counts>p{margin:2px 0 6px}.r{padding:3px 0}.bar{height:27px}.bar i{padding:3px 9px}#verdict{margin-top:6px;font-size:17px}}
+</style>
+<section class="counts"><h2>What you find when you open the box</h2><p id="ask">Move the line from the detector to the universe. Will the counts change?</p><div id="rows"></div><p id="verdict"></p></section></div>
+<details><summary>What this model does, and what it leaves out</summary>
+<p>Schrödinger proposed this in 1935 as a thought experiment. No cat was ever used.</p>
+<p>The atom has a half-life of one hour, so after one hour it has decayed with a chance of 50%. Each link in the chain has two states and copies the one before it. The app follows the joint wave of all six links and applies the collapse rule at the link you choose.</p>
+<p>With the line just before the universe, you are inside the wave and someone outside can still collapse it. This is Wigner’s friend. With the line past the universe, nothing is left outside, so the wave never collapses. Many Worlds and Pilot Wave share that wave. Pilot Wave adds the gold dot: what is really there.</p>
+<p>Simplified: the detector checks the atom once, at the end of the hour. A real detector watches all the time.</p>
+<p>In Pilot Wave, a hidden starting point, drawn at random, decides whether the atom decays. This stands in for a full calculation of the decay.</p>
+<p>Left out: air and light. In a real box they would tell the rest of the universe about the cat long before you opened it. That is why nobody could ever see a cat in both states.</p>
+<p>Preview 0.1, December 30, 2026. Not reviewed. <a href="../" style="color:var(--cyan)">Back to the previews</a></p></details>
+</main>
+<script src="engine.js?v=0.1"></script>
+<script>
+{
+const P=.5,$=i=>document.getElementById(i),LINKS=['Atom','Detector','Poison','Cat','You','Universe'],THE=['the atom','the detector','the poison','the cat','you','the universe'];
+const TXT=[['Not decayed','Silent','Sealed','Alive','Sees it alive','Has a live cat'],['Decayed','Clicked','Released','Dead','Sees it dead','Has a dead cat']];
+const g=(b)=>`<svg viewBox="0 0 120 96" aria-hidden="true" fill="none" stroke="#e6f1f7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const nuc=(x)=>[[0,-13],[12,-4],[8,10],[-8,10],[-12,-4],[0,0]].map(([a,b],i)=>`<circle cx="${x+a}" cy="${48+b}" r="9" fill="${i%2?'#55d8e6':'#ff9d8a'}" stroke="#07192b" stroke-width="2"/>`).join('');
+const cat=(d)=>d?`<path d="M20 78c0-16 14-24 34-24h22c10 0 18 8 18 16v8z" fill="#5d7587"/><path d="M20 74C8 70 6 60 12 54" /><circle cx="90" cy="60" r="17" fill="#5d7587"/><path d="M80 47l-1-13 11 8M96 44l11-7 0 13" fill="#5d7587"/><path d="M81 56l6 6m0-6l-6 6M94 56l6 6m0-6l-6 6" stroke-width="3"/><path d="M34 54l-5-13M48 53l-3-14M64 53l3-14"/>`
+:`<path d="M42 86c-6-24 2-38 18-38s24 14 18 38z" fill="#f0b83a"/><path d="M78 82c16 2 20-12 12-22"/><circle cx="60" cy="34" r="19" fill="#f0b83a"/><path d="M45 24l-3-17 14 9M64 16l14-9-3 17" fill="#f0b83a"/><circle cx="53" cy="33" r="2.6" fill="#07192b" stroke="none"/><circle cx="67" cy="33" r="2.6" fill="#07192b" stroke="none"/><path d="M55 41q5 5 10 0" stroke="#07192b" stroke-width="3"/>`;
+const you=(d)=>`<circle cx="60" cy="32" r="21" fill="#9fc3d6"/><path d="M24 90c2-22 16-32 36-32s34 10 36 32z" fill="#0b5fb9"/><circle cx="52" cy="30" r="2.6" fill="#07192b" stroke="none"/><circle cx="68" cy="30" r="2.6" fill="#07192b" stroke="none"/><path d="M52 ${d?43:39}q8 ${d?-7:7} 16 0" stroke="#07192b" stroke-width="3"/>`;
+const uni=(d)=>`<circle cx="60" cy="48" r="24" fill="#0b5fb9"/><path d="M46 38c8-6 14 2 10 8s-14 4-16 10M66 66c-2-8 4-14 14-12" stroke="#8fe0b0"/><path d="M20 62c-14 14 20 10 46-4s46-32 30-34" stroke="#b4c8d6" stroke-width="3"/>${[[16,20],[30,82],[100,72],[92,12],[108,44],[10,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${d?'#ff9d8a':'#8fe0b0'}" stroke="none"/>`).join('')}`;
+const ART=[
+ [nuc(60),nuc(44)+`<path d="M66 40l22-14M70 52h20" stroke="#f0b83a"/><circle cx="101" cy="19" r="7" fill="#f0b83a" stroke="none"/>`],
+ [0,1].map(d=>`<rect x="22" y="22" width="76" height="60" rx="8" fill="#163b57"/><path d="M36 62a24 24 0 0 1 48 0"/><path d="M60 62L${d?78:43} ${d?46:46}" stroke="${d?'#ff9d8a':'#8fe0b0'}"/>${d?'<path d="M104 30l10-6M106 44h11M104 58l10 6" stroke="#f0b83a"/>':''}`),
+ [`<path d="M50 14h20M53 14v22L34 76c-3 7 1 12 8 12h36c7 0 11-5 8-12L67 36V14" fill="#163b57"/><path d="M42 66h36l6 13c1 4-1 6-5 6H41c-4 0-6-2-5-6z" fill="#b58be0" stroke="none"/>`,
+  `<path d="M24 86l10-20 10 8 8-14 10 16 12-10 8 20z" fill="#163b57"/><path d="M14 88h92" stroke="#b58be0" stroke-width="7"/><path d="M38 46c-8-8 6-12 0-22M60 42c-8-8 6-12 0-24M82 46c-8-8 6-12 0-22" stroke="#b58be0"/>`],
+ [cat(0),cat(1)],[you(0),you(1)],[uni(0),uni(1)]];
+$('chain').insertAdjacentHTML('beforeend',LINKS.map(n=>`<div class="name">${n}</div>`).join('')+[0,1].map(r=>LINKS.map((n,i)=>`<div class="card" id="c${r}${i}" style="--c:var(--${r?'dead':'live'})">${g(ART[i][r])}<b>${TXT[r][i]}</b><span class="dot" hidden></span></div>`).join('')).join('')+'<button class="line" id="line" role="slider" aria-label="Where collapse happens" aria-valuemin="1" aria-valuemax="6"><span>Collapse here</span></button>');
+const S={view:'orth',cut:1,was:1,step:0,out:0,busy:false},C={};let timer=0;
+const key=()=>S.view==='orth'?'orth'+S.cut:S.view;
+const one=()=>S.view==='orth'?runOrthodox(P,S.cut,Math.random):S.view==='pilot'?runPilot(P,Math.random):runMany(P,Math.random);
+const add=(k,o)=>{(C[k]??=[0,0])[o]++};
+function say(){const s=S.step,c=S.cut;
+ if(!s)return S.view==='orth'?`The atom has a 50% chance of decaying in one hour. The line says where the wave collapses: at ${THE[c]}.`:S.view==='many'?'The line is past the whole universe. Nothing is left outside to make the wave collapse, so it never does.':'The wave never collapses, as in Many Worlds. But there is more than the wave: the gold dot marks what is really there.';
+ if(S.view==='orth'){
+  if(s<=c)return s<4?`The wave covers both outcomes, as far as ${THE[s-1]}. That is a superposition.`:s===4?'The box is closed, and the wave covers both cats. This is the reading people call “both alive and dead”.':'You opened the box. But for anyone outside, the wave now covers both of you: one who saw a live cat and one who saw a dead cat.';
+  if(c===5)return 'The wave collapsed when the news reached the rest of the universe. Until then it covered both of you.';
+  if(c===4)return 'The wave collapsed when you looked. Until then it covered both cats.';
+  return s>4?`The outcome was settled at ${THE[c]}. You only found out.`:`The wave collapsed at ${THE[c]}. From there on there is one outcome${s===4?', and one cat. Outside the closed box, you don’t know which.':'.'}`}
+ if(S.view==='pilot')return s<4?'The wave covers both outcomes, but things are always in one of them: the gold dot.':s===4?'The cat is alive or dead, never both. Outside the closed box, you don’t know which.':s===5?'You find what was already there.':'The wave is the same as in Many Worlds. The dot is in one half of it; the other half is empty.';
+ return s<4?'Both outcomes happen, each in its own branch.':s===4?'There is a branch with a live cat and a branch with a dead cat. Nothing collapses.':s===5?'You split too. One of you sees a live cat and the other a dead one. We follow the one outlined in gold.':'The whole universe is in both branches. Nothing is left outside to collapse the wave.'}
+function draw(){
+ for(const b of document.querySelectorAll('.views button'))b.setAttribute('aria-pressed',b.dataset.v===S.view);
+ const s=S.step,done=S.view==='orth'&&s>S.cut;
+ for(const r of[0,1])for(let i=0;i<6;i++){const e=$('c'+r+i);let k='';
+  if(i<s)k=S.view==='orth'?(done?(r===S.out?'on':i<S.cut?'ghost':''):'on'):S.view==='pilot'?(r===S.out?'on':'wave'):'on';
+  e.className='card '+k;e.querySelector('.dot').hidden=!(S.view==='pilot'&&k==='on');e.classList.toggle('follow',S.view==='many'&&i>3&&i<s&&r===S.out)}
+ $('box').classList.toggle('open',s>4);$('boxt').textContent=s>4?'Open box':'Closed box';
+ const none=S.cut===6;$('line').classList.toggle('end',none);$('line').firstChild.textContent=none?'No collapse':'Collapse here';$('line').setAttribute('aria-valuenow',S.cut);$('line').setAttribute('aria-valuetext',none?'No collapse':'Collapse at '+THE[S.cut]);
+ $('dot').disabled=!none;$('dot').setAttribute('aria-pressed',S.view==='pilot');$('dot').textContent=S.view==='pilot'?'Remove the gold dot':'Add the gold dot';
+ $('say').textContent=say();$('go').textContent=s===4?'Open the box':s===5?'Tell the universe':s===6?'New box':'Start the hour';$('go').disabled=S.busy;
+ place();rows()}
+function place(){const a=$('c00'),d=$('c13'),n=document.querySelector('.name'),b=$('box').style,m=8;
+ b.left=a.offsetLeft-m+'px';b.width=d.offsetLeft+d.offsetWidth-a.offsetLeft+2*m+'px';b.top=n.offsetTop-4+'px';b.height=d.offsetTop+d.offsetHeight-n.offsetTop+m+4+'px';
+ $('line').style.left=at(S.cut)+'px'}
+function at(c){const w=$('c0'+(c-1)),e=w.offsetLeft+w.offsetWidth;return c===6?e+(($('c01').offsetLeft-$('c00').offsetWidth)/2):(e+$('c0'+c).offsetLeft)/2}
+function rows(){const L=[...[1,2,3,4,5].map(c=>['orth'+c,'Orthodox, line at '+THE[c]]),['pilot','Pilot Wave'],['many','Many Worlds, our branch']];
+ $('rows').innerHTML=L.map(([k,t])=>{const[a,d]=C[k]??[0,0],n=a+d,q=n?d/n*100:0;return`<div class="r ${k===key()?'now':''}"><span>${t}</span><div class="bar">${n?`${d?`<i class="d" style="width:${q}%">${n>9?'Dead '+q.toFixed(1)+'%':''}</i>`:''}${a?`<i class="a" style="width:${100-q}%">${n>9?'Alive '+(100-q).toFixed(1)+'%':''}</i>`:''}`:''}</div><span>${n.toLocaleString('en-US')}</span></div>`}).join('');
+ const big=L.filter(([k])=>C[k]&&C[k][0]+C[k][1]>=1000);
+ $('verdict').textContent=big.length>1?'The same counts each time, apart from chance. Opening boxes cannot tell you where the line is'+(big.some(([k])=>!k.startsWith('orth'))?', or which view is right.':'.'):''}
+function stop(){clearTimeout(timer);S.busy=false;S.step=0}
+function tick(){S.step++;if(S.step<4)timer=setTimeout(tick,1300);else S.busy=false;draw()}
+$('go').onclick=()=>{if(S.step===4){S.step=5;draw()}else if(S.step===5){S.step=6;add(key(),S.out);draw()}else if(S.step===6){stop();draw()}else{S.out=one();S.busy=true;tick()}};
+$('many').onclick=()=>{for(let i=0;i<1000;i++)add(key(),one());rows()};
+$('clear').onclick=()=>{for(const k in C)delete C[k];rows()};
+document.querySelector('.views').onclick=e=>{const v=e.target.dataset.v;if(v)set(v==='orth'?S.was:6,v)};
+const set=(c,v)=>{if(c===S.cut&&v===S.view)return;if(c<6)S.was=c;const same=c===S.cut;S.cut=c;S.view=v;if(!same)stop();draw()};
+$('dot').onclick=()=>set(6,S.view==='pilot'?'many':'pilot');
+const move=c=>{c=Math.max(1,Math.min(6,c));if(c!==S.cut)set(c,c<6?'orth':'many')};
+$('line').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();move(S.cut+d)}};
+$('line').onpointerdown=e=>{$('line').setPointerCapture(e.pointerId)};
+$('line').onpointermove=e=>{if(!$('line').hasPointerCapture(e.pointerId))return;const x=e.clientX-$('chain').getBoundingClientRect().left;let b=1,m=1e9;for(let c=1;c<7;c++){const q=Math.abs(at(c)-x);if(q<m){m=q;b=c}}move(b)};
+const sized=new ResizeObserver(place);sized.observe($('chain'));
+draw();
+}
+</script></body></html>
