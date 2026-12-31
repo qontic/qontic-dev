@@ -12,6 +12,7 @@ h1,h2,.name{font-family:'Space Grotesk',Arial,sans-serif;margin:0;line-height:1.
 h1{font-size:clamp(28px,3.4vw,40px)}h2{font-size:22px}p{margin:0}
 button{font:600 17px Inter,Arial,sans-serif;min-height:46px;padding:8px 20px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+@media(min-width:1600px){main{zoom:1.28}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <style>
@@ -69,7 +70,7 @@ details{margin-top:20px;color:var(--soft);max-width:75ch}summary{cursor:pointer;
 <p>Simplified: the detector checks the atom once, at the end of the hour. A real detector watches all the time.</p>
 <p>In Pilot Wave, a hidden starting point, drawn at random, decides whether the atom decays. This stands in for a full calculation of the decay.</p>
 <p>Left out: air and light. In a real box they would tell the rest of the universe about the cat long before you opened it. That is why nobody could ever see a cat in both states.</p>
-<p>Preview 0.1, December 30, 2026. Not reviewed. <a href="../" style="color:var(--cyan)">Back to the previews</a></p></details>
+<p>Preview 0.2, December 30, 2026. Not reviewed. <a href="../" style="color:var(--cyan)">Back to the previews</a></p></details>
 </main>
 <script src="engine.js?v=0.1"></script>
 <script>
@@ -132,7 +133,7 @@ $('dot').onclick=()=>set(6,S.view==='pilot'?'many':'pilot');
 const move=c=>{c=Math.max(1,Math.min(6,c));if(c!==S.cut)set(c,c<6?'orth':'many')};
 $('line').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();move(S.cut+d)}};
 $('line').onpointerdown=e=>{$('line').setPointerCapture(e.pointerId)};
-$('line').onpointermove=e=>{if(!$('line').hasPointerCapture(e.pointerId))return;const x=e.clientX-$('chain').getBoundingClientRect().left;let b=1,m=1e9;for(let c=1;c<7;c++){const q=Math.abs(at(c)-x);if(q<m){m=q;b=c}}move(b)};
+$('line').onpointermove=e=>{if(!$('line').hasPointerCapture(e.pointerId))return;const q0=$('chain').getBoundingClientRect(),x=(e.clientX-q0.left)*$('chain').offsetWidth/q0.width;let b=1,m=1e9;for(let c=1;c<7;c++){const q=Math.abs(at(c)-x);if(q<m){m=q;b=c}}move(b)};
 const sized=new ResizeObserver(place);sized.observe($('chain'));
 draw();
 }
