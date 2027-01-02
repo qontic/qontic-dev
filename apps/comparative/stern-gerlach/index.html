@@ -1,29 +1,184 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stern-Gerlach 3D — Qontic Lab</title>
-    <meta name="description" content="Interactive 3D simulation of the Stern-Gerlach experiment. A spin-½ particle travels through an inhomogeneous magnetic field and is deflected according to its spin projection along the field axis. Explore three quantum interpretations: Copenhagen (wavefunction collapse on measurement), Pilot-Wave / de Broglie-Bohm (particles follow deterministic trajectories guided by the wavefunction), and Many-Worlds / Everett (all outcomes occur simultaneously in branching parallel worlds). Live Born-rule histogram with ±σ statistical errors." />
-    <meta property="og:title" content="Stern-Gerlach 3D — Quantum Interpretations" />
-    <meta property="og:description" content="Visualise the Stern-Gerlach experiment through three interpretations: Copenhagen collapse, Bohmian pilot-wave trajectories, and Everett many-worlds branching. Adjustable spin angle θ and magnet orientation φ, live Born-rule histogram." />
-    <meta property="og:url" content="http://qonticlab.rice.edu/bm/" />
-    <meta property="og:type" content="website" />
-    <link rel="stylesheet" href="../../../shared/back-home.css" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛</text></svg>" />
-    <style>
-      html, body, #root {
-        width: 100%; height: 100%;
-        overflow: hidden;
-        display: flex; flex-direction: column;
-        margin: 0; padding: 0;
-      }
-    </style>
-    <script defer src="../../../shared/back-home.js"></script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" crossorigin src="./assets/index-4EBY6rJF.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DRrV8hpS.css">
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stern–Gerlach Experiment — Q-Ontic Lab</title>
+<meta name="description" content="A spin-½ particle crosses the inhomogeneous field of a magnet and lands in one of two spots. Set the spin and the magnet, count the hits, and compare the Orthodox, Pilot Wave and Many Worlds views.">
+<link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
+<link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
+<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
+<link rel="stylesheet" href="css/sg.css?v=2.0.0">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body class="sg-app">
+<main class="shell">
+<header><div><p class="eyebrow">Q-Ontic · Spin</p><h1>Stern–Gerlach Experiment</h1></div></header>
+<nav class="tabs" aria-label="App sections">
+  <button class="active" type="button" data-view="sim" aria-pressed="true">Simulation</button>
+  <button type="button" data-view="physics" aria-pressed="false">Physics</button>
+  <button type="button" data-view="rationale" aria-pressed="false">Rationale</button>
+</nav>
+
+<section class="lab qontic-workspace" data-panel="sim">
+  <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
+    <section class="always-controls" aria-label="Simulation controls">
+      <qontic-controls interpretations="cpn,pw,mw" interpretation="cpn" running="true" auto-run="true" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core"></qontic-controls>
+    </section>
+    <div class="control-tab-body qontic-control-body">
+      <div class="control-pane" data-control-pane="core">
+        <label class="control-row" title="Direction of the prepared spin, in the plane across the beam. 0° is up, 90° is sideways, 180° is down.">
+          <span>Spin angle θ</span><input id="theta" type="range" min="0" max="180" step="1" value="90" aria-label="Spin angle theta in degrees"><output id="thetaOut">90°</output>
+        </label>
+        <div class="presets qontic-app-toggle-group" role="group" aria-label="Spin angle presets" data-presets="theta"></div>
+        <label class="control-row" title="Direction of the magnet axis n̂, the direction along which the spin is measured. 0° is up, 90° is sideways.">
+          <span>Magnet angle φ</span><input id="phi" type="range" min="0" max="180" step="1" value="0" aria-label="Magnet angle phi in degrees"><output id="phiOut">0°</output>
+        </label>
+        <div class="presets qontic-app-toggle-group" role="group" aria-label="Magnet angle presets" data-presets="phi"></div>
+        <label class="control-row" title="Number of independent particles sent together. Each leaves one hit. In Many Worlds each hit splits the world.">
+          <span>Particles per packet</span><input id="nPart" type="range" min="1" max="20" step="1" value="1" aria-label="Particles per packet"><output id="nPartOut">1</output>
+        </label>
+        <p class="core-hint">A new spin or magnet setting empties the record.</p>
+      </div>
+
+      <div class="control-pane hidden" data-control-pane="advanced">
+        <div class="choice-row">
+          <span>Magnet model</span>
+          <div class="qontic-app-toggle-group" role="group" aria-label="Magnet model">
+            <button type="button" class="qontic-app-toggle" data-field="thin" aria-pressed="true" title="The magnet gives an instantaneous kick at one plane.">Thin</button>
+            <button type="button" class="qontic-app-toggle" data-field="finite" aria-pressed="false" title="The field acts over a length L, and the packet spreads all the way from the source.">Finite length</button>
+          </div>
+        </div>
+        <div data-field-only="finite">
+        <label class="control-row" title="Length of the field region along the beam. A longer magnet gives a larger kick. With a short one the two spots overlap.">
+          <span>Magnet length L</span><input id="magL" type="range" min="0.2" max="4" step="0.1" value="1" aria-label="Magnet length"><output id="magLOut">1.0</output>
+        </label>
+        </div>
+        <p class="core-hint" data-field-only="finite">Below about L = 1.5 the two spots overlap.</p>
+      </div>
+
+      <div class="control-pane hidden" data-control-pane="display">
+        <div class="toggle-row" title="Show or hide the wave packet."><span>Wave</span><button class="toggle" type="button" data-toggle="showWave" aria-pressed="true" aria-label="Wave"></button></div>
+        <div class="toggle-row" data-only="pilot-wave" title="Show or hide the particles, their paths and the dividing line."><span>Particles and paths</span><button class="toggle" type="button" data-toggle="showParticles" aria-pressed="true" aria-label="Particles and paths"></button></div>
+        <div class="choice-row">
+          <span>Wave style</span>
+          <div class="qontic-app-toggle-group" role="group" aria-label="Wave style">
+            <button type="button" class="qontic-app-toggle" data-style="dense" aria-pressed="true" title="Bright core with a sharp edge.">Dense</button>
+            <button type="button" class="qontic-app-toggle" data-style="wavefronts" aria-pressed="false" title="Even brightness, so that the ripples along the beam show.">Wavefronts</button>
+          </div>
+        </div>
+        <label class="control-row" title="Width with which the packet is drawn. It does not change the model.">
+          <span>Drawn wave width</span><input id="waveWidth" type="range" min="0.2" max="1.2" step="0.05" value="0.55" aria-label="Drawn wave width"><output id="waveWidthOut">0.55</output>
+        </label>
+        <label class="control-row" title="Brightness of the wave.">
+          <span>Wave brightness</span><input id="waveBright" type="range" min="0.1" max="3" step="0.05" value="0.45" aria-label="Wave brightness"><output id="waveBrightOut">0.45</output>
+        </label>
+        <label class="control-row" title="Highest opacity of the wave.">
+          <span>Wave opacity</span><input id="waveOpacity" type="range" min="0.05" max="0.95" step="0.05" value="0.2" aria-label="Wave opacity"><output id="waveOpacityOut">0.20</output>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <div class="visualization qontic-stage qontic-panel">
+    <div class="view-bar">
+      <div class="qontic-app-toggle-group cameras" role="group" aria-label="Point of view">
+        <button type="button" class="qontic-app-toggle" data-camera="3d" aria-pressed="true" title="Perspective view. Drag to turn, Shift or right drag to move, scroll to zoom.">3D</button>
+        <button type="button" class="qontic-app-toggle" data-camera="side" aria-pressed="false" title="From the side. Best with the magnet near 0° or 180°, when the beam splits up and down.">Side</button>
+        <button type="button" class="qontic-app-toggle" data-camera="top" aria-pressed="false" title="From above. Best with the magnet near 90°, when the beam splits sideways.">Top</button>
+        <button type="button" class="qontic-app-toggle" data-camera="front" aria-pressed="false" title="Along the beam: the screen seen face on.">Screen</button>
+      </div>
+      <span class="view-key"><span><i class="arrow k-spin"></i>prepared spin</span><span><i class="arrow k-axis"></i>magnet axis n̂</span><span><i class="dot k-up"></i>result +</span><span><i class="dot k-down"></i>result −</span></span>
+    </div>
+    <div class="stage-row">
+      <div class="canvas-host" id="stageHost" tabindex="0" role="img" aria-roledescription="3D picture" aria-label="Stern–Gerlach experiment"></div>
+      <section class="results" data-results-panel aria-label="Results">
+        <div class="results-head"><strong id="resultsTitle">Hits on the screen</strong><span class="results-summary" id="resultsSummary"></span><button type="button" data-results-collapse aria-label="Minimise results" aria-expanded="true" title="Minimise">−</button></div>
+        <div class="results-body">
+          <div class="results-grid"><span>Hits counted</span><output data-result="n">0</output></div>
+          <div class="bars">
+            <div class="bar" data-bar="up"><div class="bar-label"><b class="up">+ along n̂</b><span data-count></span></div><div class="bar-track"><div class="bar-fill up"></div><div class="bar-mark"></div></div></div>
+            <div class="bar" data-bar="down"><div class="bar-label"><b class="down">− opposite</b><span data-count></span></div><div class="bar-track"><div class="bar-fill down"></div><div class="bar-mark"></div></div></div>
+          </div>
+          <div class="results-key"><i></i><span>predicted fraction</span></div>
+          <div class="results-grid"><span>Predicted +</span><output data-result="pP"></output><span>Predicted −</span><output data-result="pM"></output></div>
+          <div class="results-grid" data-only="many-worlds" title="One world for each possible list of results. A hit with two possible results doubles the number."><span>Worlds</span><output data-result="worlds">1</output></div>
+          <p class="results-note" data-result="note"></p>
+        </div>
+      </section>
+    </div>
+    <div class="story" id="story">
+      <p id="viewCaption"></p>
+      <p class="story-live" id="liveLine"></p>
+    </div>
+  </div>
+</section>
+
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="physics">
+  <h2>The experiment</h2>
+  <p>A source sends spin-½ particles along the z axis. Between the poles of the magnet the field changes from one pole to the other, along the magnet axis n̂. The force on a particle depends on its spin along n̂, and the beam ends in two separate spots on the screen. A hit in the spot on the n̂ side is the result +, a hit in the other is −.</p>
+
+  <h2>The state</h2>
+  <p>The spin is prepared along m̂ = (sin θ, cos θ, 0) and the magnet axis is n̂ = (sin φ, cos φ, 0). Both lie in the plane across the beam. In the basis of the magnet axis the state is, up to an overall phase,</p>
+  <p class="formula">|Ψ⟩ = cos((θ − φ)/2) |+n̂⟩ + sin((θ − φ)/2) |−n̂⟩.</p>
+  <p>The magnet gives the two components opposite momenta along n̂. Behind it the wave has two parts, called arms here, that move apart:</p>
+  <p class="formula">Ψ(r, t) = cos((θ − φ)/2) ψ<sub>+</sub>(r, t) |+n̂⟩ + sin((θ − φ)/2) ψ<sub>−</sub>(r, t) |−n̂⟩.</p>
+  <p>The probabilities of the two results are</p>
+  <p class="formula">P<sub>+</sub> = cos²((θ − φ)/2), &nbsp; P<sub>−</sub> = sin²((θ − φ)/2).</p>
+  <p>They depend only on the angle between the prepared spin and the magnet axis, and are the same in both magnet models.</p>
+
+  <h2>Two models of the magnet</h2>
+  <p><b>Thin magnet.</b> The field gradient acts at one plane, B = b (n̂·r) δ(z) n̂, and gives each spin component an instantaneous kick ±ℏκ, with ℏκ = μb/v for a particle of speed v.<sup><a href="#ref-1">1</a></sup> The packet keeps its width before the magnet. Behind it the centres of the arms move apart at a constant rate,</p>
+  <p class="formula">c<sub>±</sub> = ±(κ/k) z, &nbsp; k = mv/ℏ.</p>
+  <p>Each arm widens by 50% on the way to the screen, a schematic stand-in for free spreading. In the picture the arms start to separate just behind the drawn magnet, 0.75 units after its centre.</p>
+  <p><b>Finite length.</b> A constant gradient acts over a length L. The force is constant inside the magnet, so the centres follow a parabola there and a straight line afterwards:<sup><a href="#ref-2">2</a></sup></p>
+  <p class="formula">c<sub>±</sub>(z) = ±(κ/k)(L/L<sub>0</sub>) (z + L/2)²/(2L) inside, &nbsp; ±(κ/k)(L/L<sub>0</sub>) z behind the magnet,</p>
+  <p>where L<sub>0</sub> = 1 is the length that gives the kick of the thin magnet. The packet spreads freely from the source at z<sub>0</sub>:</p>
+  <p class="formula">σ(z) = σ<sub>0</sub> √(1 + (z − z<sub>0</sub>)²/z<sub>R</sub>²), &nbsp; z<sub>R</sub> = 2kσ<sub>0</sub>² = 3.5 units.</p>
+  <p>With a short magnet the two spots overlap, and the place of a hit no longer tells the spin with certainty. At L = 1 each spot reaches about 1% into the other half of the screen. For shorter magnets the overlap is large and the experiment is no longer a good measurement of the spin. The app goes on colouring and counting each hit by the arm it is assigned to, as explained below.</p>
+
+  <h2>How each view describes a run</h2>
+  <p><b>Orthodox.</b> The formalism gives the probabilities of the two results. It gives no path between the source and the screen. When the particle is detected, one result occurs and the wave is reduced to the part that goes with it.</p>
+  <p><b>Pilot Wave.</b> Each particle has a position Q at all times, and the wave guides it.<sup><a href="#ref-1">1</a></sup> The two spin states are orthogonal, so its velocity is the average of the velocities in the two arms, weighted with their densities ρ<sub>±</sub> = P<sub>±</sub>|ψ<sub>±</sub>|²:</p>
+  <p class="formula">dQ/dt = (ρ<sub>+</sub>v<sub>+</sub> + ρ<sub>−</sub>v<sub>−</sub>)/(ρ<sub>+</sub> + ρ<sub>−</sub>), &nbsp; v<sub>±</sub> = (dc<sub>±</sub>/dt) n̂ + (Q − c<sub>±</sub>n̂) (dσ/dt)/σ.</p>
+  <p>The starting position is drawn from |Ψ|². Nothing else is random: the start fixes the path and the result. This velocity carries |Ψ|² along with it, so the hits are distributed as |Ψ|² at the screen.</p>
+  <p>The paths keep their order along n̂. There is therefore a dividing plane: particles that start on its n̂ side go with the + arm, the others with the − arm. It leaves a fraction P<sub>+</sub> of |Ψ|² on the n̂ side. For P<sub>+</sub> = ½ it passes through the centre of the packet. The yellow line in the magnet marks it. Spin is not a property the particle carries along: the result + or − is where the particle ends, and that depends on its start, on the wave and on the magnet.</p>
+  <p><b>Many Worlds.</b> The wave never collapses. At each hit every world splits in two: one copy records +, the other −, with weights P<sub>+</sub> and P<sub>−</sub>. After n hits there are 2<sup>n</sup> worlds, one for each possible list of results. This is a way of counting: the theory gives weights, and each world counted here stands for many finer branches with the same list. If one result is certain, the world does not split.</p>
+  <p>The picture draws every world up to 16. After that the count goes on doubling, but each picture follows only one of its two copies, drawn at random with the weights. All pictures have the same size, whatever their weight. The outlined world is the one counted in the results column.</p>
+  <p>The three views show the same hits. The app computes each particle once, with its path, and only Pilot Wave draws that path. Changing the view changes neither the packet in flight nor the record.</p>
+
+  <h2>What the model assumes</h2>
+  <ul>
+    <li>Lengths are in arbitrary units. The splitting and the packet are enlarged so that they can be seen. The flight takes about four seconds at speed 1.</li>
+    <li>The motion along the beam is uniform. Only the motion across the beam is computed.</li>
+    <li>A field that points along n̂ and varies only along n̂ does not satisfy ∇·B = 0. A real field also varies in a second direction. That part is neglected, which is justified when a strong uniform field along n̂ makes the spin precess quickly about n̂.</li>
+    <li>The guidance law is the usual one, without the additional spin term that some formulations include.</li>
+    <li>The particles of a packet are independent: each is guided by its own copy of the wave.</li>
+    <li>The screen absorbs the particle. The detector is not modelled.</li>
+    <li>The packet is drawn about twice as wide as the distribution of the particles in it. In the Dense style the brightness grows faster than the density, which sharpens the edge. The ripples along the beam mark the phase and are not to scale.</li>
+  </ul>
+</section>
+
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="rationale">
+  <h2>Why this experiment</h2>
+  <p>The Stern–Gerlach experiment is the simplest quantum measurement with two results. In 1922 a beam of silver atoms split in two in an inhomogeneous field.<sup><a href="#ref-3">3</a></sup> With two angles to set, a student can see that the counts depend only on the angle between the prepared spin and the magnet, and then ask what happens to a single particle on the way.</p>
+
+  <h2>What the experiment decides</h2>
+  <p>It decides the fractions of + and − results. The three views predict the same fractions for every setting, so this experiment cannot tell them apart. They differ in what they say happens.</p>
+  <div class="trade">
+    <div><h3>Orthodox</h3><p>The wave gives the probabilities. At detection it is reduced to one result. The formalism does not say what the particle does before.</p></div>
+    <div><h3>Pilot Wave</h3><p>The particle has a position all along and follows one arm. The other arm continues without a particle. The result is random only because the starting position is not known.</p></div>
+    <div><h3>Many Worlds</h3><p>Both results occur, each in its own branch, and the wave never collapses. The weights are read as probabilities for an observer in a branch; why they should be is a debated question in this view.</p></div>
+  </div>
+
+  <h2>References</h2>
+  <ol class="references">
+    <li id="ref-1">T. Norsen, “The pilot-wave perspective on spin,” <i>Am. J. Phys.</i> <b>82</b>, 337–348 (2014). <a href="https://doi.org/10.1119/1.4848217">doi:10.1119/1.4848217</a></li>
+    <li id="ref-2">J. Díaz Bulnes and I. S. Oliveira, “Construction of exact solutions for the Stern-Gerlach effect,” <i>Braz. J. Phys.</i> <b>31</b>(3), 488–495 (2001). <a href="https://doi.org/10.1590/S0103-97332001000300023">doi:10.1590/S0103-97332001000300023</a></li>
+    <li id="ref-3">W. Gerlach and O. Stern, <i>Z. Phys.</i> <b>9</b>, 349–352 (1922). English translation by M. Bauer: <a href="https://arxiv.org/abs/2301.11343">arXiv:2301.11343</a></li>
+  </ol>
+</section>
+</main>
+<script type="module" src="js/app.js?v=2.0.0"></script>
+</body>
 </html>
